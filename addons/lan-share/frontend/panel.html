@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share on the local network</title>
+<script>
+  // Tema antes de pintar (Offlined pasa ?theme=light|dark)
+  (function () {
+    const th = new URLSearchParams(location.search).get("theme");
+    if (th === "dark" || (!th && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches))
+      document.documentElement.setAttribute("data-theme", "dark");
+  })();
+</script>
+<style>
+/* Colores y medidas de Offlined (claro / oscuro) */
+:root {
+  --bg: #f6f6f6; --panel: #ffffff; --ink: #1f1f1f; --subtle: #666666; --soft: #e9e9e9; --muted: #d6d6d6;
+  --border: #e0e0e0; --accent-line: #2d2d2d; --ok: #2e7d32; --danger: #dc2626;
+  --btn-primary-bg: #e4e4e7; --btn-primary-fg: #18181b; --btn-primary-hover: #d4d4d8;
+  --text-sm: .78rem; --text-md: .85rem; --text-lg: 1.1rem; --radius-md: 10px; --radius-pill: 999px;
+}
+[data-theme="dark"] {
+  --bg: #0f0f10; --panel: #17181a; --ink: #e9e9ea; --subtle: #9a9a9a; --soft: #222327; --muted: #2b2c31;
+  --border: #2c2d30; --accent-line: #6b6d75; --ok: #98d59d; --danger: #f87171;
+  --btn-primary-bg: #3f3f46; --btn-primary-fg: #fafafa; --btn-primary-hover: #52525b;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; overflow: hidden; background: var(--panel); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+.lucide-icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 32px; padding: 0 .9rem;
+  border-radius: var(--radius-pill); border: 1px solid transparent; font: inherit; font-size: var(--text-md); font-weight: 600;
+  line-height: 1; white-space: nowrap; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.ui-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ui-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ui-btn--primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.ui-btn--primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+.ui-btn--secondary { background: var(--panel); color: var(--ink); border-color: var(--border); }
+.ui-btn--secondary:hover:not(:disabled) { background: var(--soft); }
+.lns-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 24px; border-bottom: 1px solid var(--border); }
+.lns-title { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+/* Aviso breve y ventana de confirmación */
+#lnsToast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); max-width: calc(100vw - 32px);
+  background: var(--ink); color: var(--panel); padding: 9px 16px; border-radius: 10px; font-size: .85rem; line-height: 1.4;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 500; }
+#lnsToast.show { opacity: 1; transform: translate(-50%, 0); }
+.lns-dlg-back { position: fixed; inset: 0; z-index: 600; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+.lns-dlg { width: min(460px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; }
+.lns-dlg h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.lns-dlg p { margin: 0 0 8px; color: var(--subtle); font-size: .9rem; line-height: 1.45; }
+.lns-dlg .lns-dlg-extra { color: var(--ink); overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+.lns-dlg-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.lns-dlg-btns .is-danger { color: var(--danger); border-color: var(--danger); }
+</style>
+<link rel="stylesheet" href="lns.css">
+</head>
+<body class="lns">
+<header class="lns-header">
+  <div class="lns-head-left">
+    <h1 class="lns-title" id="lanShareTitle"></h1>
+    <span class="lns-pill" id="lanSharePill"></span>
+  </div>
+  <div class="lns-head-acts"><span id="lanShareHeadActs" class="lns-head-btns"></span></div>
+</header>
+<main class="lns-body" id="lanShareBody"></main>
+<div id="lnsToast" role="status" aria-live="polite"></div>
+
+<script src="icons.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

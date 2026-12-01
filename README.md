@@ -26,6 +26,7 @@ addon in this repository can be installed from inside Offlined with one click, i
 | 🧮 | **[Calcudoku](addons/calcudoku/)** | Numbers without repeats and cages with + − × ÷: six levels that differ by the technique they ask for, from 4×4 to 9×9. | Official |
 | 🔳 | **[QR Generator](addons/qr-generator/)** | QR codes for links, Wi‑Fi, contacts, events and more: colours, shapes, logo, PNG/SVG and label sheets. | Official |
 | 🔁 | **[File converter](addons/file-converter/)** | Convert images, audio, video, documents, spreadsheets and PDFs; compress, split or join PDFs. Everything on your computer. | Official |
+| 📺 | **[Share on the local network](addons/lan-share/)** | Your videos, music, photos and books on the TV, phone or console at home, with the free Jellyfin app. Offlined sets it all up. | Official |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival: defend a giant tower against ever stronger waves, in the Neon Arena or over your own maps. Gamepad, keyboard or mouse. | Official |
 
 The office apps (spreadsheet, text documents, whiteboard and audio notes) are built into Offlined 4, so they are no
@@ -38,6 +39,8 @@ The full, current list is [`catalog.json`](catalog.json); the signed packages ar
 
 - **File converter 1.0 (new):** the file converter of Offlined 4's Office menu is now an addon, so only those who
   want it install it. Once installed, *Convert…* is back in the right-click menu of Offlined Files.
+- **Share on the local network 1.0 (new):** the Jellyfin sharing of Offlined 4's Files menu is now an addon.
+  Uninstalling it turns Jellyfin off and keeps its settings; installing it again brings everything back as it was.
 - **Escoba and Mus withdrawn for now:** they will come back once they are much improved. Copies already installed
   keep working; their code is in [`withdrawn/`](withdrawn/).
 

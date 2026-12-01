@@ -1,0 +1,408 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   📡 Compartir en la red local — addon de Offlined (antes sección nativa de
+   Archivos, 2026-11-24; addon desde el 2026-12-01).
+   Descarga Jellyfin (servidor multimedia libre, GPL-2.0) a petición, lo
+   enciende/apaga y elige qué carpetas de Media ven las teles, móviles y
+   consolas de casa. Un único usuario para toda la casa, sin contraseña, solo ver.
+
+   El trabajo lo hace Offlined (/api/lanshare/*, backend/features/lan_share.py):
+   un addon no puede llevar código de servidor. Todo lo de Jellyfin vive en
+   «Offlined Data/Jellyfin», no en el addon: desinstalarlo apaga Jellyfin y
+   guarda su configuración; al volver a instalarlo, todo sigue como estaba.
+   El control parental bloquea descargar, encender/apagar, cambiar carpetas y
+   desinstalar (rutas en features/parental.py).
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  const DEVICE_TABS = [
+    { id: "tv",    icon: "tv",         steps: ["tv1", "tv2", "find", "login"] },
+    { id: "box",   icon: "cast",       steps: ["box1", "find", "login"] },
+    { id: "phone", icon: "smartphone", steps: ["phone1", "find", "login"] },
+    { id: "xbox",  icon: "gamepad-2",  steps: ["xbox1", "find", "login"] },
+    { id: "web",   icon: "globe",      steps: ["web1", "login"] },
+  ];
+  const FOLDER_ICONS = { video: "clapperboard", music: "music", images: "image", books: "library" };
+
+  const LANG = (() => {
+    const l = (new URLSearchParams(location.search).get("lang") || "en").slice(0, 2).toLowerCase();
+    return TX[l] ? l : "en";
+  })();
+  document.documentElement.lang = LANG;
+  if (LANG === "ar") document.documentElement.dir = "rtl";
+  const lang = () => LANG;
+
+  function T(k, vars) {
+    let s = (TX[lang()] || TX.en)[k] ?? TX.en[k] ?? k;
+    if (s.includes("{mode}")) s = s.split("{mode}").join(T("mode"));
+    if (vars) for (const [a, b] of Object.entries(vars)) s = s.split("{" + a + "}").join(b);
+    return s;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const icon = n => `<svg class="lucide-icon i-${n}" aria-hidden="true"><use href="#lucide-${n}"></use></svg>`;
+  const mb = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(0, Math.round(b / 1e3)) + " KB";
+  const $ = id => document.getElementById(id);
+
+  // ── Tema: Offlined avisa cuando cambia ──
+  window.addEventListener("message", e => {
+    if (e.origin !== location.origin) return;
+    if (e.data && e.data.type === "theme") document.documentElement.setAttribute("data-theme", e.data.value === "dark" ? "dark" : "light");
+  });
+
+  // ── Aviso breve ──
+  let toastT = null;
+  function say(m, ms) {
+    const el = $("lnsToast");
+    el.textContent = String(m);
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("show"), ms || 2800);
+  }
+
+  // ── Ventana de confirmación ──
+  function ask({ title, message, extra, confirmLabel, cancelLabel, danger }) {
+    return new Promise(resolve => {
+      const back = document.createElement("div");
+      back.className = "lns-dlg-back";
+      back.innerHTML = `<div class="lns-dlg" role="alertdialog" aria-modal="true"><h3></h3><p></p>${extra ? '<p class="lns-dlg-extra"></p>' : ""}
+        <div class="lns-dlg-btns"><button type="button" class="ui-btn ui-btn--secondary" data-a="no"></button>
+        <button type="button" class="ui-btn ${danger ? "ui-btn--secondary is-danger" : "ui-btn--primary"}" data-a="yes"></button></div></div>`;
+      back.querySelector("h3").textContent = title;
+      back.querySelector("p").textContent = message;
+      if (extra) back.querySelector(".lns-dlg-extra").textContent = extra;
+      back.querySelector('[data-a="no"]').textContent = cancelLabel || T("cancel");
+      back.querySelector('[data-a="yes"]').textContent = confirmLabel;
+      const close = v => { back.remove(); document.removeEventListener("keydown", onKey, true); resolve(v); };
+      const onKey = e => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+      back.addEventListener("click", e => {
+        if (e.target === back) return close(false);
+        const b = e.target.closest("button[data-a]");
+        if (b) close(b.dataset.a === "yes");
+      });
+      document.addEventListener("keydown", onKey, true);
+      document.body.appendChild(back);
+      back.querySelector('[data-a="yes"]').focus();
+    });
+  }
+
+  // ── Control parental: Offlined bloquea las rutas; aquí solo se avisa antes ──
+  let parental = false;
+  fetch("/api/parental/status").then(r => r.json()).then(j => { parental = !!(j && j.enabled); }).catch(() => {});
+  const guard = () => { if (parental) say(T("e_parental_lock"), 5000); return parental; };
+
+  // ── Enlaces a internet: se abren en el navegador del sistema, tras avisar ──
+  async function openExt(url) {
+    if (!url) return;
+    const ok = await ask({ title: T("extTitle"), message: T("extMsg"), extra: url, confirmLabel: T("extOpen") });
+    if (ok) fetch("/api/open_url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) }).catch(() => {});
+  }
+
+  async function api(path, body) {
+    const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const r = await fetch(`/api/lanshare/${path}`, opt);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
+    return j;
+  }
+  function errText(e) {
+    const code = String(e || "").split(":")[0].trim();
+    return TX.en["e_" + code] ? T("e_" + code) : T("e_generic", { msg: String(e) });
+  }
+
+  // ── Estado de la vista ──
+  const ui = { timer: null, st: null, info: null, lastErr: null, sig: "", tab: "tv", openDetails: new Set() };
+  try { ui.tab = localStorage.getItem("lnsTab") || "tv"; } catch {}
+
+  function qrSvg(text) {
+    if (typeof qrcode !== "function" || !text) return "";
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const qr = qrcode(0, "M");
+      qr.addData(text, "Byte");
+      qr.make();
+      return qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+    } catch { return ""; }
+  }
+
+  const card = (id, title, ic, body, cls = "") =>
+    `<section class="lns-card ${cls}" data-card="${id}"><h3 class="lns-card-title">${icon(ic)} ${esc(title)}</h3>${body}</section>`;
+  const details = (id, summary, body, cls = "") =>
+    `<details class="lns-details ${cls}" data-det="${id}" ${ui.openDetails.has(id) ? "open" : ""}><summary>${esc(summary)}</summary><div class="lns-det-body">${body}</div></details>`;
+
+  function progressHtml(s) {
+    const job = s.job || {};
+    if (!job.active) return "";
+    const bar = ["download", "extract"].includes(job.phase);
+    return `<div class="lns-progress" role="status">
+      <div class="lns-progress-label"><span class="lns-spin"></span> ${esc(T("ph_" + (job.phase || "connect")))}${job.phase === "download" && job.bytes_total ? ` · ${mb(job.bytes_done)} / ${mb(job.bytes_total)}` : ""}</div>
+      ${bar ? `<div class="lns-bar"><span style="width:${job.pct || 0}%"></span></div>` : ""}
+      ${s.installed ? "" : `<div><button type="button" class="ui-btn ui-btn--secondary" data-lns="cancel">${esc(T("cancel"))}</button></div>`}
+    </div>`;
+  }
+
+  function privacyCard(user, net) {
+    const li = ["priv1", net ? "privNet" : "priv2", "priv3", "priv4", "priv5", "priv6"]
+      .map(k => `<li class="${k === "privNet" ? "lns-warn-li" : ""}">${esc(T(k, { user }))}</li>`).join("");
+    return card("priv", T("privTitle"), "shield", `<ul class="lns-list">${li}</ul>`);
+  }
+
+  // Aviso: Offlined y Jellyfin son proyectos independientes (siempre visible)
+  function disclaimerCard() {
+    return `<aside class="lns-card lns-disc" role="note">
+      <h3 class="lns-card-title">${icon("info")} ${esc(T("discTitle"))}</h3>
+      ${["disc1", "disc2", "disc3", "disc4"].map(k => `<p class="lns-note">${esc(T(k))}</p>`).join("")}
+      <p class="lns-note"><a href="#" data-lns-ext="https://jellyfin.org">jellyfin.org</a></p>
+    </aside>`;
+  }
+
+  function licenseLine(s) {
+    return `<p class="lns-note">${esc(T("license"))} <a href="#" data-lns-ext="${esc(s.source_url)}">${esc(T("source"))}</a></p>`;
+  }
+
+  function renderNotInstalled(s) {
+    const user = { es: "Casa", en: "Home", fr: "Maison", pt: "Casa", it: "Casa", de: "Zuhause", zh: "家庭", hi: "घर", ar: "المنزل", ru: "Дом" }[lang()] || "Home";
+    const hero = `<section class="lns-card lns-hero">
+        <div class="lns-hero-icon">${icon("tv")}</div>
+        <div class="lns-hero-main">
+          <h3 class="lns-hero-title">${esc(T("heroTitle"))}</h3>
+          <p class="lns-lead">${esc(T("intro"))}</p>
+          ${progressHtml(s) || `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="install">${icon("download")} ${esc(T("install"))}</button></div>`}
+          ${s.partial_bytes && !(s.job || {}).active ? `<p class="lns-note">${esc(T("partial", { n: mb(s.partial_bytes) }))}</p>` : ""}
+        </div></section>`;
+    const need = card("need", T("needTitle"), "list-checks",
+      `<ul class="lns-list">${["need1", "need2", "need3"].map(k => `<li>${esc(T(k))}</li>`).join("")}</ul>`);
+    const size = card("size", T("sizeTitle"), "package",
+      `<ul class="lns-list"><li>${esc(T("size1", { dl: mb(s.approx_download), inst: mb(s.approx_installed) }))}</li><li>${esc(T("size2"))}</li></ul>${licenseLine(s)}`);
+    return `${hero}${disclaimerCard()}<div class="lns-grid2">${need}${size}</div>${privacyCard(user)}`;
+  }
+
+  function renderInstalled(s) {
+    const job = s.job || {};
+    const user = s.user || "Casa";
+    const addrs = (s.addresses || []).filter(a => !/\/\/127\./.test(a));
+    const main = addrs[0] || "";
+
+    // 1. Conectar
+    let connect;
+    if (!s.running) {
+      connect = `<p class="lns-off">${esc(job.active ? T("ph_starting") : T("offHint"))}</p>
+        ${job.active ? "" : `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="start">${icon("play")} ${esc(T("turnOn"))}</button></div>`}`;
+    } else {
+      const addrBlock = addrs.length ? `<div class="lns-addr-wrap">
+          <div class="lns-addr-main">
+            <div class="lns-label">${esc(T("addrLabel"))}</div>
+            ${addrs.map((a, i) => `<div class="lns-addr ${i ? "is-alt" : ""}"><code>${esc(a)}</code>
+              <button type="button" class="ui-btn ui-btn--secondary lns-icon-btn" data-lns-copy="${esc(a)}" title="${esc(T("copy"))}" aria-label="${esc(T("copy"))}">${icon("copy")}</button></div>`).join("")}
+          </div>
+          <figure class="lns-qr">${qrSvg(main)}<figcaption>${esc(T("qrHint"))}</figcaption></figure>
+        </div>` : `<p class="lns-note">${esc(T("noAddr"))}</p>`;
+      const tabs = `<div class="lns-tabs" role="tablist">${DEVICE_TABS.map(d =>
+        `<button type="button" role="tab" class="lns-tab ${ui.tab === d.id ? "is-sel" : ""}" aria-selected="${ui.tab === d.id}" data-lns-tab="${d.id}">${icon(d.icon)} ${esc(T("tab_" + d.id))}</button>`).join("")}</div>`;
+      const dev = DEVICE_TABS.find(d => d.id === ui.tab) || DEVICE_TABS[0];
+      const steps = `<ol class="lns-steps">${dev.steps.map(k => `<li>${esc(T(k, { user }))}</li>`).join("")}</ol>`;
+      connect = addrBlock + tabs + steps;
+    }
+    const connectCard = card("connect", T("connectTitle"), "cast", connect, "lns-connect");
+
+    // 2. Carpetas
+    const sel = new Set(s.folders || []);
+    const fi = (ui.info && ui.info.folders) || {};
+    const tiles = (s.all_folders || []).map(k => {
+      const f = fi[k];
+      const count = f ? T(f.capped ? "filesMany" : "files", { n: f.files.toLocaleString(), size: mb(f.bytes) }) : T("counting");
+      return `<label class="lns-folder ${sel.has(k) ? "is-on" : ""}">
+        <input type="checkbox" class="lns-switch" data-lns-folder="${esc(k)}" ${sel.has(k) ? "checked" : ""} ${job.active ? "disabled" : ""}>
+        <span class="lns-folder-icon">${icon(FOLDER_ICONS[k] || "folder")}</span>
+        <span class="lns-folder-text"><strong>${esc(T("f_" + k))}</strong>
+          <span class="lns-folder-desc">${esc(T("f_" + k + "_d"))}</span>
+          <span class="lns-folder-count">${esc(count)}</span></span>
+      </label>`;
+    }).join("");
+    const folders = card("folders", T("foldersTitle"), "folder-open", `
+      <p class="lns-note">${esc(T("foldersIntro"))}</p>
+      <div class="lns-folders">${tiles}</div>
+      <div class="lns-scan">
+        <button type="button" class="ui-btn ui-btn--secondary" data-lns="scan" ${s.running && !job.active ? "" : "disabled"}>${icon("refresh-cw")} ${esc(T("scan"))}</button>
+        <span class="lns-note">${esc(T("scanHint"))}</span>
+      </div>
+      <p class="lns-note lns-never">${icon("lock")} ${esc(T("never"))}</p>`);
+
+    // 3. Privacidad · 4. Problemas
+    const faq = card("faq", T("faqTitle"), "circle-help",
+      [1, 2, 3, 4, 5, 6].map(i => details("q" + i, T("q" + i),
+        `<p>${esc(T("a" + i))}${i === 4 && !s.internet_meta ? " " + esc(T("a4b")) : ""}</p>`)).join(""));
+
+    // 5. Avanzado
+    const used = ui.info ? mb(ui.info.jellyfin_bytes) : T("counting");
+    const subs = (ui.info && ui.info.video_subdirs) || [];
+    const dis = job.active ? "disabled" : "";
+    const sel1 = (id, cur, other) => `<select class="lns-select" data-lns-vt="${id}" ${dis}>
+        <option value="">${esc(T("mvNone"))}</option>
+        ${subs.filter(d => d !== other).map(d => `<option value="${esc(d)}" ${d === cur ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>`;
+    const typed = !!(s.movies_dir || s.shows_dir);
+    const mvBlock = `<div class="lns-sub">
+        <h4 class="lns-sub-title">${icon("clapperboard")} ${esc(T("mvTitle"))}</h4>
+        <p class="lns-note">${esc(T("mvIntro"))}</p>
+        ${subs.length || typed ? `<div class="lns-vt-row">
+            <label>${esc(T("mvMovies"))} ${sel1("movies_dir", s.movies_dir, s.shows_dir)}</label>
+            <label>${esc(T("mvShows"))} ${sel1("shows_dir", s.shows_dir, s.movies_dir)}</label></div>`
+          : `<p class="lns-note">${esc(T("mvNoSubs"))}</p>`}
+        ${typed && ui.info && ui.info.video_root_files ? `<p class="lns-note lns-warn">${icon("triangle-alert")} ${esc(T("mvRootWarn", { n: ui.info.video_root_files }))}</p>` : ""}
+      </div>`;
+    const netBlock = `<div class="lns-sub">
+        <div class="lns-net-head">
+          <h4 class="lns-sub-title">${icon("globe")} ${esc(T("netTitle"))}</h4>
+          <label class="lns-net-toggle"><span>${esc(s.internet_meta ? T("netOn") : T("netOff"))}</span>
+            <input type="checkbox" class="lns-switch lns-switch--inline" data-lns-net ${s.internet_meta ? "checked" : ""} ${dis}></label>
+        </div>
+        <p class="lns-note">${esc(T("netDesc"))}</p>
+        <p class="lns-note">${esc(T("netNeedsTypes"))}</p>
+        ${s.offline_mode ? `<p class="lns-note lns-warn">${icon("shield")} ${esc(T("netOffline"))}</p>` : ""}
+        ${s.internet_meta ? `<p class="lns-note">${esc(T("netKept"))}</p>` : ""}
+      </div>`;
+    const adv = details("adv", T("advTitle"), `
+      ${mvBlock}
+      ${netBlock}
+      <dl class="lns-dl">
+        <dt>${esc(T("version"))}</dt><dd>Jellyfin ${esc(s.version || "")}</dd>
+        <dt>${esc(T("used"))}</dt><dd>${esc(used)}</dd>
+        <dt>${esc(T("where"))}</dt><dd><code>${esc((ui.info && ui.info.data_dir) || "")}</code></dd>
+      </dl>
+      ${licenseLine(s)}
+      <div class="lns-actions">
+        ${s.running ? `<button type="button" class="ui-btn ui-btn--secondary" data-lns="web" title="${esc(T("openWebHint", { user }))}">${icon("external-link")} ${esc(T("openWeb"))}</button>` : ""}
+        <button type="button" class="ui-btn ui-btn--secondary lns-danger" data-lns="uninstall" ${job.active ? "disabled" : ""}>${icon("trash-2")} ${esc(T("uninstall"))}</button>
+      </div>`, "lns-card lns-adv");
+
+    return `${progressHtml(s)}${connectCard}${folders}<div class="lns-grid2">${privacyCard(user, s.internet_meta)}${faq}</div>${adv}${disclaimerCard()}`;
+  }
+
+  function renderHeader(s) {
+    const job = s.job || {};
+    const pill = $("lanSharePill"), acts = $("lanShareHeadActs");
+    const k = !s.installed ? "" : s.running ? "on" : job.active ? "starting" : "off";
+    pill.className = "lns-pill" + (k ? " is-" + k : "");
+    pill.innerHTML = k ? `<span class="lns-dot"></span>${esc(T(k))}` : "";
+    acts.innerHTML = s.installed && !job.active
+      ? `<button type="button" class="ui-btn ui-btn--secondary" data-lns="${s.running ? "stop" : "start"}">${icon(s.running ? "square" : "play")} ${esc(s.running ? T("turnOff") : T("turnOn"))}</button>` : "";
+  }
+
+  function render(force) {
+    const s = ui.st;
+    if (!s) return;
+    const job = s.job || {};
+    if (job.error && job.error !== ui.lastErr && job.error !== "cancelled") say(errText(job.error), 6000);
+    ui.lastErr = job.error;
+    renderHeader(s);
+    // Solo se repinta el cuerpo si algo cambió (no pierde scroll ni foco)
+    const sig = JSON.stringify([s.installed, s.running, s.folders, s.addresses, s.version, s.partial_bytes,
+      job.active, job.phase, job.pct, job.bytes_done, ui.tab, ui.info && ui.info.t0,
+      s.internet_meta, s.offline_mode, s.movies_dir, s.shows_dir]);
+    if (!force && sig === ui.sig) return;
+    ui.sig = sig;
+    const body = $("lanShareBody");
+    const y = body.scrollTop;
+    body.innerHTML = `<div class="lns-wrap">${s.installed ? renderInstalled(s) : renderNotInstalled(s)}</div>`;
+    body.scrollTop = y;
+  }
+
+  async function loadInfo() {
+    try { ui.info = await api("folders-info"); ui.info.t0 = Date.now(); render(); } catch {}
+  }
+
+  async function refresh() {
+    clearTimeout(ui.timer);
+    try { ui.st = await api("status"); render(); } catch { /* Offlined reiniciándose */ }
+    ui.timer = setTimeout(refresh, ui.st && ui.st.job && ui.st.job.active ? 1000 : 4000);
+  }
+
+  async function act(fn) {
+    try {
+      const j = await fn();
+      if (j && j.ok === false && j.detail) say(errText(j.detail), 5000);
+    } catch (e) { say(errText(e.message), 6000); }
+    refresh();
+  }
+
+  // ── Clics y cambios ──
+  document.addEventListener("click", async e => {
+    const ext = e.target.closest("[data-lns-ext]");
+    if (ext) { e.preventDefault(); openExt(ext.dataset.lnsExt); return; }
+    const cp = e.target.closest("[data-lns-copy]");
+    if (cp) { try { await navigator.clipboard.writeText(cp.dataset.lnsCopy); say(T("copied")); } catch {} return; }
+    const tab = e.target.closest("[data-lns-tab]");
+    if (tab) {
+      ui.tab = tab.dataset.lnsTab;
+      try { localStorage.setItem("lnsTab", ui.tab); } catch {}
+      render(true);
+      return;
+    }
+    const b = e.target.closest("[data-lns]");
+    if (!b) return;
+    const a = b.dataset.lns;
+    if (a === "web") {
+      // Jellyfin en este equipo (127.0.0.1): no es internet, se abre sin aviso
+      fetch("/api/open_url", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: (ui.st && ui.st.local_url) || "http://127.0.0.1:8096" }) }).catch(() => {});
+      return;
+    }
+    if (a === "cancel") return act(() => api("cancel", {}));
+    if (a === "scan") return act(async () => { const j = await api("scan", {}); if (j.ok) { say(T("scanned"), 4000); setTimeout(loadInfo, 3000); } return j; });
+    if (guard()) return;
+    if (a === "install") return act(() => api("install", { lang: lang() }));
+    if (a === "start") return act(() => api("start", { lang: lang() }));
+    if (a === "stop") return act(() => api("stop", {}));
+    if (a === "uninstall") {
+      const msg = T("uninstallAsk", { inst: mb((ui.info && ui.info.jellyfin_bytes) || (ui.st && ui.st.approx_installed) || 430e6) });
+      if (!await ask({ title: T("title"), message: msg, danger: true, confirmLabel: T("uninstall") })) return;
+      return act(async () => { const j = await api("uninstall", {}); if (j.ok) { say(T("uninstalled")); ui.info = null; } return j; });
+    }
+  });
+
+  document.addEventListener("change", async e => {
+    // «Avanzado» → Películas / Series
+    const vt = e.target.closest("[data-lns-vt]");
+    if (vt) {
+      if (guard()) { render(true); return; }
+      const pick = k => document.querySelector(`[data-lns-vt="${k}"]`)?.value || "";
+      return act(() => api("video-types", { movies_dir: pick("movies_dir"), shows_dir: pick("shows_dir"), lang: lang() }))
+        .then(() => setTimeout(loadInfo, 1500));
+    }
+    // «Avanzado» → carátulas e información de internet (aviso antes de encender)
+    const net = e.target.closest("[data-lns-net]");
+    if (net) {
+      const on = net.checked;
+      net.checked = !on;   // hasta que se confirme
+      if (guard()) return;
+      if (on) {
+        if (ui.st && ui.st.offline_mode) { say(T("e_offline_mode"), 6000); return; }
+        if (!await ask({ title: T("netAskTitle"), message: T("netAsk"), confirmLabel: T("netConfirm") })) return;
+      }
+      return act(async () => {
+        const j = await api("internet", { on, lang: lang() });
+        if (j.ok && on && ui.st && ui.st.running) say(T("netOnToast"), 5000);
+        return j;
+      });
+    }
+    const cb = e.target.closest("[data-lns-folder]");
+    if (!cb) return;
+    if (guard()) { cb.checked = !cb.checked; return; }
+    cb.closest(".lns-folder")?.classList.toggle("is-on", cb.checked);
+    const folders = [...document.querySelectorAll("[data-lns-folder]:checked")].map(x => x.dataset.lnsFolder);
+    act(() => api("folders", { folders, lang: lang() }));
+  });
+
+  // Recordar qué desplegables están abiertos entre repintados
+  document.addEventListener("toggle", e => {
+    const d = e.target.closest && e.target.closest("[data-det]");
+    if (!d) return;
+    if (d.open) ui.openDetails.add(d.dataset.det); else ui.openDetails.delete(d.dataset.det);
+  }, true);
+
+  // ── Arranque ──
+  document.title = T("title");
+  $("lanShareTitle").innerHTML = `${icon("tv")} ${esc(T("title"))}`;
+  $("lanShareBody").innerHTML = `<div class="lns-wrap"><p class="lns-note"><span class="lns-spin"></span></p></div>`;
+  refresh();
+  loadInfo();
+})();
