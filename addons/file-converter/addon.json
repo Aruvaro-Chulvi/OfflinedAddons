@@ -1,0 +1,36 @@
+{
+  "id": "file-converter",
+  "name": "File converter",
+  "version": "1.0.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "Convert images, audio, video, documents, spreadsheets and PDFs to other formats, compress or split PDFs, or join several PDFs and images into one PDF. Everything happens on your computer; the results go to Offlined Exports.",
+  "icon": "🔁",
+  "license": "MIT",
+  "category": "office",
+  "min_offlined": "4.0.0",
+  "permissions": [],
+  "name_i18n": {
+    "en": "File converter",
+    "es": "Conversor de archivos",
+    "fr": "Convertisseur de fichiers",
+    "pt": "Conversor de ficheiros",
+    "it": "Convertitore di file",
+    "de": "Dateikonverter",
+    "zh": "文件转换器",
+    "hi": "फ़ाइल कन्वर्टर",
+    "ar": "محوّل الملفات",
+    "ru": "Конвертер файлов"
+  },
+  "description_i18n": {
+    "en": "Convert images, audio, video, documents, spreadsheets and PDFs to other formats, compress or split PDFs, or join several PDFs and images into one PDF. Everything happens on your computer; the results go to Offlined Exports.",
+    "es": "Convierte imágenes, audio, vídeo, documentos, hojas de cálculo y PDF a otros formatos, comprime o separa PDF, o une varios PDF e imágenes en uno solo. Todo ocurre en tu ordenador; los resultados van a Offlined Exports.",
+    "fr": "Convertit images, audio, vidéo, documents, feuilles de calcul et PDF vers d'autres formats, compresse ou sépare des PDF, ou réunit plusieurs PDF et images en un seul. Tout se passe sur votre ordinateur ; les résultats vont dans Offlined Exports.",
+    "pt": "Converte imagens, áudio, vídeo, documentos, folhas de cálculo e PDF para outros formatos, comprime ou separa PDF, ou junta vários PDF e imagens num só. Tudo acontece no seu computador; os resultados vão para Offlined Exports.",
+    "it": "Converte immagini, audio, video, documenti, fogli di calcolo e PDF in altri formati, comprime o divide i PDF, o unisce più PDF e immagini in uno solo. Tutto avviene sul tuo computer; i risultati vanno in Offlined Exports.",
+    "de": "Wandelt Bilder, Audio, Video, Dokumente, Tabellen und PDFs in andere Formate um, komprimiert oder teilt PDFs oder fügt mehrere PDFs und Bilder zu einem PDF zusammen. Alles geschieht auf deinem Computer; die Ergebnisse landen in Offlined Exports.",
+    "zh": "把图片、音频、视频、文档、电子表格和 PDF 转换成其他格式，压缩或拆分 PDF，或把多个 PDF 和图片合并成一个 PDF。一切都在你的电脑上完成，结果保存在 Offlined Exports。",
+    "hi": "चित्र, ऑडियो, वीडियो, दस्तावेज़, स्प्रेडशीट और PDF को दूसरे फ़ॉर्मैट में बदलें, PDF को संपीड़ित करें या बाँटें, या कई PDF और चित्रों को एक PDF में जोड़ें। सब कुछ आपके कंप्यूटर पर होता है; परिणाम Offlined Exports में जाते हैं।",
+    "ar": "حوّل الصور والصوت والفيديو والمستندات والجداول وملفات PDF إلى صيغ أخرى، واضغط ملفات PDF أو قسّمها، أو ادمج عدة ملفات PDF وصور في ملف واحد. يحدث كل شيء على حاسوبك، وتُحفظ النتائج في Offlined Exports.",
+    "ru": "Конвертирует изображения, аудио, видео, документы, таблицы и PDF в другие форматы, сжимает и разделяет PDF или объединяет несколько PDF и изображений в один. Всё происходит на вашем компьютере; результаты сохраняются в Offlined Exports."
+  }
+}

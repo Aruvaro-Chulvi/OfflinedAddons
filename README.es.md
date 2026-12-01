@@ -27,6 +27,7 @@ menú **Addons**. Todos los addons de este repositorio se pueden instalar desde 
 | 🃏 | **[Escoba](addons/escoba/)** | La escoba del 15 contra el ordenador, con baraja española de diseño propio y cartas animadas con sonido. | Oficial |
 | 🂠 | **[Mus](addons/mus/)** | Mus por parejas contra el ordenador: envites, órdagos, 8 o 4 reyes, vacas a 30 o 40, cartas animadas con sonido. | Oficial |
 | 🔳 | **[Generador de QR](addons/qr-generator/)** | Códigos QR de enlaces, Wi‑Fi, contactos, eventos y más: colores, formas, logo, PNG/SVG y hojas de etiquetas. | Oficial |
+| 🔁 | **[Conversor de archivos](addons/file-converter/)** | Convierte imágenes, audio, vídeo, documentos, hojas de cálculo y PDF; comprime, separa o une PDF. Todo en tu ordenador. | Oficial |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Supervivencia de combate aéreo: defiende una torre gigante de oleadas cada vez más fuertes, en la Arena Neón o sobre tus propios mapas. Con mando, teclado o ratón. | Oficial |
 
 Las apps de oficina (hoja de cálculo, documentos de texto, pizarra y notas de audio) vienen integradas en Offlined 4,
@@ -34,6 +35,11 @@ así que ya no son addons; sus últimas versiones como addon se conservan en [`w
 
 La lista completa y actualizada está en [`catalog.json`](catalog.json); los paquetes firmados están en la
 [última versión publicada](https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/latest).
+
+### Novedades del 1 de diciembre de 2026
+
+- **Conversor de archivos 1.0 (nuevo):** el conversor del menú Oficina de Offlined 4 pasa a ser un addon, así que
+  solo lo instala quien lo quiere. Una vez instalado, vuelve *Convertir…* al clic derecho de Archivos Offlined.
 
 ### Novedades del 27 de noviembre de 2026
 

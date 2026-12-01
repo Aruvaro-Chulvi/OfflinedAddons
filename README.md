@@ -27,6 +27,7 @@ addon in this repository can be installed from inside Offlined with one click, i
 | 🃏 | **[Escoba](addons/escoba/)** | The Spanish card game Escoba del 15 against the computer, with our own Spanish deck and animated cards with sound. | Official |
 | 🂠 | **[Mus](addons/mus/)** | Mus in pairs against the computer: envites, órdagos, 8 or 4 kings, vacas to 30 or 40, animated cards with sound. | Official |
 | 🔳 | **[QR Generator](addons/qr-generator/)** | QR codes for links, Wi‑Fi, contacts, events and more: colours, shapes, logo, PNG/SVG and label sheets. | Official |
+| 🔁 | **[File converter](addons/file-converter/)** | Convert images, audio, video, documents, spreadsheets and PDFs; compress, split or join PDFs. Everything on your computer. | Official |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival: defend a giant tower against ever stronger waves, in the Neon Arena or over your own maps. Gamepad, keyboard or mouse. | Official |
 
 The office apps (spreadsheet, text documents, whiteboard and audio notes) are built into Offlined 4, so they are no
@@ -34,6 +35,11 @@ longer addons; their last addon versions are kept in [`withdrawn/`](withdrawn/).
 
 The full, current list is [`catalog.json`](catalog.json); the signed packages are in the
 [latest release](https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/latest).
+
+### What's new — 1 December 2026
+
+- **File converter 1.0 (new):** the file converter of Offlined 4's Office menu is now an addon, so only those who
+  want it install it. Once installed, *Convert…* is back in the right-click menu of Offlined Files.
 
 ### What's new — 27 November 2026
 
