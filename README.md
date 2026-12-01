@@ -24,8 +24,6 @@ addon in this repository can be installed from inside Offlined with one click, i
 | ⭕ | **[Circuit](addons/circuit/)** | Draw one closed loop around the numbers (Slitherlink-style): six levels, its own generator, sound and effects. | Official |
 | 💣 | **[Minesweeper](addons/minesweeper/)** | Clear the board without stepping on a mine: four levels, boards solvable without guessing, sound and effects. | Official |
 | 🧮 | **[Calcudoku](addons/calcudoku/)** | Numbers without repeats and cages with + − × ÷: six levels that differ by the technique they ask for, from 4×4 to 9×9. | Official |
-| 🃏 | **[Escoba](addons/escoba/)** | The Spanish card game Escoba del 15 against the computer, with our own Spanish deck and animated cards with sound. | Official |
-| 🂠 | **[Mus](addons/mus/)** | Mus in pairs against the computer: envites, órdagos, 8 or 4 kings, vacas to 30 or 40, animated cards with sound. | Official |
 | 🔳 | **[QR Generator](addons/qr-generator/)** | QR codes for links, Wi‑Fi, contacts, events and more: colours, shapes, logo, PNG/SVG and label sheets. | Official |
 | 🔁 | **[File converter](addons/file-converter/)** | Convert images, audio, video, documents, spreadsheets and PDFs; compress, split or join PDFs. Everything on your computer. | Official |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival: defend a giant tower against ever stronger waves, in the Neon Arena or over your own maps. Gamepad, keyboard or mouse. | Official |
@@ -40,10 +38,12 @@ The full, current list is [`catalog.json`](catalog.json); the signed packages ar
 
 - **File converter 1.0 (new):** the file converter of Offlined 4's Office menu is now an addon, so only those who
   want it install it. Once installed, *Convert…* is back in the right-click menu of Offlined Files.
+- **Escoba and Mus withdrawn for now:** they will come back once they are much improved. Copies already installed
+  keep working; their code is in [`withdrawn/`](withdrawn/).
 
 ### What's new — 27 November 2026
 
-- **Escoba 1.2 and Mus 1.2:** the cards move with their sound — dealing, captures, discards and the reveal at the
+- **Escoba 1.2 and Mus 1.2** (withdrawn since 1 December): the cards move with their sound — dealing, captures, discards and the reveal at the
   end of the hand.
 - **Sudoku, Calcudoku, Circuit, Minesweeper and Chess 1.1:** a Sound setting and effects (finished rows light up,
   openings ripple, chess pieces slide). A hint counts once per position, the hint explains the technique, and

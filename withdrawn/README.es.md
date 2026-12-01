@@ -11,3 +11,5 @@ en *Addons disponibles*.
 | [Documento de texto](notes/) | 1.1.0 | Integrado en Offlined 4 |
 | [Pizarra](whiteboard/) | 1.1.0 | Integrada en Offlined 4 |
 | [Notas de audio](audio-notes/) | 1.1.1 | Integradas en Offlined 4 |
+| [Escoba](escoba/) | 1.2.0 | Retirado por ahora, para mejorarlo antes de que vuelva (1 de diciembre de 2026) |
+| [Mus](mus/) | 1.2.0 | Retirado por ahora, para mejorarlo antes de que vuelva (1 de diciembre de 2026) |

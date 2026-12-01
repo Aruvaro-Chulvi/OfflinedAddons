@@ -11,3 +11,5 @@ them in *Available addons*.
 | [Text document](notes/) | 1.1.0 | Built into Offlined 4 |
 | [Whiteboard](whiteboard/) | 1.1.0 | Built into Offlined 4 |
 | [Audio notes](audio-notes/) | 1.1.1 | Built into Offlined 4 |
+| [Escoba](escoba/) | 1.2.0 | Withdrawn for now, to be improved before it returns (1 December 2026) |
+| [Mus](mus/) | 1.2.0 | Withdrawn for now, to be improved before it returns (1 December 2026) |

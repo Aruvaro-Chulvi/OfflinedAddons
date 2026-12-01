@@ -24,8 +24,6 @@ menú **Addons**. Todos los addons de este repositorio se pueden instalar desde 
 | ⭕ | **[Circuito](addons/circuit/)** | Dibuja un único circuito cerrado alrededor de los números (tipo Slitherlink): seis niveles, generador propio, sonido y efectos. | Oficial |
 | 💣 | **[Buscaminas](addons/minesweeper/)** | Despeja el tablero sin pisar minas: cuatro niveles, tableros que se resuelven sin adivinar, sonido y efectos. | Oficial |
 | 🧮 | **[Calcudoku](addons/calcudoku/)** | Números sin repetir y jaulas con + − × ÷: seis niveles que se distinguen por la técnica que piden, de 4×4 a 9×9. | Oficial |
-| 🃏 | **[Escoba](addons/escoba/)** | La escoba del 15 contra el ordenador, con baraja española de diseño propio y cartas animadas con sonido. | Oficial |
-| 🂠 | **[Mus](addons/mus/)** | Mus por parejas contra el ordenador: envites, órdagos, 8 o 4 reyes, vacas a 30 o 40, cartas animadas con sonido. | Oficial |
 | 🔳 | **[Generador de QR](addons/qr-generator/)** | Códigos QR de enlaces, Wi‑Fi, contactos, eventos y más: colores, formas, logo, PNG/SVG y hojas de etiquetas. | Oficial |
 | 🔁 | **[Conversor de archivos](addons/file-converter/)** | Convierte imágenes, audio, vídeo, documentos, hojas de cálculo y PDF; comprime, separa o une PDF. Todo en tu ordenador. | Oficial |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Supervivencia de combate aéreo: defiende una torre gigante de oleadas cada vez más fuertes, en la Arena Neón o sobre tus propios mapas. Con mando, teclado o ratón. | Oficial |
@@ -40,10 +38,12 @@ La lista completa y actualizada está en [`catalog.json`](catalog.json); los paq
 
 - **Conversor de archivos 1.0 (nuevo):** el conversor del menú Oficina de Offlined 4 pasa a ser un addon, así que
   solo lo instala quien lo quiere. Una vez instalado, vuelve *Convertir…* al clic derecho de Archivos Offlined.
+- **Escoba y Mus, retirados por ahora:** volverán cuando estén mucho más mejorados. Las copias ya instaladas siguen
+  funcionando; su código está en [`withdrawn/`](withdrawn/).
 
 ### Novedades del 27 de noviembre de 2026
 
-- **Escoba 1.2 y Mus 1.2:** las cartas se mueven con su sonido: el reparto, las capturas, los descartes y las cartas
+- **Escoba 1.2 y Mus 1.2** (retirados desde el 1 de diciembre): las cartas se mueven con su sonido: el reparto, las capturas, los descartes y las cartas
   que se destapan al final de la mano.
 - **Sudoku, Calcudoku, Circuito, Buscaminas y Ajedrez 1.1:** ajuste de sonido y efectos (las filas completas se
   iluminan, las aperturas se propagan en onda, las piezas de ajedrez se deslizan). Cada pista cuenta una sola vez por
