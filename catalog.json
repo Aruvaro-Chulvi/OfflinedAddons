@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "version": "addons-2026-12-01c",
-  "generated": "2026-12-01T19:00:28Z",
+  "version": "addons-2026-12-03",
+  "generated": "2026-12-02T23:05:47Z",
   "repository": "https://github.com/Aruvaro-Chulvi/OfflinedAddons",
-  "base_url": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/download/addons-2026-12-01c/",
+  "base_url": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/download/addons-2026-12-03/",
   "public_key": "13RbPjlJPu7T0VNjci2128gD/SVbHtw6nZMktYVU9C4=",
   "addons": [
     {
@@ -35,21 +35,21 @@
         "ru": "Заполните сетку без повторов в строках и столбцах, чтобы каждая клетка давала свой результат через + − × ÷. Шесть размеров от 4×4 до 9×9 и собственный генератор."
       },
       "icon": "🧮",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "calcudoku-1.1.0.zip",
-      "size": 46188,
-      "sha256": "c76c9871734c2051f81fd5cc70d512a5d98b0c5c4d50e195e40966c0cc6d37b4",
-      "content_sha256": "5237553cb04e4cfd9c24d84243a50252d30e354072d958a6c8a8a56d90c42621",
+      "file": "calcudoku-1.1.1.zip",
+      "size": 46576,
+      "sha256": "9c99b8192950930e656c0892b4a83dd851637165feecc276eab10d1daf88e5e7",
+      "content_sha256": "26f1ae58b3ed88f4146838a10c2bdc976d9b0b5dec61cf0e5d1b598d117c5d6f",
       "files": 8,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/calcudoku",
       "published": "2026-11-22",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "chess",
@@ -80,21 +80,21 @@
         "ru": "Играйте в шахматы с компьютером: четыре уровня от новичка до мастера, часы по желанию, подсказки и собственный шахматный движок."
       },
       "icon": "♟️",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "chess-1.1.0.zip",
-      "size": 41921,
-      "sha256": "adc395e8e8c7ecacbbca88f98b82198aa2600ff008a0a0a36ac941669850cfeb",
-      "content_sha256": "40c38663f697cedbab40c5c0aa230ad6b8ec4e93704fe6e4ef87b60198ee1e42",
+      "file": "chess-1.1.1.zip",
+      "size": 42278,
+      "sha256": "e49ae83850fffc096fbeede34acab8990c219bf7625aa140f30d9e504b17d1e0",
+      "content_sha256": "2598bc6d3f287a6e2cfe6867a356530ec4517b1200b37ab35e8b54f8b9167dc9",
       "files": 8,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/chess",
       "published": "2026-11-22",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "circuit",
@@ -125,21 +125,21 @@
         "ru": "Нарисуйте один замкнутый контур по точкам так, чтобы каждое число показывало, сколько его сторон занимает контур. Шесть уровней от 5×5 до 15×15 и собственный генератор."
       },
       "icon": "⭕",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "circuit-1.1.0.zip",
-      "size": 46338,
-      "sha256": "45976fccae16b3c04738867f4a5b8af463053a4f7d4cb37ace058f27c9fad72f",
-      "content_sha256": "0351cec9756f627bd17d3f2a00303dd29641d2396f96a58b835f7a44039edcf7",
+      "file": "circuit-1.1.1.zip",
+      "size": 46601,
+      "sha256": "6c1b800794bb2946c945e33e81ceb2567e1c15d192615a137cefbd44936d2904",
+      "content_sha256": "b09fe80871e47eaed8e67fb30772d06815f3e88d58a86a2a01d92da6630b3eef",
       "files": 8,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/circuit",
       "published": "2026-11-22",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "file-converter",
@@ -170,21 +170,21 @@
         "ru": "Конвертирует изображения, аудио, видео, документы, таблицы и PDF в другие форматы, сжимает и разделяет PDF или объединяет несколько PDF и изображений в один. Всё происходит на вашем компьютере; результаты сохраняются в Offlined Exports."
       },
       "icon": "🔁",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "office",
       "min_offlined": "4.0.0",
       "permissions": [],
       "official": true,
-      "file": "file-converter-1.0.0.zip",
-      "size": 19063,
-      "sha256": "9728b36c153f019fbc60e3ffbfcdd1633a6a8bedb02ea6ff7b40f69e1687d451",
-      "content_sha256": "9460fb6c19462a4fd8cce6c83ff3040f990f106cdcf789df16a5107f3be2fbe0",
+      "file": "file-converter-1.1.0.zip",
+      "size": 25419,
+      "sha256": "59bb660db605143c9912733c0622b8c0a680cf2c2e4f35d538ae19b359a26b97",
+      "content_sha256": "d06e1f9bbee5fc6d4430f8aa8ab808a28d0793e50499d77661f1d92da03eb9f0",
       "files": 2,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/file-converter",
       "published": "2026-12-01",
-      "updated": "2026-12-01"
+      "updated": "2026-12-03"
     },
     {
       "id": "lan-share",
@@ -215,21 +215,21 @@
         "ru": "Смотрите видео, музыку, фото и книги из Offlined на домашнем телевизоре, телефоне или приставке с бесплатным приложением Jellyfin. Offlined сам скачивает, настраивает и запускает Jellyfin; один пользователь только для просмотра на весь дом."
       },
       "icon": "📺",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "media",
       "min_offlined": "4.0.0",
       "permissions": [],
       "official": true,
-      "file": "lan-share-1.0.0.zip",
-      "size": 65466,
-      "sha256": "e0e814e6e658e1e5019fdab1a05314879bb432eb01875f3f182b5df8ba92452d",
-      "content_sha256": "bdcd7476521556c2051f25125c4d24b396b9ce917ccc0f8913d2959edc477264",
+      "file": "lan-share-1.1.0.zip",
+      "size": 83597,
+      "sha256": "20ec83836bdf1a58c2488c72a34d8d11a2407f284755ad8a2a321fbc3e39aa81",
+      "content_sha256": "3f6b7f411b5dd06ff34af8ba309e16827a54616e3a9901db732c3c4bb111bcb8",
       "files": 7,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/lan-share",
       "published": "2026-12-01",
-      "updated": "2026-12-01"
+      "updated": "2026-12-03"
     },
     {
       "id": "minesweeper",
@@ -260,21 +260,21 @@
         "ru": "Разминируйте поле, не наступив на мину. Четыре уровня, всегда безопасный первый клик и поля, которые решаются одной логикой, без угадывания."
       },
       "icon": "💣",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "minesweeper-1.1.0.zip",
-      "size": 33416,
-      "sha256": "9ec0f83651ff6164f9182f34eb3e96a40ed5b14117507f6be42a4353a20dcd0f",
-      "content_sha256": "e74a50c33fa109962716b8c7b6f88afe8cdd71d9ed206ab65d9afba7ae12ae3b",
+      "file": "minesweeper-1.1.1.zip",
+      "size": 33570,
+      "sha256": "77622bddbc1ffb33973f7831c477256b0139c12da915eeab49e12f0663155e64",
+      "content_sha256": "e0af55e5a879a69b4d02fddc2828f36b6717563270cf42bb582f2263bd8439cf",
       "files": 7,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/minesweeper",
       "published": "2026-11-22",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "qr-generator",
@@ -305,21 +305,21 @@
         "ru": "Создавайте QR-коды для ссылок, Wi‑Fi, контактов, почты, телефона, SMS, WhatsApp, мест, событий и текста. Цвета, формы, логотип и подпись; сохраняйте в PNG или SVG, копируйте или печатайте листы наклеек. Статические коды, которые никогда не истекают, создаются на вашем компьютере."
       },
       "icon": "🔳",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "tools",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "qr-generator-1.2.1.zip",
-      "size": 51419,
-      "sha256": "2d84d08ba3a4c29b3beb3519ff809ef4b771b7adcff9d3ea23803bbba1cd3cd8",
-      "content_sha256": "8ff46908be8b04a2a989ffbe6467189309b87c7c45ede7d8cb65ed80149f301d",
+      "file": "qr-generator-1.2.2.zip",
+      "size": 51916,
+      "sha256": "7710f325f2bf027e211b2dcbab27a9aecf49f81ffca8418a032ed81d390837ef",
+      "content_sha256": "7af4e46a6bca62a870f7938e35d55e0220eadd9671cfe6045e728cda2430dbaa",
       "files": 7,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/qr-generator",
       "published": "2026-11-24",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "sky-guardians",
@@ -350,21 +350,21 @@
         "ru": "Выживание в воздушном бою над вашими картами: защищайте гигантскую башню связи от всё более сильных волн вражеских самолётов."
       },
       "icon": "✈️",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "4.0.0",
       "permissions": [],
       "official": true,
-      "file": "sky-guardians-1.4.0.zip",
-      "size": 2133619,
-      "sha256": "5683ce21c49d79ff2486663319f7eab8607957f37a8316683b59ee6d6d468fc1",
-      "content_sha256": "0fca55b503a019b9c5c9a153c4a4c935bdb7a971bcfd8baed21f482490920cdb",
+      "file": "sky-guardians-1.4.1.zip",
+      "size": 2133787,
+      "sha256": "9a44d70ff1a9b1bf179623528ed04622a5b2e638b99d05732236a7a7a083583a",
+      "content_sha256": "5ed9d32a2304870a8cb4cf082817f35c8fb04a963a9c6f55455d0d364e8ab426",
       "files": 25,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/sky-guardians",
       "published": "2026-11-25",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     },
     {
       "id": "sudoku",
@@ -395,21 +395,33 @@
         "ru": "Классическое судоку 9×9 с восемью уровнями, от очень лёгкого до смертельного, и собственным генератором, оценивающим каждую задачу по нужным приёмам."
       },
       "icon": "🔢",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "games",
       "min_offlined": "3.0.0",
       "permissions": [],
       "official": true,
-      "file": "sudoku-1.1.0.zip",
-      "size": 56413,
-      "sha256": "a05364a8b421126225a9354442089e35c1e0017625b602cf20bc2dc66749de59",
-      "content_sha256": "9f364ec196e896d75ff1a4fd854ef8de0f14d834d7fc749cb785d164aac0e7c7",
+      "file": "sudoku-1.1.1.zip",
+      "size": 56612,
+      "sha256": "5fca2413d7e0ae60350b43475d5fc134fb232290b7bc7d50500cf05c3895b460",
+      "content_sha256": "608a80399997ca338866bd6a4d63f19686ccaba1fd1c0258b64e5fe104571636",
       "files": 8,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/sudoku",
       "published": "2026-11-22",
-      "updated": "2026-11-27"
+      "updated": "2026-12-03"
     }
-  ]
+  ],
+  "jellyfin": {
+    "builds": {
+      "windows-amd64": {
+        "version": "12.4",
+        "url": "https://repo.jellyfin.org/files/server/windows/stable/v12.4/amd64/jellyfin_12.4-amd64.zip",
+        "sha256": "d62b5b30390213680fd1fae5484082ae27b2a778cfd40a473ad7b1e4147d75a6",
+        "size": 208872165,
+        "tested": "2026-12-02"
+      }
+    },
+    "sig": "RphJAAxjxFOi2FMjldIwNdZkol7vJqi97XfdjfCjGO2tcYjRV6qhdSelCCElvBv0Z5JreLaox6+l8T5RFEDQAQ=="
+  }
 }
