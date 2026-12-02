@@ -28,6 +28,8 @@
     document.title = t('appName');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
+    // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
+    document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -122,10 +124,9 @@
   const peersOf = (i) => { const r = (i / N) | 0, c = i % N, o = []; for (let x = 0; x < N; x++) { if (x !== c) o.push(r * N + x); if (x !== r) o.push(x * N + c); } return o; };
   function startGame(p) {
     G = { code: p.code, level: p.level, N: p.N, cages: p.cages, solution: p.solution, tech: p.hardest,
-      values: new Array(p.N * p.N).fill(0), notes: new Array(p.N * p.N).fill(0), time: 0, errors: 0, hints: 0, done: false };
+      values: new Array(p.N * p.N).fill(0), notes: new Array(p.N * p.N).fill(0), time: 0, counted: false, errors: 0, hints: 0, done: false };
     derive();
     buildBoard();
-    statsOf(p.level).played++;
     settings().level = p.level;
     me().game = G;
     uiLevel = statLevel = p.level;
@@ -363,6 +364,8 @@
   function commit(patch) {
     if (!patch.length) return false;
     undoStack.push(patch); if (undoStack.length > 500) undoStack.shift();
+    // «Jugadas» cuenta al primer cambio, no al abrir: volver a entrar tras ganar ya no suma una partida
+    if (G.counted === false) { G.counted = true; statsOf(G.level).played++; renderStats(); }
     redoStack = [];
     showErrors = false; hl.wrong = [];
     renderBoard(); renderTools(); save();
@@ -549,6 +552,7 @@
   function win() {
     G.done = true;
     const s = statsOf(G.level);
+    if (G.counted === false) { G.counted = true; s.played++; }
     s.won++; s.total += G.time;
     const record = G.hints === 0 && (!s.best || G.time < s.best); // records only without hints
     if (record) s.best = G.time;

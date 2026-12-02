@@ -42,6 +42,14 @@ The committed `catalog.json` is what the check compares versions against, so com
 Delete its folder in a pull request (or move it to `withdrawn/` to keep the history visible), merge, publish.
 It disappears from *Available addons*; installed copies keep working.
 
+## Jellyfin for *Share on the local network*
+
+Offlined installs the Jellyfin version listed in `tools/jellyfin.json`, not «the latest». To move to a newer
+one: try it with the addon (install, sign in on a TV or phone, folders, PIN, *Repair*), then put its `version`,
+`url` (the `stable/vX.Y/amd64/` zip on repo.jellyfin.org), `sha256` (`curl -s "<url>?sha256"`), `size` and
+`tested` date in that file and publish. Offlined then offers *Check for updates → Update* in the addon's
+*Advanced* section.
+
 ## Official addons
 
 `tools/official.json` lists the addons made by Offlined; the catalogue marks them «Official». The office apps

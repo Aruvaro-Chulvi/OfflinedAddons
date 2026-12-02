@@ -3,7 +3,8 @@
    Archivos, 2026-11-24; addon desde el 2026-12-01).
    Descarga Jellyfin (servidor multimedia libre, GPL-2.0) a petición, lo
    enciende/apaga y elige qué carpetas de Media ven las teles, móviles y
-   consolas de casa. Un único usuario para toda la casa, sin contraseña, solo ver.
+   consolas de casa. Un único usuario para toda la casa, solo ver, con una clave
+   numérica (PIN) por defecto desde la 1.1.0 (se puede cambiar o quitar).
 
    El trabajo lo hace Offlined (/api/lanshare/*, backend/features/lan_share.py):
    un addon no puede llevar código de servidor. Todo lo de Jellyfin vive en
@@ -60,28 +61,47 @@
   }
 
   // ── Ventana de confirmación ──
-  function ask({ title, message, extra, confirmLabel, cancelLabel, danger }) {
+  function ask({ title, message, extra, note, confirmLabel, cancelLabel, danger, input }) {
     return new Promise(resolve => {
       const back = document.createElement("div");
       back.className = "lns-dlg-back";
-      back.innerHTML = `<div class="lns-dlg" role="alertdialog" aria-modal="true"><h3></h3><p></p>${extra ? '<p class="lns-dlg-extra"></p>' : ""}
+      back.innerHTML = `<div class="lns-dlg" role="alertdialog" aria-modal="true"><h3></h3><p></p>${note ? '<p class="lns-dlg-note"></p>' : ""}${extra ? '<p class="lns-dlg-extra"></p>' : ""}
+        ${input ? '<input class="lns-dlg-input" type="text" autocomplete="off" spellcheck="false"><p class="lns-dlg-err" aria-live="polite"></p>' : ""}
         <div class="lns-dlg-btns"><button type="button" class="ui-btn ui-btn--secondary" data-a="no"></button>
         <button type="button" class="ui-btn ${danger ? "ui-btn--secondary is-danger" : "ui-btn--primary"}" data-a="yes"></button></div></div>`;
       back.querySelector("h3").textContent = title;
       back.querySelector("p").textContent = message;
       if (extra) back.querySelector(".lns-dlg-extra").textContent = extra;
+      if (note) back.querySelector(".lns-dlg-note").textContent = note;
       back.querySelector('[data-a="no"]').textContent = cancelLabel || T("cancel");
       back.querySelector('[data-a="yes"]').textContent = confirmLabel;
+      const field = back.querySelector(".lns-dlg-input");
+      if (field) {
+        field.value = input.value || "";
+        if (input.inputmode) field.inputMode = input.inputmode;
+        if (input.maxlength) field.maxLength = input.maxlength;
+        field.setAttribute("aria-label", title);
+      }
       const close = v => { back.remove(); document.removeEventListener("keydown", onKey, true); resolve(v); };
-      const onKey = e => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+      // con campo: se devuelve el texto si es válido (input.check devuelve el error a mostrar, o "")
+      const yes = () => {
+        if (!field) return close(true);
+        const v = field.value.trim(), err = input.check ? input.check(v) : "";
+        if (err) { back.querySelector(".lns-dlg-err").textContent = err; field.focus(); return; }
+        close(v);
+      };
+      const onKey = e => {
+        if (e.key === "Escape") { e.preventDefault(); close(false); }
+        else if (e.key === "Enter" && field && document.activeElement === field) { e.preventDefault(); yes(); }
+      };
       back.addEventListener("click", e => {
         if (e.target === back) return close(false);
         const b = e.target.closest("button[data-a]");
-        if (b) close(b.dataset.a === "yes");
+        if (b) { if (b.dataset.a === "yes") yes(); else close(false); }
       });
       document.addEventListener("keydown", onKey, true);
       document.body.appendChild(back);
-      back.querySelector('[data-a="yes"]').focus();
+      if (field) { field.focus(); field.select(); } else back.querySelector('[data-a="yes"]').focus();
     });
   }
 
@@ -140,8 +160,8 @@
     </div>`;
   }
 
-  function privacyCard(user, net) {
-    const li = ["priv1", net ? "privNet" : "priv2", "priv3", "priv4", "priv5", "priv6"]
+  function privacyCard(user, net, pin) {
+    const li = [pin ? "priv1Pin" : "priv1", net ? "privNet" : "priv2", "priv3", "priv4", "priv5", "priv6"]
       .map(k => `<li class="${k === "privNet" ? "lns-warn-li" : ""}">${esc(T(k, { user }))}</li>`).join("");
     return card("priv", T("privTitle"), "shield", `<ul class="lns-list">${li}</ul>`);
   }
@@ -166,14 +186,62 @@
         <div class="lns-hero-main">
           <h3 class="lns-hero-title">${esc(T("heroTitle"))}</h3>
           <p class="lns-lead">${esc(T("intro"))}</p>
-          ${progressHtml(s) || `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="install">${icon("download")} ${esc(T("install"))}</button></div>`}
+          ${progressHtml(s) || `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="install">${icon("download")} ${esc(T("install"))}</button></div>
+            <p class="lns-note">${icon("shield")} ${esc(T("installFw"))}</p>`}
           ${s.partial_bytes && !(s.job || {}).active ? `<p class="lns-note">${esc(T("partial", { n: mb(s.partial_bytes) }))}</p>` : ""}
         </div></section>`;
     const need = card("need", T("needTitle"), "list-checks",
       `<ul class="lns-list">${["need1", "need2", "need3"].map(k => `<li>${esc(T(k))}</li>`).join("")}</ul>`);
     const size = card("size", T("sizeTitle"), "package",
       `<ul class="lns-list"><li>${esc(T("size1", { dl: mb(s.approx_download), inst: mb(s.approx_installed) }))}</li><li>${esc(T("size2"))}</li></ul>${licenseLine(s)}`);
-    return `${hero}${disclaimerCard()}<div class="lns-grid2">${need}${size}</div>${privacyCard(user)}`;
+    return `${hero}${disclaimerCard()}<div class="lns-grid2">${need}${size}</div>${privacyCard(user, false, true)}`;
+  }
+
+  // Clave de «Casa»: siempre a la vista en «Conectar», con cambiar / quitar
+  function pinBlock(s) {
+    if (!("pin" in s)) return "";   // Offlined sin el motor de la 1.1.0
+    const dis = (s.job || {}).active ? "disabled" : "";
+    return `<div class="lns-pin">
+        <div class="lns-pin-main">
+          <div class="lns-label">${icon("key-round")} ${esc(T("pinTitle"))}</div>
+          ${s.pin ? `<div class="lns-pin-val">${esc(s.pin)}</div>` : `<p class="lns-note lns-warn">${icon("triangle-alert")} ${esc(T("pinNone"))}</p>`}
+          ${s.pin_pending && !s.running ? `<p class="lns-note">${esc(T("pinLater"))}</p>` : ""}
+        </div>
+        <div class="lns-pin-acts">
+          <button type="button" class="ui-btn ui-btn--secondary" data-lns="pin-change" ${dis}>${esc(s.pin ? T("pinChange") : T("pinAdd"))}</button>
+          ${s.pin ? `<button type="button" class="ui-btn ui-btn--secondary" data-lns="pin-remove" ${dis}>${esc(T("pinRemove"))}</button>` : ""}
+        </div>
+      </div>`;
+  }
+
+  // Aviso: Windows hay que ajustarlo (cortafuegos / red pública). Un permiso de administrador.
+  function fwBlock(s) {
+    const fw = s.firewall || {};
+    if (fw.state !== "fix") return "";
+    const net = (s.net && s.net.name) || "";
+    const dis = (s.job || {}).active ? "disabled" : "";
+    return `<div class="lns-alert" role="note">
+        <p class="lns-alert-title">${icon("shield")} ${esc(T("fwTitle"))}</p>
+        <ul>${(fw.reasons || []).map(r => `<li>${esc(T("fw_" + r, { net }))}</li>`).join("")}</ul>
+        <div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="firewall" ${dis}>${icon("shield")} ${esc(T("fwBtn"))}</button>
+          <span class="lns-note">${esc(T("fwUac"))}</span></div>
+      </div>`;
+  }
+  // Aviso: no se comparte porque esta red no es de confianza
+  function heldBlock(s) {
+    if (s.running || !s.enabled || !s.held || (s.job || {}).active) return "";
+    const net = (s.net && s.net.name) || s.held;
+    return `<div class="lns-alert" role="status">
+        <p class="lns-alert-title">${icon("wifi")} ${esc(T("heldMsg", { net }))}</p>
+        <div class="lns-actions"><button type="button" class="ui-btn ui-btn--secondary" data-lns="share-here">${esc(T("shareHere"))}</button></div>
+      </div>`;
+  }
+  // ¿Encender aquí? Si la red no es de confianza, se pregunta (y se recuerda)
+  async function confirmNet() {
+    const n = ui.st && ui.st.net;
+    if (!n || n.trusted) return true;
+    return ask({ title: T("trustAskTitle", { net: n.name }), message: T("trustAsk"),
+      note: n.category === "Public" ? T("trustPublic") : "", confirmLabel: T("shareHere") });
   }
 
   function renderInstalled(s) {
@@ -185,8 +253,10 @@
     // 1. Conectar
     let connect;
     if (!s.running) {
-      connect = `<p class="lns-off">${esc(job.active ? T("ph_starting") : T("offHint"))}</p>
+      const held = heldBlock(s);   // esperando una red de confianza: su aviso ya trae el botón
+      connect = held || `<p class="lns-off">${esc(job.active ? T("ph_" + (job.phase || "starting")) : T("offHint"))}</p>
         ${job.active ? "" : `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="start">${icon("play")} ${esc(T("turnOn"))}</button></div>`}`;
+      connect += pinBlock(s);
     } else {
       const addrBlock = addrs.length ? `<div class="lns-addr-wrap">
           <div class="lns-addr-main">
@@ -199,10 +269,11 @@
       const tabs = `<div class="lns-tabs" role="tablist">${DEVICE_TABS.map(d =>
         `<button type="button" role="tab" class="lns-tab ${ui.tab === d.id ? "is-sel" : ""}" aria-selected="${ui.tab === d.id}" data-lns-tab="${d.id}">${icon(d.icon)} ${esc(T("tab_" + d.id))}</button>`).join("")}</div>`;
       const dev = DEVICE_TABS.find(d => d.id === ui.tab) || DEVICE_TABS[0];
-      const steps = `<ol class="lns-steps">${dev.steps.map(k => `<li>${esc(T(k, { user }))}</li>`).join("")}</ol>`;
-      connect = addrBlock + tabs + steps;
+      const steps = `<ol class="lns-steps">${dev.steps.map(k => `<li>${esc(T(k === "login" && s.pin ? "loginPin" : k, { user, pin: s.pin }))}</li>`).join("")}</ol>`;
+      const netLine = s.net && s.net.trusted ? `<p class="lns-note lns-netline">${icon("wifi")} ${esc(T("netLine", { net: s.net.name }))}</p>` : "";
+      connect = addrBlock + netLine + pinBlock(s) + tabs + steps;
     }
-    const connectCard = card("connect", T("connectTitle"), "cast", connect, "lns-connect");
+    const connectCard = card("connect", T("connectTitle"), "cast", fwBlock(s) + connect, "lns-connect");
 
     // 2. Carpetas
     const sel = new Set(s.folders || []);
@@ -230,7 +301,7 @@
     // 3. Privacidad · 4. Problemas
     const faq = card("faq", T("faqTitle"), "circle-help",
       [1, 2, 3, 4, 5, 6].map(i => details("q" + i, T("q" + i),
-        `<p>${esc(T("a" + i))}${i === 4 && !s.internet_meta ? " " + esc(T("a4b")) : ""}</p>`)).join(""));
+        `<p>${esc(T("a" + i))}${i === 4 && !s.internet_meta ? " " + esc(T("a4b")) : ""}${i === 1 ? " " + esc(T("a1fw", { conn: T("connectTitle") })) : ""}</p>`)).join(""));
 
     // 5. Avanzado
     const used = ui.info ? mb(ui.info.jellyfin_bytes) : T("counting");
@@ -260,7 +331,25 @@
         ${s.offline_mode ? `<p class="lns-note lns-warn">${icon("shield")} ${esc(T("netOffline"))}</p>` : ""}
         ${s.internet_meta ? `<p class="lns-note">${esc(T("netKept"))}</p>` : ""}
       </div>`;
+    const nets = s.trusted_nets || [];
+    const curKey = s.net && s.net.key;
+    const netsBlock = "trusted_nets" in s ? `<div class="lns-sub">
+        <h4 class="lns-sub-title">${icon("wifi")} ${esc(T("trustedTitle"))}</h4>
+        <p class="lns-note">${esc(T("trustedIntro"))}</p>
+        ${nets.length ? `<ul class="lns-nets">${nets.map(n => `<li><span>${icon("wifi")} ${esc(n.name || "?")}${n.key === curKey ? ` · <em>${esc(T("thisNet"))}</em>` : ""}</span>
+            <button type="button" class="ui-btn ui-btn--secondary" data-lns-forget="${esc(n.key)}" ${dis}>${esc(T("forget"))}</button></li>`).join("")}</ul>`
+          : `<p class="lns-note">${esc(T("trustedNone"))}</p>`}
+      </div>` : "";
+    // Versión probada de Jellyfin: buscar y actualizar
+    const upd = ui.upd;
+    const updBlock = !("firewall" in s) ? "" : `<div class="lns-actions lns-upd">
+        <button type="button" class="ui-btn ui-btn--secondary" data-lns="check-update" ${s.offline_mode || job.active || ui.checking ? "disabled" : ""}>${icon("refresh-cw")} ${esc(ui.checking ? T("checking") : T("checkUpdate"))}</button>
+        ${upd && upd.newer ? `<span class="lns-note">${esc(T("updAvail", { v: upd.latest }))}</span>
+          <button type="button" class="ui-btn ui-btn--primary" data-lns="update" ${job.active ? "disabled" : ""}>${icon("download")} ${esc(T("updateBtn"))}</button>`
+          : upd ? `<span class="lns-note">${esc(T("upToDate"))}</span>` : ""}
+      </div>`;
     const adv = details("adv", T("advTitle"), `
+      ${netsBlock}
       ${mvBlock}
       ${netBlock}
       <dl class="lns-dl">
@@ -268,13 +357,16 @@
         <dt>${esc(T("used"))}</dt><dd>${esc(used)}</dd>
         <dt>${esc(T("where"))}</dt><dd><code>${esc((ui.info && ui.info.data_dir) || "")}</code></dd>
       </dl>
+      ${updBlock}
       ${licenseLine(s)}
+      ${"pin" in s ? `<p class="lns-note">${esc(T("repairHint", { user }))}</p>` : ""}
       <div class="lns-actions">
+        ${"pin" in s ? `<button type="button" class="ui-btn ui-btn--secondary" data-lns="repair" ${s.running && !job.active ? "" : "disabled"}>${icon("wrench")} ${esc(T("repair"))}</button>` : ""}
         ${s.running ? `<button type="button" class="ui-btn ui-btn--secondary" data-lns="web" title="${esc(T("openWebHint", { user }))}">${icon("external-link")} ${esc(T("openWeb"))}</button>` : ""}
         <button type="button" class="ui-btn ui-btn--secondary lns-danger" data-lns="uninstall" ${job.active ? "disabled" : ""}>${icon("trash-2")} ${esc(T("uninstall"))}</button>
       </div>`, "lns-card lns-adv");
 
-    return `${progressHtml(s)}${connectCard}${folders}<div class="lns-grid2">${privacyCard(user, s.internet_meta)}${faq}</div>${adv}${disclaimerCard()}`;
+    return `${progressHtml(s)}${connectCard}${folders}<div class="lns-grid2">${privacyCard(user, s.internet_meta, !!s.pin)}${faq}</div>${adv}${disclaimerCard()}`;
   }
 
   function renderHeader(s) {
@@ -293,11 +385,15 @@
     const job = s.job || {};
     if (job.error && job.error !== ui.lastErr && job.error !== "cancelled") say(errText(job.error), 6000);
     ui.lastErr = job.error;
+    if (ui.updating && !job.active) { ui.updating = false; if (!job.error) say(T("updated", { v: s.version }), 6000); ui.upd = null; }
+    if (ui.fwing && !job.active) { ui.fwing = false; if (!job.error) say(T("fwDone"), 5000); }
+    if (ui.repairing && !job.active) { ui.repairing = false; if (!job.error) say(T("repaired", { user: s.user || "" }), 5000); }
     renderHeader(s);
     // Solo se repinta el cuerpo si algo cambió (no pierde scroll ni foco)
     const sig = JSON.stringify([s.installed, s.running, s.folders, s.addresses, s.version, s.partial_bytes,
       job.active, job.phase, job.pct, job.bytes_done, ui.tab, ui.info && ui.info.t0,
-      s.internet_meta, s.offline_mode, s.movies_dir, s.shows_dir]);
+      s.internet_meta, s.offline_mode, s.movies_dir, s.shows_dir, s.pin, s.pin_pending, s.enabled, s.held,
+      JSON.stringify(s.net), JSON.stringify(s.firewall), JSON.stringify(s.trusted_nets), JSON.stringify(ui.upd), ui.checking]);
     if (!force && sig === ui.sig) return;
     ui.sig = sig;
     const body = $("lanShareBody");
@@ -337,6 +433,8 @@
       render(true);
       return;
     }
+    const fg = e.target.closest("[data-lns-forget]");
+    if (fg) { if (guard()) return; return act(() => api("forget-net", { key: fg.dataset.lnsForget })); }
     const b = e.target.closest("[data-lns]");
     if (!b) return;
     const a = b.dataset.lns;
@@ -350,8 +448,42 @@
     if (a === "scan") return act(async () => { const j = await api("scan", {}); if (j.ok) { say(T("scanned"), 4000); setTimeout(loadInfo, 3000); } return j; });
     if (guard()) return;
     if (a === "install") return act(() => api("install", { lang: lang() }));
-    if (a === "start") return act(() => api("start", { lang: lang() }));
+    if (a === "start" || a === "share-here") {
+      if (!await confirmNet()) return;
+      return act(() => api("start", { lang: lang(), trust: true }));
+    }
+    if (a === "check-update") {
+      ui.checking = true; render(true);
+      try {
+        const j = await api("check-update", {});
+        if (j.ok) ui.upd = j; else say(errText(j.detail), 5000);
+      } catch { say(T("e_check_failed"), 5000); }
+      ui.checking = false; render(true);
+      return;
+    }
+    if (a === "update") {
+      const u = ui.upd || {};
+      if (!await ask({ title: T("updAskTitle", { v: u.latest }), message: T("updAsk", { size: mb(u.size || 209e6) }), confirmLabel: T("updateBtn") })) return;
+      return act(async () => { const j = await api("update", { lang: lang() }); if (j.ok) ui.updating = true; return j; });
+    }
+    if (a === "firewall") return act(async () => { const j = await api("firewall", {}); if (j.ok) ui.fwing = true; return j; });
     if (a === "stop") return act(() => api("stop", {}));
+    if (a === "pin-change") {
+      const user = (ui.st && ui.st.user) || "";
+      const fresh = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      const pin = await ask({ title: T("pinAskTitle", { user }), message: T("pinAskMsg"), confirmLabel: T("pinSave"),
+        input: { value: fresh, inputmode: "numeric", maxlength: 8, check: v => /^\d{4,8}$/.test(v) ? "" : T("e_bad_pin") } });
+      if (pin === false) return;
+      return act(async () => { const j = await api("pin", { pin }); if (j.ok) say(T("pinSaved")); return j; });
+    }
+    if (a === "pin-remove") {
+      if (!await ask({ title: T("pinRemove"), message: T("pinRemoveAsk"), danger: true, confirmLabel: T("pinRemove") })) return;
+      return act(async () => { const j = await api("pin", { pin: "" }); if (j.ok) say(T("pinRemoved")); return j; });
+    }
+    if (a === "repair") {
+      const user = (ui.st && ui.st.user) || "";
+      return act(async () => { const j = await api("repair", { lang: lang() }); if (j.ok) ui.repairing = true; return j; });
+    }
     if (a === "uninstall") {
       const msg = T("uninstallAsk", { inst: mb((ui.info && ui.info.jellyfin_bytes) || (ui.st && ui.st.approx_installed) || 430e6) });
       if (!await ask({ title: T("title"), message: msg, danger: true, confirmLabel: T("uninstall") })) return;

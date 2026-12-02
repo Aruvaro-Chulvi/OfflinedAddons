@@ -54,6 +54,7 @@ Released into the public domain (CC0-1.0).
 | `files` | Number of files in the package (without the signature). |
 | `source` | The addon's folder in this repository. |
 | `published`, `updated` | First publication, and last release in which the addon's files changed. |
+| `jellyfin` | Optional. The Jellyfin version tested with the *Share on the local network* addon: `builds` (per platform, e.g. `windows-amd64`: `version`, `url` on repo.jellyfin.org, `sha256`, `size`, `tested`) and `sig`, an Ed25519 signature with the addon key over `offlined-jellyfin-pin` + newline + `builds` as compact JSON with sorted keys. Written by `publish.py` from `tools/jellyfin.json`. Offlined installs and updates to this version, checks the SHA-256 of the download, and falls back to its own built-in copy if the signature does not verify. |
 
 ## What Offlined does with it
 

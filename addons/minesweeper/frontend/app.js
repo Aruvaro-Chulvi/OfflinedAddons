@@ -23,6 +23,8 @@
     document.title = t('appName');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
+    // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
+    document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -250,8 +252,8 @@
   function reveal(i) {
     if (!live()) return;
     clearHint();
+    if (G.flags[i]) return;   // antes de generar: clicar una bandera no debe crear el tablero ni gastar el primer clic seguro
     if (!started()) firstClick(i);
-    if (G.flags[i]) return;
     takeSnapshot();
     const before = snapshot.open;
     if (G.open[i]) {

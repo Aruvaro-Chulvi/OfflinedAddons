@@ -51,12 +51,62 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
 #cvToast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); background: var(--accent); color: var(--bg); padding: 8px 16px; border-radius: 10px;
   font-size: .85rem; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 500; }
 #cvToast.show { opacity: 1; transform: translate(-50%, 0); }
+.cv-drop .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* Elegir archivos de Offlined */
+.cv-pk { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; z-index: 400; padding: 20px; }
+.pk-box { width: min(880px, 100%); height: min(620px, 100%); background: var(--panel); border: 1px solid var(--muted); border-radius: 14px;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.pk-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--muted); }
+.pk-head h2 { margin: 0 auto 0 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.pk-main { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 0; }
+.pk-secs { border-inline-end: 1px solid var(--muted); padding: 8px; display: flex; flex-direction: column; gap: 2px; overflow: auto; background: var(--bg); }
+.pk-sec { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent;
+  color: var(--ink); cursor: pointer; font-size: .84rem; text-align: start; white-space: nowrap; }
+.pk-sec:hover { background: var(--soft); }
+.pk-sec.on { background: var(--soft); border-color: var(--subtle); font-weight: 600; }
+.pk-sec .ofs-ic { width: 16px; height: 16px; color: var(--subtle); }
+.pk-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pk-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--muted); flex-wrap: wrap; }
+.pk-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; min-width: 0; flex: 1; }
+.pk-crumbs button { border: 0; background: transparent; color: var(--subtle); cursor: pointer; padding: 3px 6px; border-radius: 6px; font-size: .82rem;
+  max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-crumbs button:last-child { color: var(--ink); font-weight: 600; }
+.pk-crumbs button:hover { background: var(--soft); }
+.pk-crumbs .ofs-ic { width: 13px; height: 13px; color: var(--subtle); }
+[dir="rtl"] .pk-crumbs .ofs-ic, [dir="rtl"] .pk-row .go { transform: scaleX(-1); }
+.pk-search { display: flex; align-items: center; gap: 6px; height: 30px; border: 1px solid var(--muted); border-radius: 8px; padding: 0 8px; background: var(--panel); color: var(--subtle); }
+.pk-search .ofs-ic { width: 14px; height: 14px; }
+.pk-search input { border: 0; outline: 0; background: transparent; color: var(--ink); font-size: .82rem; width: 170px; }
+.pk-list { flex: 1; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; }
+.pk-row { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px;
+  cursor: pointer; font-size: .84rem; border: 1px solid transparent; background: transparent; color: var(--ink); text-align: start; width: 100%; }
+.pk-row:hover { background: var(--soft); }
+.pk-row.on { background: var(--soft); border-color: var(--muted); }
+.pk-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-row small { color: var(--subtle); font-size: .74rem; }
+.pk-row .k { text-align: center; }
+.pk-row .k .ofs-ic { width: 17px; height: 17px; color: var(--subtle); }
+.pk-row .go { width: 15px; height: 15px; color: var(--subtle); }
+.pk-chk { width: 16px; height: 16px; border: 1.5px solid var(--subtle); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.pk-chk .ofs-ic { width: 12px; height: 12px; stroke-width: 3; visibility: hidden; }
+.pk-row.on .pk-chk { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.pk-row.on .pk-chk .ofs-ic { visibility: visible; }
+.pk-msg { color: var(--subtle); font-size: .84rem; padding: 34px 10px; text-align: center; }
+.pk-more { align-self: center; margin: 8px 0; }
+.pk-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--muted); flex-wrap: wrap; }
+.pk-foot .hint { margin-inline-end: auto; color: var(--subtle); font-size: .76rem; }
+.pk-foot .cnt { color: var(--subtle); font-size: .8rem; }
+@media (max-width: 640px) {
+  .pk-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .pk-secs { flex-direction: row; overflow-x: auto; border-inline-end: 0; border-bottom: 1px solid var(--muted); }
+}
 </style>
 </head>
 <body>
 <div class="cv-head">
   <h1><svg data-ic="arrow-right-left"></svg><span id="cvTitle"></span></h1>
-  <button class="cv-btn" id="cvAdd"><svg data-ic="file-up"></svg><span id="cvAddLbl"></span></button>
+  <button class="cv-btn" id="cvAddOfl"><svg data-ic="folder"></svg><span id="cvAddOflLbl"></span></button>
+  <button class="cv-btn" id="cvAdd"><svg data-ic="monitor"></svg><span id="cvAddLbl"></span></button>
   <input type="file" id="cvInput" class="hidden" multiple>
   <button class="cv-btn" id="cvMerge" disabled><svg data-ic="file-plus"></svg><span id="cvMergeLbl"></span></button>
   <button class="cv-btn" id="cvClear" disabled><span id="cvClearLbl"></span></button>
@@ -71,13 +121,41 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
   <div class="cv-drop" id="cvDrop">
     <div class="big">🔁</div>
     <div id="cvDropMsg"></div>
-    <button class="cv-btn" id="cvDropAdd"><svg data-ic="file-up"></svg><span id="cvDropAddLbl"></span></button>
+    <div class="btns">
+      <button class="cv-btn" id="cvDropOfl"><svg data-ic="folder"></svg><span id="cvDropOflLbl"></span></button>
+      <button class="cv-btn" id="cvDropAdd"><svg data-ic="monitor"></svg><span id="cvDropAddLbl"></span></button>
+    </div>
     <div class="kinds" id="cvKinds"></div>
   </div>
   <div class="cv-list" id="cvList"></div>
 </div>
 <div class="cv-foot"><svg data-ic="download" style="width:14px;height:14px"></svg><span id="cvFoot"></span></div>
 <div id="cvToast"></div>
+<div class="cv-pk hidden" id="cvPk" role="dialog" aria-modal="true" aria-labelledby="cvPkTitle">
+  <div class="pk-box">
+    <div class="pk-head">
+      <h2><svg data-ic="folder"></svg><span id="cvPkTitle"></span></h2>
+      <button class="cv-x" id="cvPkX">✕</button>
+    </div>
+    <div class="pk-main">
+      <div class="pk-secs" id="cvPkSecs"></div>
+      <div class="pk-right">
+        <div class="pk-bar">
+          <div class="pk-crumbs" id="cvPkCrumbs"></div>
+          <label class="pk-search"><svg data-ic="search"></svg><input type="search" id="cvPkQ" autocomplete="off" spellcheck="false"></label>
+          <button class="cv-btn" id="cvPkAll"></button>
+        </div>
+        <div class="pk-list" id="cvPkList" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="pk-foot">
+      <span class="hint" id="cvPkHint"></span>
+      <span class="cnt" id="cvPkCnt"></span>
+      <button class="cv-btn" id="cvPkNo"></button>
+      <button class="cv-btn main" id="cvPkOk" disabled><svg data-ic="file-plus"></svg><span id="cvPkOkLbl"></span></button>
+    </div>
+  </div>
+</div>
 
 <script>
 const I18N = {
@@ -212,6 +290,51 @@ const I18N = {
         toPngPages: "Изображения PNG (по одному на страницу)", toJpgPages: "Изображения JPG (по одному на страницу)", toDocxText: "Word (только текст)", toTxtText: "Текст (.txt)", toCompress: "PDF меньше (сжать)", toSplit: "Разделить на страницы",
         mergeNeeds: "Добавьте хотя бы два PDF или изображения", merged: "объединённый", compressed: " (сжатый)", pages: " - страницы", pageN: "страница {n}", noAudio: "в этом файле нет звука", noVideo: "в этом файле нет видео" },
 };
+// «Añadir archivos desde Offlined / desde Windows» y el selector de Offlined (1.1.0).
+// sec*: los nombres de las secciones de Offlined, iguales que en su menú.
+const I18N_PK = {
+  en: { addOfl: "Add files from Offlined", addWin: "Add files from {os}", addPc: "Add files from this computer", pkTitle: "Choose files from Offlined",
+        pkSearch: "Search in this folder", pkEmpty: "There is nothing to convert in this folder", pkSel: "Selected: {n}", pkAdd: "Add", pkCancel: "Cancel",
+        pkAll: "Select all", pkNone: "Deselect all", pkMore: "Show more", pkErr: "This folder couldn't be opened", pkHint: "Only files that can be converted are shown", pkLoading: "Loading…",
+        secVideo: "Video", secMusic: "Music", secImages: "Images", secLibrary: "Library", secOther: "Other files", secExports: "Exports" },
+  es: { addOfl: "Añadir archivos desde Offlined", addWin: "Añadir archivos desde {os}", addPc: "Añadir archivos desde este equipo", pkTitle: "Elegir archivos de Offlined",
+        pkSearch: "Buscar en esta carpeta", pkEmpty: "En esta carpeta no hay nada que convertir", pkSel: "Seleccionados: {n}", pkAdd: "Añadir", pkCancel: "Cancelar",
+        pkAll: "Seleccionar todo", pkNone: "Quitar selección", pkMore: "Ver más", pkErr: "No se pudo abrir esta carpeta", pkHint: "Solo se ven los archivos que se pueden convertir", pkLoading: "Cargando…",
+        secVideo: "Vídeo", secMusic: "Música", secImages: "Imágenes", secLibrary: "Librería", secOther: "Otros archivos", secExports: "Exportaciones" },
+  fr: { addOfl: "Ajouter des fichiers depuis Offlined", addWin: "Ajouter des fichiers depuis {os}", addPc: "Ajouter des fichiers depuis cet ordinateur", pkTitle: "Choisir des fichiers dans Offlined",
+        pkSearch: "Rechercher dans ce dossier", pkEmpty: "Rien à convertir dans ce dossier", pkSel: "Sélectionnés : {n}", pkAdd: "Ajouter", pkCancel: "Annuler",
+        pkAll: "Tout sélectionner", pkNone: "Tout désélectionner", pkMore: "Afficher plus", pkErr: "Impossible d'ouvrir ce dossier", pkHint: "Seuls les fichiers convertibles sont affichés", pkLoading: "Chargement…",
+        secVideo: "Vidéo", secMusic: "Musique", secImages: "Images", secLibrary: "Bibliothèque", secOther: "Autres fichiers", secExports: "Exports" },
+  pt: { addOfl: "Adicionar ficheiros do Offlined", addWin: "Adicionar ficheiros do {os}", addPc: "Adicionar ficheiros deste computador", pkTitle: "Escolher ficheiros do Offlined",
+        pkSearch: "Pesquisar nesta pasta", pkEmpty: "Nesta pasta não há nada para converter", pkSel: "Selecionados: {n}", pkAdd: "Adicionar", pkCancel: "Cancelar",
+        pkAll: "Selecionar tudo", pkNone: "Desmarcar tudo", pkMore: "Ver mais", pkErr: "Não foi possível abrir esta pasta", pkHint: "Só se mostram os ficheiros que podem ser convertidos", pkLoading: "A carregar…",
+        secVideo: "Vídeo", secMusic: "Música", secImages: "Imagens", secLibrary: "Biblioteca", secOther: "Outros ficheiros", secExports: "Exportações" },
+  it: { addOfl: "Aggiungi file da Offlined", addWin: "Aggiungi file da {os}", addPc: "Aggiungi file da questo computer", pkTitle: "Scegli file da Offlined",
+        pkSearch: "Cerca in questa cartella", pkEmpty: "In questa cartella non c'è niente da convertire", pkSel: "Selezionati: {n}", pkAdd: "Aggiungi", pkCancel: "Annulla",
+        pkAll: "Seleziona tutto", pkNone: "Deseleziona tutto", pkMore: "Mostra altri", pkErr: "Impossibile aprire questa cartella", pkHint: "Si vedono solo i file che si possono convertire", pkLoading: "Caricamento…",
+        secVideo: "Video", secMusic: "Musica", secImages: "Immagini", secLibrary: "Libreria", secOther: "Altri file", secExports: "Esportazioni" },
+  de: { addOfl: "Dateien aus Offlined hinzufügen", addWin: "Dateien aus {os} hinzufügen", addPc: "Dateien von diesem Computer hinzufügen", pkTitle: "Dateien aus Offlined wählen",
+        pkSearch: "In diesem Ordner suchen", pkEmpty: "In diesem Ordner gibt es nichts umzuwandeln", pkSel: "Ausgewählt: {n}", pkAdd: "Hinzufügen", pkCancel: "Abbrechen",
+        pkAll: "Alle auswählen", pkNone: "Auswahl aufheben", pkMore: "Mehr anzeigen", pkErr: "Dieser Ordner konnte nicht geöffnet werden", pkHint: "Es werden nur umwandelbare Dateien angezeigt", pkLoading: "Wird geladen…",
+        secVideo: "Video", secMusic: "Musik", secImages: "Bilder", secLibrary: "Bibliothek", secOther: "Andere Dateien", secExports: "Exporte" },
+  zh: { addOfl: "从 Offlined 添加文件", addWin: "从 {os} 添加文件", addPc: "从这台电脑添加文件", pkTitle: "从 Offlined 选择文件",
+        pkSearch: "在此文件夹中搜索", pkEmpty: "此文件夹中没有可转换的文件", pkSel: "已选：{n}", pkAdd: "添加", pkCancel: "取消",
+        pkAll: "全选", pkNone: "取消全选", pkMore: "显示更多", pkErr: "无法打开此文件夹", pkHint: "只显示可以转换的文件", pkLoading: "加载中…",
+        secVideo: "视频", secMusic: "音乐", secImages: "图片", secLibrary: "图书馆", secOther: "其他文件", secExports: "导出" },
+  hi: { addOfl: "Offlined से फ़ाइलें जोड़ें", addWin: "{os} से फ़ाइलें जोड़ें", addPc: "इस कंप्यूटर से फ़ाइलें जोड़ें", pkTitle: "Offlined से फ़ाइलें चुनें",
+        pkSearch: "इस फ़ोल्डर में खोजें", pkEmpty: "इस फ़ोल्डर में बदलने लायक कुछ नहीं है", pkSel: "चुनी गईं: {n}", pkAdd: "जोड़ें", pkCancel: "रद्द करें",
+        pkAll: "सब चुनें", pkNone: "चयन हटाएँ", pkMore: "और दिखाएँ", pkErr: "यह फ़ोल्डर नहीं खुल सका", pkHint: "केवल वही फ़ाइलें दिखती हैं जिन्हें बदला जा सकता है", pkLoading: "लोड हो रहा है…",
+        secVideo: "वीडियो", secMusic: "संगीत", secImages: "चित्र", secLibrary: "पुस्तकालय", secOther: "अन्य फ़ाइलें", secExports: "निर्यात" },
+  ar: { addOfl: "إضافة ملفات من Offlined", addWin: "إضافة ملفات من {os}", addPc: "إضافة ملفات من هذا الحاسوب", pkTitle: "اختيار ملفات من Offlined",
+        pkSearch: "البحث في هذا المجلد", pkEmpty: "لا يوجد في هذا المجلد ما يمكن تحويله", pkSel: "المحدَّد: {n}", pkAdd: "إضافة", pkCancel: "إلغاء",
+        pkAll: "تحديد الكل", pkNone: "إلغاء التحديد", pkMore: "عرض المزيد", pkErr: "تعذّر فتح هذا المجلد", pkHint: "تظهر فقط الملفات التي يمكن تحويلها", pkLoading: "جارٍ التحميل…",
+        secVideo: "فيديو", secMusic: "موسيقى", secImages: "صور", secLibrary: "المكتبة", secOther: "ملفات أخرى", secExports: "الصادرات" },
+  ru: { addOfl: "Добавить файлы из Offlined", addWin: "Добавить файлы из {os}", addPc: "Добавить файлы с этого компьютера", pkTitle: "Выбрать файлы в Offlined",
+        pkSearch: "Искать в этой папке", pkEmpty: "В этой папке нечего конвертировать", pkSel: "Выбрано: {n}", pkAdd: "Добавить", pkCancel: "Отмена",
+        pkAll: "Выбрать все", pkNone: "Снять выделение", pkMore: "Показать ещё", pkErr: "Не удалось открыть эту папку", pkHint: "Показаны только файлы, которые можно конвертировать", pkLoading: "Загрузка…",
+        secVideo: "Видео", secMusic: "Музыка", secImages: "Изображения", secLibrary: "Библиотека", secOther: "Другие файлы", secExports: "Экспорт" },
+};
+for (const l in I18N_PK) Object.assign(I18N[l], I18N_PK[l]);
 
 (function () {
   const th = new URLSearchParams(location.search).get("theme");
@@ -231,7 +354,24 @@ const ICONS = {
   "file-up": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
   "file-plus": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
   "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  "folder": '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  "monitor": '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  "film": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+  "music": '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  "image": '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  "book-open": '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  "files": '<path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+  "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  "check": '<path d="M20 6 9 17l-5-5"/>',
 };
+/** Un icono Lucide suelto, para lo que se crea después de hydrateIcons(). */
+function icon(name, cls) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("aria-hidden", "true");
+  el.setAttribute("class", "ofs-ic" + (cls ? " " + cls : "")); el.innerHTML = ICONS[name] || "";
+  return el;
+}
 function hydrateIcons() {
   document.querySelectorAll("svg[data-ic]").forEach(el => {
     el.setAttribute("viewBox", "0 0 24 24"); el.setAttribute("aria-hidden", "true"); el.classList.add("ofs-ic");
@@ -289,16 +429,21 @@ function defaultTarget(kind, ext) {
     render();
   }
   function addFiles(files) { [...files].forEach(f => add({ name: f.name, size: f.size, file: f })); }
-  function addSrc(src) {
+  function addSrc(src, size) {
     const i = src.indexOf("|"); if (i < 0) return;
-    add({ name: src.slice(i + 1).split("/").pop(), size: null, src });
+    if (items.some(x => x.src === src && !x.result)) return;   // ya está en la lista
+    add({ name: src.slice(i + 1).split("/").pop(), size: size == null ? null : size, src });
   }
 
+  let goBusy = false, mergeBusy = false;
+  const pending = x => x.kind && !x.result && (x.state === "ready" || x.state === "error" || x.state === "canceled");
+  const mergeable = x => !x.result && (x.kind === "pdf" || x.kind === "img");
   function render() {
     $("cvDrop").classList.toggle("hidden", items.length > 0);
-    $("cvGo").disabled = !items.some(x => x.state === "ready" || x.state === "error" || x.state === "canceled" || x.state === "done");
+    // «Convertir todo» solo con algo pendiente (lo ya convertido no se repite) y nunca dos veces a la vez
+    $("cvGo").disabled = goBusy || !items.some(pending);
     $("cvClear").disabled = !items.length;
-    $("cvMerge").disabled = items.filter(x => x.kind === "pdf" || x.kind === "img").length < 2;
+    $("cvMerge").disabled = mergeBusy || items.filter(mergeable).length < 2;
     list.innerHTML = "";
     for (const it of items) {
       const row = document.createElement("div");
@@ -309,7 +454,7 @@ function defaultTarget(kind, ext) {
       row.querySelector("b").title = it.name;
       row.querySelector("small").textContent = [it.kind ? t(KIND_LABEL[it.kind]) : "", fmtSize(it.size)].filter(Boolean).join(" · ");
       const sel = row.querySelector("select");
-      if (it.kind) {
+      if (it.kind && !it.result) {
         TARGETS[it.kind].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = t(l); sel.append(o); });
         sel.value = it.target;
         sel.disabled = it.state === "running" || it.state === "queued";
@@ -497,35 +642,162 @@ function defaultTarget(kind, ext) {
     render();
   }
   $("cvGo").addEventListener("click", async () => {
-    const todo = items.filter(x => x.kind && !["running", "queued"].includes(x.state));
-    for (const it of todo) {
-      const def = TARGETS[it.kind].find(x => x[0] === it.target);
-      if (def[2] === "s") convertOne(it); else await convertOne(it);   // las del navegador, de una en una
-    }
+    if (goBusy) return;
+    goBusy = true; render();
+    try {
+      const todo = items.filter(pending).map(it => [it, it.state]);
+      for (const [it, st0] of todo) {
+        if (!items.includes(it) || it.state !== st0) continue;   // quitada o cambiada mientras tanto
+        const def = TARGETS[it.kind].find(x => x[0] === it.target);
+        if (def[2] === "s") convertOne(it); else await convertOne(it);   // las del navegador, de una en una
+      }
+    } finally { goBusy = false; render(); }
   });
   $("cvMerge").addEventListener("click", async () => {
-    const parts = items.filter(x => x.kind === "pdf" || x.kind === "img");
+    if (mergeBusy) return;
+    const parts = items.filter(mergeable);
     if (parts.length < 2) { toast(t("mergeNeeds")); return; }
-    const files = [];
-    for (const p of parts) files.push(await fileOf(p));
-    const it = { id: uidc(), name: `${stemOf(parts[0].name)} (${t("merged")}).pdf`, size: null, kind: "pdf", target: "merge-pdf", state: "running", progress: 0, msg: "" };
-    items.push(it); render();
+    // la fila del resultado no se puede convertir ni volver a unir: no tiene archivo de origen ni destino elegible
+    const it = { id: uidc(), name: `${stemOf(parts[0].name)} (${t("merged")}).pdf`, size: null, kind: "pdf", target: "merge-pdf", result: true, state: "running", progress: 0, msg: "" };
+    mergeBusy = true; items.push(it); render();
     try {
+      const files = [];
+      for (const p of parts) files.push(await fileOf(p));
       const fd = new FormData();
       fd.append("target", "merge-pdf"); fd.append("opts", JSON.stringify(opts())); fd.append("name", it.name);
       files.forEach(f => fd.append("file", f, f.name));
       const r = await fetch("/api/converter/start", { method: "POST", body: fd });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      it.job = (await r.json()).id; it.state = "queued"; render(); poll();
-    } catch (e) { it.state = "error"; it.msg = e.message; render(); }
+      it.job = (await r.json()).id; it.state = "queued"; poll();
+    } catch (e) { console.error("[converter]", e); it.state = "error"; it.msg = e.message || String(e); }
+    finally { mergeBusy = false; render(); }
   });
-  // la fila de «unir» no tiene un destino elegible
-  TARGETS.pdf.push(["merge-pdf", "merge", "s"]);
 
   $("cvClear").addEventListener("click", () => { items = items.filter(x => x.state === "running" || x.state === "queued"); render(); });
   const input = $("cvInput");
   const pick = () => input.click();
   $("cvAdd").addEventListener("click", pick); $("cvDropAdd").addEventListener("click", pick);
+
+  // ── Elegir archivos de Offlined ────────────────────────────────
+  // Los archivos de Offlined no se suben: el motor los lee en su sitio («sub|ruta»), así que un vídeo
+  // grande entra al momento. Solo se listan las secciones del usuario y los archivos que se pueden convertir.
+  const SECTIONS = [["video", "film", "secVideo"], ["music", "music", "secMusic"], ["images", "image", "secImages"],
+                    ["library", "book-open", "secLibrary"], ["personal_files", "files", "secOther"], ["exports", "download", "secExports"]];
+  const KIND_IC = { img: "image", audio: "music", video: "film", doc: "files", sheet: "files", pdf: "files" };
+  const PK_PAGE = 300;
+  const pk = { sub: "video", path: "", q: "", dirs: [], files: [], offset: 0, more: false, err: false, loading: false, req: 0, sel: new Map() };
+  const pkSrc = f => pk.sub + "|" + f.rel;
+  let pkQTimer = null, pkFocus = null;
+  function pkOpen() {
+    pkFocus = document.activeElement;
+    pk.sel.clear();
+    $("cvPk").classList.remove("hidden");
+    pkGo(pk.sub, pk.path);
+    setTimeout(() => $("cvPkQ").focus(), 0);
+  }
+  function pkClose() {
+    $("cvPk").classList.add("hidden");
+    if (pkFocus && pkFocus.focus) pkFocus.focus();
+  }
+  function pkGo(sub, path) {
+    pk.sub = sub; pk.path = path || ""; pk.q = ""; $("cvPkQ").value = "";
+    pkLoad(false);
+  }
+  async function pkLoad(append) {
+    const my = ++pk.req;
+    const off = append ? pk.offset : 0;
+    if (!append) { pk.dirs = []; pk.files = []; pk.offset = 0; pk.more = false; }
+    pk.loading = true; pk.err = false; pkRender();
+    try {
+      const u = `/api/media/list?sub=${encodeURIComponent(pk.sub)}&path=${encodeURIComponent(pk.path)}&limit=${PK_PAGE}&offset=${off}`
+              + (pk.q ? "&q=" + encodeURIComponent(pk.q) : "");
+      const r = await fetch(u, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      if (my !== pk.req) return;
+      const dirs = d.dirs || [], files = d.files || [];
+      pk.dirs.push(...dirs);
+      pk.files.push(...files.filter(f => kindOf(f.name)));
+      pk.offset = off + dirs.length + files.length;
+      pk.more = !!d.has_more;
+    } catch (e) {
+      if (my !== pk.req) return;
+      console.error("[converter] picker", e); pk.err = true;
+    }
+    pk.loading = false; pkRender();
+  }
+  function pkRender() {
+    // secciones
+    const secs = $("cvPkSecs"); secs.innerHTML = "";
+    for (const [sub, ic, key] of SECTIONS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pk-sec" + (sub === pk.sub ? " on" : "");
+      b.setAttribute("aria-pressed", sub === pk.sub ? "true" : "false");
+      b.append(icon(ic)); const sp = document.createElement("span"); sp.textContent = t(key); b.append(sp);
+      b.onclick = () => pkGo(sub, "");
+      secs.append(b);
+    }
+    // migas: sección › carpeta › subcarpeta
+    const cr = $("cvPkCrumbs"); cr.innerHTML = "";
+    const parts = pk.path ? pk.path.split("/").filter(Boolean) : [];
+    const crumb = (label, path) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.title = label; b.onclick = () => pkGo(pk.sub, path); cr.append(b); };
+    crumb(t((SECTIONS.find(x => x[0] === pk.sub) || [])[2] || "secVideo"), "");
+    parts.forEach((name, i) => { cr.append(icon("chevron-right")); crumb(name, parts.slice(0, i + 1).join("/")); });
+    // lista
+    const box = $("cvPkList"); box.innerHTML = "";
+    const msg = text => { const m = document.createElement("div"); m.className = "pk-msg"; m.textContent = text; box.append(m); };
+    for (const d of pk.dirs) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pk-row";
+      const sp0 = document.createElement("span");
+      const k = document.createElement("span"); k.className = "k"; k.append(icon("folder"));
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = d.name; nm.title = d.name;
+      b.append(sp0, k, nm, icon("chevron-right", "go"));
+      b.onclick = () => pkGo(pk.sub, d.rel);
+      box.append(b);
+    }
+    for (const f of pk.files) {
+      const src = pkSrc(f), on = pk.sel.has(src);
+      const b = document.createElement("button"); b.type = "button"; b.className = "pk-row" + (on ? " on" : "");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      const chk = document.createElement("span"); chk.className = "pk-chk"; chk.append(icon("check"));
+      const k = document.createElement("span"); k.className = "k"; k.append(icon(KIND_IC[kindOf(f.name)] || "files"));
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = f.name; nm.title = f.name;
+      const sz = document.createElement("small"); sz.textContent = fmtSize(f.size);
+      b.append(chk, k, nm, sz);
+      b.onclick = () => { if (pk.sel.has(src)) pk.sel.delete(src); else pk.sel.set(src, { size: f.size }); pkRender(); };
+      b.ondblclick = () => { pk.sel.set(src, { size: f.size }); pkAdd(); };
+      box.append(b);
+    }
+    if (pk.loading && !pk.dirs.length && !pk.files.length) msg(t("pkLoading"));
+    else if (pk.err) msg(t("pkErr"));
+    else if (!pk.dirs.length && !pk.files.length && !pk.more) msg(t("pkEmpty"));
+    if (pk.more && !pk.err) {
+      const m = document.createElement("button"); m.type = "button"; m.className = "cv-btn pk-more"; m.textContent = pk.loading ? t("pkLoading") : t("pkMore");
+      m.disabled = pk.loading; m.onclick = () => pkLoad(true); box.append(m);
+    }
+    // seleccionar todo (los archivos que se ven) y pie
+    const allOn = pk.files.length > 0 && pk.files.every(f => pk.sel.has(pkSrc(f)));
+    $("cvPkAll").textContent = allOn ? t("pkNone") : t("pkAll");
+    $("cvPkAll").disabled = !pk.files.length;
+    $("cvPkCnt").textContent = pk.sel.size ? tf("pkSel", { n: pk.sel.size }) : "";
+    $("cvPkOk").disabled = !pk.sel.size;
+  }
+  function pkAdd() {
+    if (!pk.sel.size) return;
+    for (const [src, v] of pk.sel) addSrc(src, v.size);
+    pk.sel.clear();
+    pkClose();
+  }
+  $("cvPkAll").onclick = () => {
+    const allOn = pk.files.length > 0 && pk.files.every(f => pk.sel.has(pkSrc(f)));
+    for (const f of pk.files) { if (allOn) pk.sel.delete(pkSrc(f)); else pk.sel.set(pkSrc(f), { size: f.size }); }
+    pkRender();
+  };
+  $("cvPkQ").addEventListener("input", () => { clearTimeout(pkQTimer); pkQTimer = setTimeout(() => { pk.q = $("cvPkQ").value.trim(); pkLoad(false); }, 250); });
+  $("cvPkOk").onclick = pkAdd;
+  $("cvPkNo").onclick = pkClose; $("cvPkX").onclick = pkClose;
+  $("cvPk").addEventListener("pointerdown", e => { if (e.target === $("cvPk")) pkClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cvPk").classList.contains("hidden")) { e.preventDefault(); pkClose(); } });
+  $("cvAddOfl").addEventListener("click", pkOpen); $("cvDropOfl").addEventListener("click", pkOpen);
   input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
   document.addEventListener("dragover", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); document.body.classList.add("drop-over"); } });
   document.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("drop-over"); });
@@ -534,10 +806,16 @@ function defaultTarget(kind, ext) {
   window.addEventListener("message", e => { if (e.origin === location.origin && e.data?.type === "oflConvertAdd" && e.data.ext) addSrc(e.data.ext); });
 
   hydrateIcons();
-  $("cvTitle").textContent = t("title"); $("cvAddLbl").textContent = t("add"); $("cvMergeLbl").textContent = t("merge"); $("cvMerge").title = t("mergeTip");
+  // «desde Windows» con el nombre del sistema de verdad (Mac/Linux cuando llegue la versión para ellos)
+  const OS = /Mac/i.test(navigator.platform) ? "macOS" : /Linux/i.test(navigator.platform) ? "Linux" : /Win/i.test(navigator.platform) ? "Windows" : "";
+  const addWinTxt = OS ? tf("addWin", { os: OS }) : t("addPc");
+  $("cvTitle").textContent = t("title"); $("cvAddLbl").textContent = addWinTxt; $("cvAddOflLbl").textContent = t("addOfl"); $("cvMergeLbl").textContent = t("merge"); $("cvMerge").title = t("mergeTip");
   $("cvClearLbl").textContent = t("clear"); $("cvGoLbl").textContent = t("go"); $("cvOptQ").textContent = t("optQ"); $("cvOptSize").textContent = t("optSize");
-  $("cvOptRes").textContent = t("optRes"); $("cvDropMsg").textContent = t("dropMsg"); $("cvDropAddLbl").textContent = t("add"); $("cvKinds").textContent = t("kinds");
+  $("cvOptRes").textContent = t("optRes"); $("cvDropMsg").textContent = t("dropMsg"); $("cvDropAddLbl").textContent = addWinTxt; $("cvDropOflLbl").textContent = t("addOfl"); $("cvKinds").textContent = t("kinds");
   $("cvFoot").textContent = t("foot");
+  $("cvPkTitle").textContent = t("pkTitle"); $("cvPkQ").placeholder = t("pkSearch"); $("cvPkQ").setAttribute("aria-label", t("pkSearch"));
+  $("cvPkHint").textContent = t("pkHint"); $("cvPkNo").textContent = t("pkCancel"); $("cvPkOkLbl").textContent = t("pkAdd");
+  $("cvPkX").title = t("pkCancel"); $("cvPkX").setAttribute("aria-label", t("pkCancel"));
   const ext = new URLSearchParams(location.search).get("ext");
   if (ext) addSrc(ext);
   render();

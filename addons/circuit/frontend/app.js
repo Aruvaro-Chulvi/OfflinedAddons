@@ -31,6 +31,8 @@
     document.title = t('appName');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
+    // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
+    document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -117,9 +119,8 @@
   }
   function startGame(p) {
     G = { code: p.code, level: p.level, R: p.R, C: p.C, clues: p.clues, solution: p.solution, tier: p.tier, clueCount: p.clueCount,
-      edges: new Array(E.geo(p.R, p.C).NE).fill(0), time: 0, errors: 0, hints: 0, done: false };
+      edges: new Array(E.geo(p.R, p.C).NE).fill(0), time: 0, counted: false, errors: 0, hints: 0, done: false };
     derive();
-    statsOf(p.level).played++;
     settings().level = p.level;
     me().game = G;
     uiLevel = statLevel = p.level;
@@ -392,6 +393,8 @@
   function commit(patch) {
     if (!patch.length) { renderBoard(); return; }
     undoStack.push(patch); if (undoStack.length > 800) undoStack.shift();
+    // «Jugadas» cuenta al primer cambio, no al abrir: volver a entrar tras ganar ya no suma una partida
+    if (G.counted === false) { G.counted = true; statsOf(G.level).played++; renderStats(); }
     redoStack = []; showErrors = false; hl.wrong = [];
     renderBoard(); renderTools(); save();
     checkComplete();
@@ -402,6 +405,7 @@
     const p = undoStack.pop();
     for (let k = p.length - 1; k >= 0; k--) G.edges[p[k][0]] = p[k][1];
     redoStack.push(p); renderBoard(); renderTools(); save(); snd('unline');
+    checkComplete();   // deshacer una línea de más también puede dejar la solución
   }
   function redo() {
     if (!canEdit() || !redoStack.length) return;
@@ -409,6 +413,7 @@
     const p = redoStack.pop();
     for (const [e, , v] of p) G.edges[e] = v;
     undoStack.push(p); renderBoard(); renderTools(); save(); snd('line');
+    checkComplete();
   }
   function restart() {
     if (!canEdit()) return;
@@ -516,6 +521,7 @@
     // the remaining unknown edges are not part of the loop
     for (let e = 0; e < geom.NE; e++) if (G.edges[e] !== LINE) G.edges[e] = UNK;
     const s = statsOf(G.level);
+    if (G.counted === false) { G.counted = true; s.played++; }
     s.won++; s.total += G.time;
     const record = G.hints === 0 && (!s.best || G.time < s.best); // records only without hints
     if (record) s.best = G.time;

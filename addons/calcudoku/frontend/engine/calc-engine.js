@@ -372,11 +372,19 @@
       const s = step(P, cand, done);
       if (!s || s.contradiction) break;
       if (!hardest || RANK[s.tech] >= RANK[hardest]) { hardest = s.tech; hl = s.cells; }
-      if (s.place) return { cell: s.place[0], digit: s.place[1], tech: hardest, techCells: hl, region: s.cells };
+      if (s.place) return { cell: s.place[0], digit: s.place[1], tech: hardest, techCells: hl, region: zone(P, s.place[0], s.cells) };
       applyStep(P, cand, done, s);
     }
     const i = values.findIndex((v) => !v);
-    return i < 0 ? null : { cell: i, digit: sol[i], tech: 'trial', techCells: [i], region: [i] };
+    return i < 0 ? null : { cell: i, digit: sol[i], tech: 'trial', techCells: [i], region: zone(P, i, [i]) };
+  }
+  // First hint step: a zone to look at, never just the answer cell. The cells of the step, the cage of the
+  // cell and its row (like Sudoku's row/column/box), so the zone points the way without giving the cell away.
+  function zone(P, i, cells) {
+    const N = P.N, set = new Set(cells), r = (i / N) | 0;
+    for (const j of P.cages[P.cageOf[i]].cells) set.add(j);
+    for (let x = 0; x < N; x++) set.add(r * N + x);
+    return [...set].sort((a, b) => a - b);
   }
 
   // ── Generator ─────────────────────────────────────────────────────────────────────────────────────────

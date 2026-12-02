@@ -25,6 +25,8 @@
   function applyTexts() {
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
+    // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
+    document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
     document.querySelectorAll('#clockSeg button').forEach((b) => { if (b.dataset.v !== '0') b.textContent = t('min', { n: b.dataset.v }); });
   }
   const PZ = (type, color, extra) => `<svg class="pz ${color === undefined ? 'line' : color === W ? 'w' : 'b'}${extra ? ' ' + extra : ''}"><use href="#p-${type}"/></svg>`;
@@ -92,9 +94,16 @@
   let worker = null, jobId = 0, turnStart = 0, hintArrow = null, drag = null;
 
   function rebuild() {
-    pos = C.fromMoves(G.moves);
+    // replay only the legal prefix: a saved game with a bad move (older versions) is cut there instead of freezing
+    const p = C.fromMoves([]);
+    let n = 0;
+    for (const u of G.moves) { const m = p.fromUci(u); if (!m) break; p.make(m); n++; }
+    if (n < G.moves.length) G.moves.length = n;
+    pos = p;
     legal = G.result ? [] : pos.legalMoves();
   }
+  /** The promotion choice belongs to one position: close it whenever the game moves on. */
+  function closePromo() { $('promo').classList.remove('show'); }
   const myTurn = () => G && !G.result && pos.side === G.me && !thinking;
 
   function newGame() {
@@ -104,6 +113,7 @@
     G = { moves: [], level: S.level, me: meColor, clock: base ? { base, t: [base, base] } : null, helped: false, result: null };
     me().game = G;
     stopWorker();
+    closePromo();
     clearSlides();
     sel = -1; userFlip = false; hintArrow = null; endShown = false;
     rebuild();
@@ -189,6 +199,8 @@
   }
   /** Apply a move. noSlide: the piece is already there (dropped by drag), so it does not glide. */
   function applyMove(uci, noSlide) {
+    if (!G || G.result || !legal.some((m) => pos.uci(m) === uci)) return;   // never store a move that is not legal now
+    closePromo();
     spendClock();
     const info = moveInfo(pos.board, uci);
     G.moves.push(uci);
@@ -217,12 +229,18 @@
   }
   function askPromo(cand, noSlide) {
     const box = $('promoPieces'); box.innerHTML = '';
+    const forGame = G, forPly = G.moves.length, uciOf = (m) => pos.uci(m);
     for (const pr of [C.Q, C.R, C.B, C.N]) {
       const m = cand.find((x) => C.mPromo(x) === pr);
       if (!m) continue;
+      const u = uciOf(m);
       const b = document.createElement('button');
       b.innerHTML = PZ(TYPE[pr], G.me);
-      b.onclick = () => { $('promo').classList.remove('show'); applyMove(pos.uci(m), noSlide); };
+      b.onclick = () => {
+        closePromo();
+        if (G !== forGame || G.moves.length !== forPly || G.result) { sel = -1; renderBoard(); return; }   // the game moved on
+        applyMove(u, noSlide);
+      };
       box.appendChild(b);
     }
     $('promo').classList.add('show');
@@ -238,6 +256,7 @@
     if (G.result) return;
     G.result = { result, reason };
     stopWorker();
+    closePromo();
     const out = resultFor(result), s = statsOf(G.level), u = me();
     if (out === 'win') { s.won++; if (G.helped) s.wonHelped++; u.streak = G.helped ? 0 : u.streak + 1; }
     else if (out === 'draw') { s.draw++; u.streak = 0; }
@@ -553,6 +572,7 @@
   $('undoBtn').onclick = () => {
     if (!G || G.result) return;
     stopWorker();
+    closePromo();
     spendClock();
     // take back to the last position where it is my turn
     let n = 0;

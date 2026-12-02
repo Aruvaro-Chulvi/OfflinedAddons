@@ -1580,7 +1580,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     const blitz = game.mode === "blitz", clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
     const topTxt = `${blitz ? `⏱ ${clock(Math.ceil(game.left))}   ·   ` : ""}${game.maxWave ? t("waveOf", { n: Math.max(1, game.wave), m: game.maxWave }) : t("waveN", { n: Math.max(1, game.wave) })}   ·   ${t("enemies", { n: game.phase === "fight" ? alive : 0 })}   ·   ${t("kills", { n: game.kills })}   ·   ${game.score.toLocaleString(api.LOCALE)} ${t("pts")}`;
     const tw = g2.measureText(topTxt).width + 34; panel(W2 / 2 - tw / 2, 52, tw, 30, 15);
-    g2.fillStyle = blitz && game.left < 20 && game.wave > 0 && (calm || !blink(400)) ? "#ffb020" : "#f2f4f6";   // en calma, ámbar fijo g2.fillText(topTxt, W2 / 2, 72);
+    g2.fillStyle = blitz && game.left < 20 && game.wave > 0 && (calm || !blink(400)) ? "#ffb020" : "#f2f4f6";   // en calma, ámbar fijo
+    g2.fillText(topTxt, W2 / 2, 72);
     const resting = game.phase === "rest" && game.wave > 0 && !game.over;
     // Respiro: flechas en el mundo por donde llega la siguiente oleada (el texto va en la columna central)
     if (game.phase === "rest" && game.next && !game.over && !game.training)

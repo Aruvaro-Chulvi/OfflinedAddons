@@ -42,6 +42,14 @@ El `catalog.json` del repositorio es con el que la comprobación compara las ver
 Borra su carpeta en una pull request (o muévela a `withdrawn/` para mantener visible el historial), haz el merge y publica.
 Desaparece de *Addons disponibles*; las copias instaladas siguen funcionando.
 
+## Jellyfin para *Compartir en la red local*
+
+Offlined instala la versión de Jellyfin que pone `tools/jellyfin.json`, no «la última». Para pasar a una más
+nueva: pruébala con el addon (instalar, entrar desde una tele o un móvil, carpetas, clave, *Reparar*), después pon
+su `version`, `url` (el zip de `stable/vX.Y/amd64/` en repo.jellyfin.org), `sha256` (`curl -s "<url>?sha256"`),
+`size` y la fecha `tested` en ese archivo y publica. Offlined ofrece entonces *Buscar actualización → Actualizar*
+en *Avanzado* del addon.
+
 ## Addons oficiales
 
 `tools/official.json` lista los addons hechos por Offlined; el catálogo los marca como «Oficial». Las apps de

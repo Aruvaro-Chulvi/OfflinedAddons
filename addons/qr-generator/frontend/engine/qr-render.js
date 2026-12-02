@@ -12,7 +12,8 @@
     if (!v) return '';
     const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
     if (!m) return '';
-    if (allDay || !m[4]) {
+    if (!allDay && !m[4]) return m[1] + m[2] + m[3] + 'T090000';   // a date without time: the 09:00 the form shows
+    if (allDay) {
       if (!plusDay) return m[1] + m[2] + m[3];
       const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + 1));
       return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
@@ -91,9 +92,16 @@
       case 'event': {
         if (!v('summary') || !v('start')) return '';
         const ad = !!f.allDay;
-        const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'SUMMARY:' + escV(v('summary'))];
-        L.push('DTSTART' + (ad ? ';VALUE=DATE:' : ':') + icsDate(v('start'), ad));
-        if (v('end')) L.push('DTEND' + (ad ? ';VALUE=DATE:' : ':') + icsDate(v('end'), ad, ad));
+        const start = icsDate(v('start'), ad);
+        if (!start) return '';
+        const end = v('end') ? icsDate(v('end'), ad, ad) : '';
+        // UID and DTSTAMP are required by RFC 5545; both come from the event itself so the code stays the same
+        let h = 2166136261;
+        for (const ch of v('summary') + '|' + start) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Offlined//QR//EN', 'BEGIN:VEVENT',
+          'UID:' + (h >>> 0).toString(16) + '@offlined', 'DTSTAMP:' + start.slice(0, 8) + 'T000000Z', 'SUMMARY:' + escV(v('summary'))];
+        L.push('DTSTART' + (ad ? ';VALUE=DATE:' : ':') + start);
+        if (end && end > start) L.push('DTEND' + (ad ? ';VALUE=DATE:' : ':') + end);   // an end before the start is left out
         if (v('location')) L.push('LOCATION:' + escV(v('location')));
         if (v('description')) L.push('DESCRIPTION:' + escV(v('description')));
         L.push('END:VEVENT', 'END:VCALENDAR');

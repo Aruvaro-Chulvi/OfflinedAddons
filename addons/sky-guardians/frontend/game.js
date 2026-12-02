@@ -19,7 +19,7 @@ import { bindings as KB, ACTIONS, firstPad } from "./controls.js";
 import { createPerf } from "./perf.js";
 import { createArena, ARENA_LL, PALETTES, PALETTE_IDS } from "./arena.js";
 
-const VERSION = "1.4.0";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
+const VERSION = "1.4.1";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
 const PLANES = [{ key: "p_attack", id: SG_ATTACK }, { key: "p_fighter", id: SG_FIGHTER }];
 const SITE_MAX = 1200;                // la torre puede apartarse del punto elegido hasta esto para encontrar sitio
 const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (93 m)
@@ -203,7 +203,7 @@ export default function init(api) {
   const combat = createCombat(api, { t, towers: () => towers || [], sound, onWeather: w => { if (api.setWeather) api.setWeather(w); }, onGameOver: r => {
     savePerf();
     const res = stats.addRun(r, { plane: S.P.id, point: inArena() ? t("arenaName") : st.point && st.point.name, day: r.mode === "daily" ? playDay : undefined, lm: monName || undefined });
-    api.pause(true); pausedByUs = true;
+    quietPause(true);
     menu.showResults({ ...r, plane: S.P.id }, res);
   } });
   window.__sgCombat = combat;
@@ -219,15 +219,19 @@ export default function init(api) {
   const arcade = createArcade(api, combat);
   HOOK.input = arcade.input;
   const training = createTraining(api, { t, combat, towers: () => towers || [],
-    onDone: () => { const n = stats.trained(); api.pause(true); pausedByUs = true; menu.showTrainingDone(n); },
+    onDone: () => { const n = stats.trained(); quietPause(true); menu.showTrainingDone(n); },
     onSkip: () => quit() });
-  let pausedByUs = false, settingsCache = {};
+  let pausedByUs = false, settingsCache = {}, lastGfx = null;
+  // Pausa sin la ventana de pausa (resultados, fin del entrenamiento, «Otra vez»). El motor llama a HOOK.pause
+  // en el acto, así que la marca se pone antes y se quita después: nunca se queda colgada.
+  function quietPause(on) { pausedByUs = true; api.pause(on); pausedByUs = false; }
   const TURBO_S = 3; let turboT = 0;
   // Cielo de la arena (motor v2+): sus colores y el sol de franjas
   HOOK.sky = (SKY, dir) => (arena && arena.root.parent && S.arena ? arena.skyTint(SKY, dir) : null);
   const menu = createMenu(api, {
     t, stats, state: st, save, PLANES, title, version: VERSION, overlay: battleOverlay, sound, arenaOK: ARENA_OK,
-    applySettings: s => { if (api.setResolutionCap) api.setResolutionCap(GFX_CAP[s.gfx] || 0); if (api.gameBudget) api.gameBudget(GFX_TERRAIN[s.gfx] || GFX_TERRAIN.bal); S.invert = !!s.invert; arcade.setSens(s.sens); combat.setAssist(s.assist); combat.setHudScale({ s: 0.85, m: 1, l: 1.2 }[s.hud] || 1);
+    applySettings: s => { if (s.gfx !== lastGfx) {   // solo si cambian los gráficos: reajustar la calidad automática a media partida la reinicia
+        lastGfx = s.gfx; if (api.setResolutionCap) api.setResolutionCap(GFX_CAP[s.gfx] || 0); if (api.gameBudget) api.gameBudget(GFX_TERRAIN[s.gfx] || GFX_TERRAIN.bal); } S.invert = !!s.invert; arcade.setSens(s.sens); combat.setAssist(s.assist); combat.setHudScale({ s: 0.85, m: 1, l: 1.2 }[s.hud] || 1);
       if (combat.setCalm) combat.setCalm(!!s.calm);   // «Reducir efectos»: menos sacudidas, sin cámara lenta, destellos suaves
       settingsCache = s; },
     setLivery: id => { st.livery = id; save(); applyLivery(api.AIRCRAFT, id); },
@@ -464,7 +468,7 @@ export default function init(api) {
     if (f) { const r = respawnPose(); f.reset(r.pos, r.hdg, S.P.vmax * 0.6); S.crashT = 0; if (S.model) S.model.visible = true; }
     down.classList.add("sg-hide");
     begin();
-    if (S.paused) { pausedByUs = true; api.pause(false); }
+    if (S.paused) quietPause(false);
     recapture();
   }
 }

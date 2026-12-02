@@ -18,7 +18,11 @@ resultado es un archivo nuevo en *Offlined Exports*.
 
 - **Unir en un PDF**: los PDF y las imágenes de la lista, en ese orden.
 - Varios archivos a la vez, con progreso y botón de cancelar en cada uno.
-- Suelta archivos en el panel, añádelos con el botón o haz clic derecho en un archivo de *Archivos Offlined* →
+- Dos botones para añadir: **desde Offlined** (una ventana con tus secciones —Vídeo, Música, Imágenes, Librería,
+  Otros archivos y Exportaciones— para marcar varios archivos a la vez; no se suben, Offlined los lee en su sitio,
+  así que un vídeo grande entra al momento) y **desde Windows** (el explorador de siempre, para cualquier carpeta
+  o un USB).
+- También puedes soltar archivos en el panel o hacer clic derecho en un archivo de *Archivos Offlined* →
   *Abrir con* → *Convertir…* (también desde la barra que aparece al arrastrar un archivo).
 
 ## Cómo funciona
@@ -41,7 +45,9 @@ convirtió.
 Offlined 4.0 o posterior. El addon usa:
 
 - `/api/converter/start`, `/api/converter/status`, `/api/converter/cancel`: las conversiones que hace Offlined.
-- `/api/media/file`: solo para leer el archivo que el usuario eligió con *Convertir…* en Archivos Offlined.
+- `/api/media/list`: para mostrar las carpetas de Offlined en *Añadir archivos desde Offlined* (solo lectura).
+- `/api/media/file`: solo para leer un archivo de Offlined que el usuario eligió (para documentos, hojas y PDF que
+  se convierten en el panel).
 - `/api/exports/save-file`: para guardar los resultados hechos en el panel.
 - `/addon-panels/notes/…`, `/addon-panels/spreadsheet/…` y `/pdfjs/…`: bibliotecas del propio Offlined (solo
   lectura).

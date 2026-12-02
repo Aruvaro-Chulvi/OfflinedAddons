@@ -18,8 +18,11 @@ result is a new file in *Offlined Exports*.
 
 - **Join into one PDF**: the PDFs and images of the list, in that order.
 - Several files at once, with progress and a cancel button for each.
-- Drop files on the panel, add them with the button, or right-click a file in *Offlined Files* → *Open with* →
-  *Convert…* (also from the drop bar when you drag a file).
+- Two buttons to add files: **from Offlined** (a window with your sections — Video, Music, Images, Library, Other
+  files and Exports — to tick several files at once; they are not uploaded, Offlined reads them where they are, so
+  a big video goes in at once) and **from Windows** (the usual file dialog, for any folder or a USB stick).
+- You can also drop files on the panel, or right-click a file in *Offlined Files* → *Open with* → *Convert…* (also
+  from the drop bar when you drag a file).
 
 ## How it works
 
@@ -40,6 +43,8 @@ The addon keeps nothing. Converted files go to `Offlined Data/Exports` of the Of
 Offlined 4.0 or later. The addon uses:
 
 - `/api/converter/start`, `/api/converter/status`, `/api/converter/cancel`: the conversions done by Offlined.
-- `/api/media/file`: only to read a file the user chose with *Convert…* in Offlined Files.
+- `/api/media/list`: to show Offlined's folders in *Add files from Offlined* (read only).
+- `/api/media/file`: only to read an Offlined file the user chose (for documents, sheets and PDFs converted in the
+  panel).
 - `/api/exports/save-file`: to save the results made in the panel.
 - `/addon-panels/notes/…`, `/addon-panels/spreadsheet/…` and `/pdfjs/…`: Offlined's own libraries (read only).

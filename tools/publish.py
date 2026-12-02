@@ -93,6 +93,27 @@ def next_tag() -> str:
     sys.exit("ERROR: too many releases today")
 
 
+# Versión probada de Jellyfin para «Compartir en la red» (tools/jellyfin.json). Va en el
+# catálogo firmada con la misma clave: Offlined comprueba la firma con su copia de la clave
+# pública y, si no cuadra, usa la versión que trae dentro.
+JELLYFIN_PIN = K.ROOT / "tools" / "jellyfin.json"
+PIN_PREFIX = b"offlined-jellyfin-pin\n"
+
+
+def jellyfin_pin(key) -> dict | None:
+    if not JELLYFIN_PIN.is_file():
+        return None
+    builds = json.loads(JELLYFIN_PIN.read_text("utf-8"))
+    for name, b in builds.items():
+        if not (str(b.get("url", "")).startswith("https://repo.jellyfin.org/") and len(str(b.get("sha256", ""))) == 64):
+            sys.exit(f"ERROR: tools/jellyfin.json: {name} needs an https://repo.jellyfin.org/ url and a sha256")
+    payload = PIN_PREFIX + json.dumps(builds, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    sig = key.sign(payload)
+    Ed25519PublicKey.from_public_bytes(base64.b64decode(K.PUBLIC_KEY_B64)).verify(sig, payload)
+    return {"builds": builds, "sig": base64.b64encode(sig).decode()}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--key", help="path to the private key (.pem)")
@@ -159,6 +180,9 @@ def main() -> int:
         "public_key": K.PUBLIC_KEY_B64,
         "addons": sorted(entries, key=lambda e: (not e["official"], e["id"])),
     }
+    pin = jellyfin_pin(key)
+    if pin:
+        catalog["jellyfin"] = pin
     text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
     (DIST / "catalog.json").write_text(text, encoding="utf-8", newline="\n")
     print(f"\ncatalog: {len(entries)} addons → dist/catalog.json ({tag})")
