@@ -29,6 +29,9 @@
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
     // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
     document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
+    // los interruptores no tienen texto propio: su nombre accesible es el de su fila de ajustes
+    document.querySelectorAll('.sw').forEach((s) => { const l = s.parentElement.querySelector('span[data-t]'); if (l) s.setAttribute('aria-label', l.textContent); });
+    $('board').setAttribute('aria-label', t('board'));
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -76,6 +79,7 @@
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
   function doSave() {
     if (!DB) return;
+    syncHistory();
     if (storeMode === 'local') { try { localStorage.setItem('ofl_sudoku', JSON.stringify(DB)); } catch (_) {} return; }
     const body = JSON.stringify({ data: DB });
     fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
@@ -108,6 +112,7 @@
   let sel = 40, notesMode = false, paused = false, showErrors = false, busy = false;
   let undoStack = [], redoStack = [], hint = null, hl = { region: [], cells: [], target: -1, wrong: [] };
   let hintSeen = null;             // { key, step, data } of the last position whose hint was counted
+  const UNDO_MAX = 200;            // tope de jugadas que se pueden deshacer (y que se guardan con la partida)
   let uiLevel = 3, statLevel = 3, popCell = -1;
   const bit = (d) => 1 << (d - 1);
 
@@ -128,6 +133,21 @@
     hideToast();
     renderAll();
     save();
+  }
+  // Deshacer/rehacer y la pista ya contada viajan dentro de la partida guardada: así no se pierden al salir del addon
+  function syncHistory() {
+    if (!G || G.done) return;
+    G.undo = undoStack.slice(-UNDO_MAX); G.redo = redoStack.slice(-UNDO_MAX); G.hintSeen = hintSeen;
+  }
+  // Al cargar: las partidas antiguas no traen nada; si algo no cuadra se empieza sin historial (mejor que deshacer mal)
+  function restoreHistory() {
+    const n = G.values.length;
+    const okPatch = (p) => Array.isArray(p) && p.length > 0 && p.every((e) => Array.isArray(e) && e.length === 5 && e.every(Number.isInteger) && e[0] >= 0 && e[0] < n);
+    const okStack = (a) => Array.isArray(a) && a.every(okPatch);
+    undoStack = okStack(G.undo) ? G.undo.slice(-UNDO_MAX) : [];
+    redoStack = okStack(G.redo) ? G.redo.slice(-UNDO_MAX) : [];
+    const hs = G.hintSeen;
+    hintSeen = hs && typeof hs.key === 'string' && Number.isInteger(hs.step) && hs.data && typeof hs.data === 'object' ? hs : null;
   }
   const hasProgress = () => G && !G.done && (G.time > 20 || G.values.some((v, i) => v && !given[i]));
 
@@ -187,6 +207,7 @@
     renderTools();
   }
   function go(level, seed) {
+    if (!DB) return; // aún cargando el almacén: no hay reserva ni partida donde guardar
     closeDrawer();
     if (seed === undefined && DB.pool[level] && DB.pool[level].length) {
       const p = DB.pool[level].shift();
@@ -199,21 +220,40 @@
     showGen(true, level);
     fg.postMessage({ type: 'generate', id: fgJob, level, seed: seed === undefined ? randomSeed() : seed, slice: 60, rest: 0 });
   }
+  // Diálogos: el foco entra al abrir (Tab no se escapa, ver keydown) y vuelve adonde estaba al cerrar
+  let dlgReturn = null;
+  function openDlg(id, focusId) {
+    const o = $(id); if (o.classList.contains('show')) return;
+    dlgReturn = document.activeElement;
+    o.classList.add('show');
+    $(focusId).focus();
+  }
+  function closeDlg(id) {
+    const o = $(id); if (!o.classList.contains('show')) return;
+    o.classList.remove('show');
+    const r = dlgReturn; dlgReturn = null;
+    if (r && r !== document.body && r.isConnected && !r.disabled && typeof r.focus === 'function') r.focus();
+    else $('board').focus({ preventScroll: true });
+  }
   let pendingNew = null;
   function requestNew(level, seed) {
-    if (hasProgress()) { pendingNew = [level, seed]; $('confirmDlg').classList.add('show'); return; }
+    if (hasProgress()) { pendingNew = [level, seed]; openDlg('confirmDlg', 'confirmNo'); return; }
     go(level, seed);
   }
-  $('confirmYes').onclick = () => { $('confirmDlg').classList.remove('show'); if (pendingNew) go(pendingNew[0], pendingNew[1]); pendingNew = null; };
-  $('confirmNo').onclick = () => { $('confirmDlg').classList.remove('show'); pendingNew = null; };
+  $('confirmYes').onclick = () => { closeDlg('confirmDlg'); if (pendingNew) go(pendingNew[0], pendingNew[1]); pendingNew = null; };
+  $('confirmNo').onclick = () => { closeDlg('confirmDlg'); pendingNew = null; };
   $('genCancel').onclick = () => { fg.postMessage({ type: 'cancel' }); fgJob = 0; showGen(false); };
 
   // ── Board ───────────────────────────────────────────────────────────────────────────────────────────
   const board = $('board'), cells = [];
+  let row = null;
   for (let i = 0; i < 81; i++) {
+    // filas con role=row (display: contents) para que sea una cuadrícula accesible sin cambiar el diseño
+    if (i % 9 === 0) { row = document.createElement('div'); row.className = 'brow'; row.setAttribute('role', 'row'); board.appendChild(row); }
     const d = document.createElement('div');
+    d.id = 'c' + i; d.setAttribute('role', 'gridcell');
     d.addEventListener('pointerdown', () => { sel = i; renderBoard(); });
-    board.appendChild(d); cells.push(d);
+    row.appendChild(d); cells.push(d);
   }
   const pad = $('pad'), padBtns = [];
   for (let n = 1; n <= 9; n++) {
@@ -248,6 +288,15 @@
       }
       const el = cells[i];
       if (el.className !== cls) el.className = cls;
+      // lector de pantalla: fila, columna, valor o «vacía», notas; dadas = solo lectura
+      let al = t('cellAria', { r: r + 1, c: c + 1, v: G && v[i] ? String(v[i]) : t('cellEmpty') });
+      const ns = []; if (G && !v[i]) for (let n = 1; n <= 9; n++) if (G.notes[i] & bit(n)) ns.push(n);
+      if (ns.length) al += ', ' + t('cellNotes', { n: ns.join(' ') });
+      if (cls.includes(' bad')) al += ', ' + t('cellWrong');
+      if (el._al !== al) { el.setAttribute('aria-label', al); el._al = al; }
+      const isSel = i === sel, ro = !!given[i];
+      if (el._as !== isSel) { el.setAttribute('aria-selected', String(isSel)); el._as = isSel; }
+      if (el._ro !== ro) { el.setAttribute('aria-readonly', String(ro)); el._ro = ro; }
       let html = '';
       if (G && v[i]) html = String(v[i]);
       else if (G && G.notes[i]) {
@@ -258,6 +307,7 @@
       if (el._h !== html) { el.innerHTML = html; el._h = html; }
     }
     popCell = -1;
+    board.setAttribute('aria-activedescendant', 'c' + sel);
     // number pad
     const cnt = new Array(10).fill(0);
     for (let i = 0; i < 81; i++) if (v[i]) cnt[v[i]]++;
@@ -293,7 +343,7 @@
   }
   function renderTools() {
     const off = !G || G.done || busy;
-    $('notesBtn').classList.toggle('on', notesMode);
+    $('notesBtn').classList.toggle('on', notesMode); $('notesBtn').setAttribute('aria-pressed', String(notesMode));
     $('undoBtn').disabled = off || !undoStack.length;
     $('redoBtn').disabled = off || !redoStack.length;
     ['notesBtn', 'autoBtn', 'eraseBtn', 'hintBtn'].forEach((id) => { $(id).disabled = off; });
@@ -301,10 +351,10 @@
     $('pauseBtn').innerHTML = `<svg class="i"><use href="#i-${paused ? 'play' : 'pause'}"/></svg>`;
   }
   function renderLevels() {
-    document.querySelectorAll('#levels .lvl').forEach((b, k) => b.classList.toggle('on', k + 1 === uiLevel));
+    document.querySelectorAll('#levels .lvl').forEach((b, k) => { b.classList.toggle('on', k + 1 === uiLevel); b.setAttribute('aria-pressed', String(k + 1 === uiLevel)); });
   }
   function renderStats() {
-    document.querySelectorAll('#statTabs button').forEach((b, k) => b.classList.toggle('on', k + 1 === statLevel));
+    document.querySelectorAll('#statTabs button').forEach((b, k) => { b.classList.toggle('on', k + 1 === statLevel); b.setAttribute('aria-pressed', String(k + 1 === statLevel)); });
     const s = statsOf(statLevel);
     $('stPlayed').textContent = s.played;
     $('stWon').textContent = s.won;
@@ -317,10 +367,9 @@
   }
   function renderSettings() {
     const S = settings();
-    document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', !!S[s.dataset.k]));
-    document.querySelectorAll('#errMode button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.errMode));
-    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.theme));
-    document.querySelectorAll('#soundSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.sound));
+    document.querySelectorAll('.sw').forEach((s) => { s.classList.toggle('on', !!S[s.dataset.k]); s.setAttribute('aria-checked', String(!!S[s.dataset.k])); });
+    const seg = (sel, v) => document.querySelectorAll(sel).forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+    seg('#errMode button', S.errMode); seg('#themeSeg button', S.theme); seg('#soundSeg button', S.sound);
   }
   function renderUser() {
     const name = USER.name || 'Sudoku';
@@ -340,7 +389,7 @@
   }
   function commit(patch) {
     if (!patch.length) return false;
-    undoStack.push(patch); if (undoStack.length > 500) undoStack.shift();
+    undoStack.push(patch); if (undoStack.length > UNDO_MAX) undoStack.shift();
     // «Jugadas» cuenta al primer cambio, no al abrir: volver a entrar tras ganar ya no suma una partida
     if (G.counted === false) { G.counted = true; statsOf(G.level).played++; renderStats(); }
     redoStack = [];
@@ -419,6 +468,7 @@
     for (const [i, , , nv, nn] of p) { G.values[i] = nv; G.notes[i] = nn; }
     undoStack.push(p); sel = p[0][0];
     renderBoard(); renderTools(); save(); snd('tap');
+    checkComplete(); // rehacer la última jugada también termina el tablero
   }
   function checkComplete() {
     if (G.values.some((v) => !v)) return;
@@ -481,6 +531,8 @@
   function showToast(text, btnText, onBtn, kind) {
     toastKind = kind || '';
     $('toastTxt').textContent = text;
+    // región aria-live siempre presente (el aviso visible está en display:none al cerrarse y no se anunciaría)
+    const live = $('liveMsg'); live.textContent = ''; setTimeout(() => { live.textContent = text; }, 50);
     const b = $('toastBtn');
     b.hidden = !btnText; b.textContent = btnText || ''; b.onclick = onBtn || null;
     $('toast').classList.add('show');
@@ -533,11 +585,11 @@
     // a diagonal wave across the board with the fanfare, then the result
     const wave = SFX.sweep(cells.map((el, i) => [el, (((i / 9) | 0) + (i % 9)) * 40]), { scale: 1.08 });
     snd('win');
-    setTimeout(() => $('winDlg').classList.add('show'), Math.max(350, wave - 150));
+    setTimeout(() => openDlg('winDlg', 'winAgain'), Math.max(350, wave - 150));
   }
-  $('winAgain').onclick = () => { $('winDlg').classList.remove('show'); go(G.level); };
-  $('winLevel').onclick = () => { $('winDlg').classList.remove('show'); openDrawer(); const s = $('levels').closest('.sec'); s.classList.remove('closed'); };
-  $('winClose').onclick = () => $('winDlg').classList.remove('show');
+  $('winAgain').onclick = () => { closeDlg('winDlg'); go(G.level); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); const s = $('levels').closest('.sec'); s.classList.remove('closed'); };
+  $('winClose').onclick = () => closeDlg('winDlg');
 
   // ── Side panel controls ─────────────────────────────────────────────────────────────────────────────
   function buildLevels() {
@@ -607,9 +659,25 @@
       else { hideToast(); clearHint(); closeDrawer(); }
       return;
     }
-    if ($('winDlg').classList.contains('show') || $('confirmDlg').classList.contains('show')) return;
-    const dm = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '') || /^([1-9])$/.exec(e.key);
-    if (dm && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); input(+dm[1], e.shiftKey); return; }
+    const od = document.querySelector('.overlay.show');
+    if (od) {
+      // con un diálogo abierto, Tab da la vuelta dentro de él; el resto de teclas no llega al tablero
+      if (e.key === 'Tab') {
+        const f = [...od.querySelectorAll('button:not([disabled])')].filter((b) => b.offsetParent);
+        if (f.length) {
+          const k = f.indexOf(document.activeElement);
+          e.preventDefault();
+          f[e.shiftKey ? (k <= 0 ? f.length - 1 : k - 1) : (k < 0 || k === f.length - 1 ? 0 : k + 1)].focus();
+        }
+      }
+      return;
+    }
+    // El número sale de e.key si es un dígito (en AZERTY hace falta Mayús para escribirlo) y si no, de la tecla física.
+    // Nota = Mayús solo si la tecla no da ya un dígito (QWERTY: Mayús+1 = «!»), o Alt+número en cualquier teclado.
+    const kd = /^[1-9]$/.test(e.key) ? e.key : null;
+    const cd = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+    const dg = kd || (cd && cd[1]);
+    if (dg && !e.ctrlKey && !e.metaKey) { e.preventDefault(); input(+dg, e.altKey || (e.shiftKey && !kd)); return; }
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
@@ -621,7 +689,7 @@
       sel = ((r + mv[0] + 9) % 9) * 9 + ((c + mv[1] + 9) % 9);
       renderBoard();
     } else if (k === 'backspace' || k === 'delete' || k === '0') { e.preventDefault(); erase(); }
-    else if (k === 'n') { notesMode = !notesMode; renderBoard(); renderTools(); }
+    else if (k === 'n' || e.code === 'KeyN') { notesMode = !notesMode; renderBoard(); renderTools(); }
     else if (k === 'p' || k === ' ') { e.preventDefault(); if (G && !G.done) setPause(!paused); }
     else if (k === 'h') hintPress();
   });
@@ -639,7 +707,7 @@
     uiLevel = statLevel = settings().level;
     const saved = me().game;
     if (saved && !saved.done && saved.puzzle && saved.solution && Array.isArray(saved.values)) {
-      G = saved; derive();
+      G = saved; derive(); restoreHistory();
       G.notes = Array.isArray(G.notes) ? G.notes : new Array(81).fill(0);
       uiLevel = statLevel = G.level;
       sel = G.values.findIndex((v, i) => !v && !given[i]); if (sel < 0) sel = 40;

@@ -153,10 +153,10 @@
               <label class="color" id="cFg2Wrap"><input type="color" id="cFg2"><span data-t="fg2"></span></label>
               <label class="color" id="cEyeWrap"><input type="color" id="cEye"><span data-t="eyeColor"></span></label>
             </div>
-            <div class="opt"><span data-t="gradient"></span><button class="sw" data-k="gradient"></button></div>
+            <div class="opt"><span id="lb-gradient" data-t="gradient"></span><button type="button" class="sw" data-k="gradient" role="switch" aria-checked="false" aria-labelledby="lb-gradient"></button></div>
             <div class="seg full" id="gradSeg"><button data-v="diag" data-t="dir_diag"></button><button data-v="vert" data-t="dir_vert"></button><button data-v="horiz" data-t="dir_horiz"></button><button data-v="radial" data-t="dir_radial"></button></div>
-            <div class="opt"><span data-t="transparent"></span><button class="sw" data-k="transparent"></button></div>
-            <div class="opt"><span data-t="eyeSame"></span><button class="sw" data-k="eyeSame"></button></div>
+            <div class="opt"><span id="lb-transparent" data-t="transparent"></span><button type="button" class="sw" data-k="transparent" role="switch" aria-checked="false" aria-labelledby="lb-transparent"></button></div>
+            <div class="opt"><span id="lb-eyeSame" data-t="eyeSame"></span><button type="button" class="sw" data-k="eyeSame" role="switch" aria-checked="false" aria-labelledby="lb-eyeSame"></button></div>
           </div>
 
           <div class="pane" data-pane="shapes">
@@ -174,9 +174,9 @@
               <input type="file" id="logoFile" accept="image/*" hidden>
             </div>
             <div id="logoOpts" hidden>
-              <div class="opt"><span data-t="logoSize"></span><input type="range" id="logoSize" min="14" max="28" step="1"></div>
-              <div class="opt"><span data-t="logoPad"></span><button class="sw" data-k="logoPad"></button></div>
-              <div class="opt"><span data-t="logoRound"></span><button class="sw" data-k="logoRound"></button></div>
+              <div class="opt"><span id="lb-logoSize" data-t="logoSize"></span><input type="range" id="logoSize" aria-labelledby="lb-logoSize" min="14" max="28" step="1"></div>
+              <div class="opt"><span id="lb-logoPad" data-t="logoPad"></span><button type="button" class="sw" data-k="logoPad" role="switch" aria-checked="false" aria-labelledby="lb-logoPad"></button></div>
+              <div class="opt"><span id="lb-logoRound" data-t="logoRound"></span><button type="button" class="sw" data-k="logoRound" role="switch" aria-checked="false" aria-labelledby="lb-logoRound"></button></div>
             </div>
             <div class="help" data-t="logoNote"></div>
           </div>
@@ -184,7 +184,7 @@
           <div class="pane" data-pane="text">
             <div class="lbl" data-t="caption"></div>
             <input class="in" id="caption" maxlength="60" autocomplete="off">
-            <div class="opt"><span data-t="margin"></span><input type="range" id="margin" min="0" max="8" step="1"><b class="val" id="marginVal"></b></div>
+            <div class="opt"><span id="lb-margin" data-t="margin"></span><input type="range" id="margin" min="0" max="10" step="1" aria-labelledby="lb-margin"><b class="val" id="marginVal"></b></div>
           </div>
 
           <div class="pane" data-pane="ecc">
@@ -195,7 +195,7 @@
       </section>
     </div>
 
-    <div class="toast" id="toast"><span class="t" id="toastTxt"></span></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"><span class="t" id="toastTxt"></span></div>
   </main>
 </div>
 
@@ -214,7 +214,7 @@
       <button class="popt" data-v="12"><span class="pv pv12"><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-t="printSheet"></span></button>
       <button class="popt" data-v="35"><span class="pv pv35"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-t="printMany"></span></button>
     </div>
-    <div class="opt"><span data-t="printCaption"></span><button class="sw" id="printCap"></button></div>
+    <div class="opt"><span id="lb-printCap" data-t="printCaption"></span><button type="button" class="sw" id="printCap" role="switch" aria-checked="false" aria-labelledby="lb-printCap"></button></div>
     <div class="row2"><button class="btn" id="printNo" data-t="no"></button><button class="btn primary" id="printGo"><svg class="i"><use href="#i-printer"/></svg><span data-t="printBtn"></span></button></div>
   </div>
 </div>

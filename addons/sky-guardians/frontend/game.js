@@ -10,7 +10,7 @@ import { sgPlanes, SG_ATTACK, SG_FIGHTER, applyLivery } from "./planes.js";
 import { logoSvg } from "./logo.js";
 import { createCombat } from "./combat.js";
 import { createArcade } from "./arcade.js";
-import { createStats, today, daySeed } from "./stats.js";
+import { createStats, today, daySeed, PERF_DEBUG } from "./stats.js";
 import { createMenu } from "./menu.js";
 import { createTraining } from "./training.js";
 import { NAME, TX } from "./texts.js";
@@ -19,7 +19,7 @@ import { bindings as KB, ACTIONS, firstPad } from "./controls.js";
 import { createPerf } from "./perf.js";
 import { createArena, ARENA_LL, PALETTES, PALETTE_IDS } from "./arena.js";
 
-const VERSION = "1.4.1";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
+const VERSION = "1.4.2";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
 const PLANES = [{ key: "p_attack", id: SG_ATTACK }, { key: "p_fighter", id: SG_FIGHTER }];
 const SITE_MAX = 1200;                // la torre puede apartarse del punto elegido hasta esto para encontrar sitio
 const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (93 m)
@@ -208,9 +208,10 @@ export default function init(api) {
   } });
   window.__sgCombat = combat;
   // Registro de rendimiento de cada partida (se guarda al acabar o al abandonar; ver perf.js)
-  const perf = createPerf(api, () => { const s = combat.state; let en = 0; for (const e of s.enemies) if (e.alive) en++; return { kills: s.game.kills, wave: s.game.wave, phase: s.game.phase, enemies: en }; });
+  const perf = createPerf(api, () => { const s = combat.state; let en = 0; for (const e of s.enemies) if (e.alive) en++; return { kills: s.game.kills, wave: s.game.wave, phase: s.game.phase, enemies: en }; },
+    { full: PERF_DEBUG, fpsOn: () => !!settingsCache.fps });   // el registro completo, solo depurando; si no, solo el contador de fps
   window.__sgPerf = perf;
-  const savePerf = () => { if (!perf.on) return; perf.stop(); stats.savePerf(perf.report({ mode: st.mode, diff: st.diff, weather: st.weather, target: st.target, gfx: settingsCache.gfx, plane: S.P && S.P.id })); };
+  const savePerf = () => { if (!perf.on) return; perf.stop(); if (PERF_DEBUG) stats.savePerf(perf.report({ mode: st.mode, diff: st.diff, weather: st.weather, target: st.target, gfx: settingsCache.gfx, plane: S.P && S.P.id })); };
   // Contador de fps (Ajustes): esquina de arriba a la izquierda
   const fpsEl = document.createElement("div"); fpsEl.id = "sg-fps";
   Object.assign(fpsEl.style, { position: "fixed", left: "10px", top: "8px", zIndex: 45, font: "600 12px system-ui, sans-serif", color: "#cfd6dd", background: "rgba(10,13,18,.6)", padding: "3px 8px", borderRadius: "7px", pointerEvents: "none", display: "none" });
@@ -218,7 +219,7 @@ export default function init(api) {
   setInterval(() => { const on = !!settingsCache.fps && perf.on; fpsEl.style.display = on ? "" : "none"; const l = perf.lastSec; if (on && l) fpsEl.textContent = `${l.fps} fps · ${t("fpsWorst")} ${l.worst} ms`; }, 1000);
   const arcade = createArcade(api, combat);
   HOOK.input = arcade.input;
-  const training = createTraining(api, { t, combat, towers: () => towers || [],
+  const training = createTraining(api, { t, combat, towers: () => towers || [], camOnTarget: () => arcade.camOnTarget,
     onDone: () => { const n = stats.trained(); quietPause(true); menu.showTrainingDone(n); },
     onSkip: () => quit() });
   let pausedByUs = false, settingsCache = {}, lastGfx = null;
@@ -240,7 +241,7 @@ export default function init(api) {
     // repetición de los últimos 30 s: al acabar vuelve a los resultados
     onReplay: () => { if (!combat.replay(() => { menu.reopenResults(); })) menu.reopenResults(); },
     canReplay: () => combat.canReplay && (api.version || 1) >= 2,   // la cámara de la repetición necesita HOOK.camera (motor v2)
-    onResume: () => { api.pause(false); recapture(); }, onQuit: () => quit(), onAgain: () => restart(),
+    onResume: () => api.pause(false), onQuit: () => quit(), onAgain: () => restart(),
   });
   // Start del mando (arcade.js): no quita la pausa con los resultados o el fin del entrenamiento delante
   arcade.startBlocked = () => menu.overlayKind === "results" || menu.overlayKind === "trainDone";
@@ -359,6 +360,20 @@ export default function init(api) {
   addEventListener("blur", () => autoPause());
   document.addEventListener("visibilitychange", () => { if (document.hidden) autoPause(); });
   addEventListener("gamepaddisconnected", () => autoPause(t("padLost")));
+  // Ratón soltado en plena partida (Esc del navegador, otra ventana, Alt+Tab…): pausa con su ventana, como Esc.
+  // No en menús, ni en pausa, ni en la repetición, ni con los resultados o el fin del entrenamiento delante
+  let lockLostAt = -1e9;
+  document.addEventListener("pointerlockchange", () => {
+    if (document.pointerLockElement || combat.replaying || menu.overlayKind) return;
+    if (!S.running || S.paused || S.waitT || !combat.state.game.on || combat.state.game.over) return;
+    lockLostAt = performance.now();
+    api.pause(true);
+  });
+  // Si el navegador suelta el ratón con Esc y además entrega la tecla, el motor quitaría en el acto la pausa que se
+  // acaba de poner: esa Esc se descarta (en captura, antes que el motor)
+  addEventListener("keydown", e => {
+    if (e.code === "Escape" && performance.now() - lockLostAt < 400) { lockLostAt = -1e9; e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   HOOK.frame = (dt, frozen) => {
     perf.tick(frozen || S.paused || combat.replaying);
     const inA = !!(arena && arena.root.parent && S.arena);
@@ -426,6 +441,8 @@ export default function init(api) {
     if (pausedByUs) { pausedByUs = false; return; }   // pausa puesta por los resultados: su propia ventana
     if (paused && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     menu.showPause(paused);
+    // Al seguir (botón, Esc o Start) se vuelve a capturar el ratón; con mando, recapture() no hace nada
+    if (!paused) recapture();
   };
   // Rueda dentada y botón de controles de la barra de arriba (motor): abren los del juego, ya en pausa.
   // Antes abrían los ajustes de Wiki Flight, que quedaban por debajo de la pausa y repetían los del juego.

@@ -52,6 +52,7 @@ function attackLivery(THREE, enemy = false, L = LIVERIES[0]) {   // enemy: libre
   g.strokeStyle = "rgba(0,0,0,.14)"; g.lineWidth = 1.5;
   for (let v = 60; v < 512; v += 56) { g.beginPath(); g.moveTo(0, v); g.lineTo(512, v); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.userData.sgShared = true;   // en caché: la comparten todas las naves con esta librea (disposeModel no la libera)
   _livCache.set(key, t);
   return t;
 }

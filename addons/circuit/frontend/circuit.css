@@ -110,6 +110,11 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .board-wrap { position: relative; width: var(--board); height: var(--board); }
 .board { width: 100%; height: 100%; display: block; background: var(--panel); border: 1px solid var(--muted); border-radius: 8px; user-select: none; touch-action: none; cursor: pointer; }
 .board .dot { fill: var(--ink); }
+/* cursor de teclado: anillo en el punto activo, solo tras usar las flechas (clase .kb) */
+.board .cur { display: none; stroke: var(--ink); }
+.board.kb .cur { display: inline; }
+.board:focus { outline: none; }
+.board.kb:focus-visible, .board.kb:focus { outline: 2px solid var(--sel-line); outline-offset: 3px; border-radius: 4px; }
 .board .clue { font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .board .clue.done { fill: var(--subtle); opacity: .5; }
 .board .clue.over { fill: var(--err); }
@@ -139,6 +144,8 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 14px;
   border-radius: 8px; font-size: 13px; width: max-content; max-width: min(92%, 560px); display: none; align-items: center; gap: 10px; z-index: 5; }
 .toast.show { display: flex; }
+/* foco visible con teclado en botones e interruptores */
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .toast .t { flex: 1; white-space: pre-line; }
 .toast button { background: none; border: 1px solid currentColor; border-radius: 6px; padding: 3px 8px; font-size: 12px; color: inherit; white-space: nowrap; }
 

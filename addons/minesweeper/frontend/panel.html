@@ -73,11 +73,11 @@
     <div class="sec closed">
       <button class="sec-h"><span data-t="settings"></span><svg class="i chev"><use href="#i-chev"/></svg></button>
       <div class="sec-b">
-        <div class="opt"><span data-t="noGuess"></span><button class="sw" data-k="noGuess"></button></div>
+        <div class="opt"><span data-t="noGuess"></span><button class="sw" role="switch" aria-checked="false" data-k="noGuess"></button></div>
         <div class="help" data-t="noGuessHelp"></div>
-        <div class="opt"><span data-t="chord"></span><button class="sw" data-k="chord"></button></div>
-        <div class="opt"><span data-t="colorNums"></span><button class="sw" data-k="colorNums"></button></div>
-        <div class="opt"><span data-t="showTimer"></span><button class="sw" data-k="timer"></button></div>
+        <div class="opt"><span data-t="chord"></span><button class="sw" role="switch" aria-checked="false" data-k="chord"></button></div>
+        <div class="opt"><span data-t="colorNums"></span><button class="sw" role="switch" aria-checked="false" data-k="colorNums"></button></div>
+        <div class="opt"><span data-t="showTimer"></span><button class="sw" role="switch" aria-checked="false" data-k="timer"></button></div>
         <div class="opt"><span data-t="sound"></span>
           <div class="seg" id="soundSeg"><button data-v="off" data-t="soundOff"></button><button data-v="soft" data-t="soundSoft"></button><button data-v="normal" data-t="soundNormal"></button></div></div>
         <div class="opt"><span data-t="theme"></span>
@@ -99,11 +99,12 @@
     </div>
 
     <div class="board-wrap" id="boardWrap">
-      <div class="board" id="board"></div>
+      <div class="board" id="board" role="grid"></div>
       <div class="cover" id="pauseCover" hidden>
         <svg class="i big"><use href="#i-pause"/></svg><div data-t="paused"></div>
         <button class="btn cta" id="resumeBtn"><svg class="i"><use href="#i-play"/></svg><span data-t="resume"></span></button>
       </div>
+      <div class="cover" id="genCover" role="status" hidden><div class="spin"></div><div data-t="preparing"></div></div>
     </div>
 
     <div class="tools">
@@ -112,15 +113,16 @@
       <button class="tool" id="restartBtn"><svg class="i"><use href="#i-refresh"/></svg><span class="l" data-t="restart"></span></button>
     </div>
     <div class="howto" data-t="howto"></div>
+    <div class="howto" data-t="keysHowto"></div>
 
-    <div class="toast" id="toast"><svg class="i"><use href="#i-bulb"/></svg><span class="t" id="toastTxt"></span><button id="toastBtn"></button></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"><svg class="i"><use href="#i-bulb"/></svg><span class="t" id="toastTxt"></span><button id="toastBtn"></button></div>
   </main>
 </div>
 
 <div class="overlay" id="winDlg">
-  <div class="dlg">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy"><svg class="i"><use href="#i-trophy"/></svg></div>
-    <h2 data-t="solved"></h2>
+    <h2 id="winTitle" data-t="solved"></h2>
     <div class="lvl-t" id="winLvl"></div>
     <div class="rec" id="winRec" hidden><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg><span data-t="newRecord"></span></div>
     <div class="grid4">
@@ -135,18 +137,19 @@
 </div>
 
 <div class="overlay" id="loseDlg">
-  <div class="dlg">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="loseTitle" aria-describedby="loseSub">
     <div class="trophy lose"><svg class="i"><use href="#i-bomb"/></svg></div>
-    <h2 data-t="boom"></h2>
-    <div class="lvl-t" data-t="boomSub"></div>
+    <h2 id="loseTitle" data-t="boom"></h2>
+    <div class="lvl-t" id="loseSub" data-t="boomSub"></div>
     <button class="btn cta wide" id="loseAgain"><svg class="i"><use href="#i-play"/></svg><span data-t="another"></span></button>
     <div class="row2"><button class="btn" id="loseUndo"><svg class="i"><use href="#i-undo"/></svg><span data-t="undoMove"></span></button><button class="btn" id="loseClose" data-t="showBoard"></button></div>
   </div>
 </div>
 
 <div class="overlay" id="confirmDlg">
-  <div class="dlg">
-    <p data-t="confirmNew"></p>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="confirmTxt">
+    <p id="confirmTxt" data-t="confirmNew"></p>
+    <p class="streak-warn" id="confirmStreak" hidden></p>
     <div class="row2"><button class="btn" id="confirmNo" data-t="no"></button><button class="btn cta" id="confirmYes" data-t="yes"></button></div>
   </div>
 </div>

@@ -113,6 +113,7 @@ export function createArcade(api, combat) {
     // Cámara: al objetivo (mantener Y / Tab / E), detrás de la mira del ratón, o libre con el stick derecho
     st.holdT = hold ? st.holdT + dt : 0;
     const tgt = st.holdT > HOLD ? combat.focusTarget() : null;
+    st.camTgt = !!tgt;   // marca propia: api.rig.focus también se rellena al apuntar con el ratón (entrenamiento, paso 6)
     if (tgt) api.rig.focus = tgt.pos;
     else if (st.mouseOn && !manual) api.rig.focus = _focus.copy(f.pos).addScaledVector(aimDir(_aim), 3000);
     else api.rig.focus = null;
@@ -147,13 +148,15 @@ export function createArcade(api, combat) {
 
   return {
     input, post,
-    start() { Object.assign(st, { turn: 0, pitch: 0, holdT: 0, look: 0, on: true }); api.rig.lockDrag = true; syncAimToPlane(); },
+    start() { Object.assign(st, { turn: 0, pitch: 0, holdT: 0, look: 0, camTgt: false, on: true }); api.rig.lockDrag = true; syncAimToPlane(); },
     respawn() { st.turn = st.pitch = 0; syncAimToPlane(); },
     stop() {
       st.on = false; api.rig.focus = null; api.rig.aimPitch = 0; api.rig.lockDrag = false; combat.setAim(0); combat.setMouseAim(null);
       if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     },
     get mouseOn() { return st.mouseOn; },
+    /** ¿La cámara mira al objetivo porque se mantiene su tecla o su botón? */
+    get camOnTarget() { return st.on && !!st.camTgt; },
     set startBlocked(fn) { ext.startBlocked = typeof fn === "function" ? fn : () => false; },
     setSens(k) { MOUSE_SENS = 0.0022 * (k || 1); },
   };

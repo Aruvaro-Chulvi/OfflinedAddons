@@ -38,7 +38,7 @@ Classic 9×9 sudoku inside Offlined, fully offline, with its own puzzle generato
 
 ### Keyboard
 
-`1`–`9` place a digit · `Shift` + digit adds a note · arrows move · `Backspace`/`Delete` erase · `N` notes ·
+`1`–`9` place a digit · `Shift` + digit (or `Alt` + digit, on any keyboard) adds a note · arrows move · `Backspace`/`Delete` erase · `N` notes ·
 `H` hint · `P` or `Space` pause · `Ctrl+Z` / `Ctrl+Y` undo / redo · `Esc` closes.
 
 ## Where your data is

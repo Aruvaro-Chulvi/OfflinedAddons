@@ -30,6 +30,10 @@
     document.querySelectorAll('#eccSeg button').forEach((b) => { b.innerHTML = ''; b.append(b.dataset.v); const s = document.createElement('small'); s.textContent = t('ecc_' + b.dataset.v); b.append(s); });
   }
 
+  // ── Accesibilidad: interruptores y botones de elección anuncian su estado ───────────────────────────
+  function swSet(b, on) { b.classList.toggle('on', !!on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  function pressSet(b, on) { b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+
   // ── Theme ───────────────────────────────────────────────────────────────────────────────────────────
   let DB = null, storeMode = 'offlined', saveTimer = null;
   let offlinedTheme = params.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -56,17 +60,68 @@
       try { DB = JSON.parse(localStorage.getItem('ofl_qr') || '{}'); } catch (__) { DB = {}; }
     }
     if (!DB || typeof DB !== 'object') DB = {};
-    DB.v = 1;
+    DB.v = 2;
     DB.users = DB.users && typeof DB.users === 'object' ? DB.users : {};
+    unpackLogos();
+  }
+  // Biblioteca de logos: en el almacén cada imagen va una sola vez (DB.logos[hash]) y los diseños la
+  // citan con logo.ref. Una data-URL pesa decenas de KB y repetida en cada QR (duplicados, varios QR con
+  // el mismo logo) inflaba el JSON hasta pasar el límite de keepalive y perder el último cambio al salir.
+  // En memoria los diseños siguen llevando logo.src; solo cambia lo que se escribe.
+  const logoHash = new Map();   // src → hash, para no volver a calcularlo en cada guardado
+  function hashOf(src) {
+    let h = logoHash.get(src);
+    if (h) return h;
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < src.length; i++) { const c = src.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    h = (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + src.length.toString(36);
+    logoHash.set(src, h);
+    return h;
+  }
+  function unpackLogos() {
+    // datos v2: logo.ref → logo.src. Los v1 (src dentro de cada diseño) ya están como en memoria y se
+    // reescriben en el formato nuevo en el siguiente guardado: esa es la migración.
+    const lib = DB.logos && typeof DB.logos === 'object' ? DB.logos : {};
+    delete DB.logos;
+    for (const uid in DB.users) {
+      const items = DB.users[uid] && Array.isArray(DB.users[uid].items) ? DB.users[uid].items : [];
+      for (const it of items) {
+        const lg = it && it.design && it.design.logo;
+        if (!lg || lg.src || !lg.ref) continue;
+        if (typeof lib[lg.ref] === 'string') { lg.src = lib[lg.ref]; logoHash.set(lg.src, lg.ref); delete lg.ref; }
+        else it.design.logo = null;   // imagen perdida: mejor sin logo que con un hueco vacío
+      }
+    }
+  }
+  function packDB() {
+    const logos = {};
+    // «logos» va la última clave, así el replacer ya ha visto todos los diseños cuando llega a ella
+    return JSON.stringify(Object.assign({}, DB, { logos: null }), function (k, v) {
+      if (k === 'logo' && v && typeof v.src === 'string') {
+        const h = hashOf(v.src); logos[h] = v.src;
+        const o = Object.assign({}, v); delete o.src; o.ref = h; return o;
+      }
+      if (k === 'logos' && this && this.users === DB.users) return logos;
+      return v;
+    });
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 600); }
   function doSave() {
+    clearTimeout(saveTimer); saveTimer = null;
     if (!DB) return;
-    if (storeMode === 'local') { try { localStorage.setItem('ofl_qr', JSON.stringify(DB)); } catch (_) {} return; }
-    const body = JSON.stringify({ data: DB });
+    const json = packDB();
+    if (storeMode === 'local') { try { localStorage.setItem('ofl_qr', json); } catch (_) {} return; }
+    const body = '{"data":' + json + '}';
     fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
   }
-  window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); doSave(); } });
+  // Guardar ya lo pendiente: al ocultarse el panel (cambiar de sección, cerrar, minimizar) o al salir de un
+  // campo no se esperan los 600 ms, porque la página puede descargarse antes y perder el último cambio.
+  const flushSave = () => { if (saveTimer) doSave(); };
+  window.addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+  document.addEventListener('focusout', (e) => { if (e.target && e.target.matches && e.target.matches('input, textarea, select')) flushSave(); });
   let UID = 'default', USER = { name: '', color: '', photo: false, id: null };
   async function loadUser() {
     try {
@@ -103,6 +158,8 @@
     return {};
   }
   const payloadOf = (it) => R.payload(it.type, fieldsOf(it));
+  // Con logo: corrección H y una versión mínima, para que el hueco no se coma lo esencial del código
+  const encodeItem = (it, p) => Q.encode(p, it.design.logo ? { ecl: 'H', minVersion: R.LOGO_MIN_VERSION } : { ecl: it.design.ecl });
   const inList = (it) => me().items.indexOf(it) >= 0;
 
   function autoName(it) {
@@ -148,18 +205,26 @@
   }
 
   // ── Sidebar list ────────────────────────────────────────────────────────────────────────────────────
+  // Solo la última miniatura de cada QR (id → {updated, svg}): con la clave id:updated cada pulsación dejaba
+  // una entrada nueva y la caché crecía sin límite mientras se escribía.
   const thumbCache = new Map();
   function thumbSvg(it) {
-    const key = it.id + ':' + it.updated;
-    if (thumbCache.has(key)) return thumbCache.get(key);
+    const c = thumbCache.get(it.id);
+    if (c && c.updated === it.updated) return c.svg;
     let s = '';
     const p = payloadOf(it);
-    if (p) { try { s = R.svg(Q.encode(p, { ecl: it.design.logo ? 'H' : it.design.ecl }), Object.assign({}, it.design, { caption: '', margin: 1 })).svg; } catch (_) {} }
-    thumbCache.set(key, s);
+    if (p) { try { s = R.svg(encodeItem(it, p), Object.assign({}, it.design, { caption: '', margin: 1 })).svg; } catch (_) {} }
+    thumbCache.set(it.id, { updated: it.updated, svg: s });
     return s;
+  }
+  // fuera de la caché los QR que ya no están (borrados, o de otro usuario)
+  function pruneThumbs() {
+    const ids = new Set(me().items.map((it) => it.id));
+    for (const id of thumbCache.keys()) if (!ids.has(id)) thumbCache.delete(id);
   }
   const fmtDate = (ms) => { try { return new Date(ms).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
   function renderList() {
+    pruneThumbs();
     const q = $('search').value.trim().toLowerCase();
     const list = $('list');
     list.innerHTML = '';
@@ -208,7 +273,7 @@
     box.innerHTML = '';
     for (const type of Object.keys(R.TYPES)) {
       const b = document.createElement('button');
-      b.className = 'type' + (cur.type === type ? ' on' : '');
+      b.className = 'type'; b.type = 'button'; pressSet(b, cur.type === type);
       b.innerHTML = '<svg class="i"><use href="#i-' + R.TYPES[type].icon + '"/></svg>';
       const s = document.createElement('span'); s.textContent = t('t_' + type); b.append(s);
       b.onclick = () => { if (cur.type === type) return; cur.type = type; renderTypes(); renderFields(); touch(); $('nameIn').placeholder = autoName(cur) || t('namePh'); };
@@ -231,8 +296,10 @@
       let input;
       if (def.kind === 'check') {
         input = document.createElement('button'); input.type = 'button';
-        input.className = 'sw' + (f[key] ? ' on' : '');
-        input.onclick = (e) => { e.preventDefault(); f[key] = !f[key]; input.classList.toggle('on', !!f[key]); if (key === 'allDay') renderFields(); changed(); };
+        input.className = 'sw'; input.setAttribute('role', 'switch');
+        lab.id = 'fl-' + key; input.setAttribute('aria-labelledby', lab.id);
+        swSet(input, f[key]);
+        input.onclick = (e) => { e.preventDefault(); f[key] = !f[key]; swSet(input, f[key]); if (key === 'allDay') renderFields(); changed(); };
         wrap.append(input);
         box.append(wrap);
         continue;
@@ -332,6 +399,7 @@
     });
     document.querySelectorAll('#gradSeg button').forEach((b) => { b.onclick = () => { cur.design.gradDir = b.dataset.v; renderDesignState(); touch(); }; });
     document.querySelectorAll('#eccSeg button').forEach((b) => { b.onclick = () => { if (cur.design.logo) return; cur.design.ecl = b.dataset.v; renderDesignState(); touch(); }; });
+    $('margin').min = R.MARGIN_MIN; $('margin').max = R.MARGIN_MAX;
     $('margin').oninput = () => { cur.design.margin = +$('margin').value; $('marginVal').textContent = $('margin').value; touch(); };
     $('caption').oninput = () => { cur.design.caption = $('caption').value; touch(); };
     $('logoSize').oninput = () => { if (cur.design.logo) { cur.design.logo.size = +$('logoSize').value / 100; touch(); } };
@@ -359,6 +427,8 @@
   }
   function renderDesign() {
     const d = cur.design;
+    // el control solo admite el rango del render; un valor guardado fuera de él se ajusta
+    if (d.margin != null) d.margin = Math.max(R.MARGIN_MIN, Math.min(R.MARGIN_MAX, d.margin | 0));
     $('cFg').value = d.fg; $('cFg2').value = d.fg2 || DEF_DESIGN.fg2; $('cBg').value = d.bg; $('cEye').value = d.eyeColor || d.fg;
     $('margin').value = d.margin; $('marginVal').textContent = d.margin;
     $('caption').value = d.caption || '';
@@ -366,21 +436,21 @@
   }
   function renderDesignState() {
     const d = cur.design;
-    const sw = (k, on) => { const b = document.querySelector('.card .sw[data-k="' + k + '"]'); if (b) b.classList.toggle('on', !!on); };
+    const sw = (k, on) => { const b = document.querySelector('.card .sw[data-k="' + k + '"]'); if (b) swSet(b, on); };
     sw('gradient', d.gradient); sw('transparent', d.transparent); sw('eyeSame', d.eyeSame !== false);
     sw('logoPad', d.logo && d.logo.pad !== false); sw('logoRound', d.logo && d.logo.round);
     $('gradSeg').hidden = !d.gradient;
     $('cFg2Wrap').classList.toggle('off', !d.gradient);
     $('cBgWrap').classList.toggle('off', !!d.transparent);
     $('cEyeWrap').classList.toggle('off', d.eyeSame !== false);
-    document.querySelectorAll('#gradSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === (d.gradDir || 'diag')));
+    document.querySelectorAll('#gradSeg button').forEach((b) => pressSet(b, b.dataset.v === (d.gradDir || 'diag')));
     const ecl = d.logo ? 'H' : d.ecl;
-    document.querySelectorAll('#eccSeg button').forEach((b) => { b.classList.toggle('on', b.dataset.v === ecl); b.disabled = !!d.logo && b.dataset.v !== 'H'; });
-    document.querySelectorAll('#bodySeg .shape').forEach((b) => b.classList.toggle('on', b.dataset.v === d.body));
-    document.querySelectorAll('#eyeSeg .shape').forEach((b) => b.classList.toggle('on', b.dataset.v === d.eyes));
+    document.querySelectorAll('#eccSeg button').forEach((b) => { pressSet(b, b.dataset.v === ecl); b.disabled = !!d.logo && b.dataset.v !== 'H'; });
+    document.querySelectorAll('#bodySeg .shape').forEach((b) => pressSet(b, b.dataset.v === d.body));
+    document.querySelectorAll('#eyeSeg .shape').forEach((b) => pressSet(b, b.dataset.v === d.eyes));
     document.querySelectorAll('#presets .preset').forEach((b) => {
       const p = PRESETS[b.dataset.k];
-      b.classList.toggle('on', Object.keys(p).every((k) => k === 'fg2' && !d.gradient ? true : String(d[k]) === String(p[k]) || (k === 'eyeColor' && d.eyeSame !== false)));
+      pressSet(b, Object.keys(p).every((k) => k === 'fg2' && !d.gradient ? true : String(d[k]) === String(p[k]) || (k === 'eyeColor' && d.eyeSame !== false)));
     });
     $('logoOpts').hidden = !d.logo;
     $('logoDel').hidden = !d.logo;
@@ -393,7 +463,7 @@
   function currentQR() {
     const p = payloadOf(cur);
     if (!p) return { empty: true };
-    try { return { qr: Q.encode(p, { ecl: cur.design.logo ? 'H' : cur.design.ecl }), payload: p }; }
+    try { return { qr: encodeItem(cur, p), payload: p }; }
     catch (e) { return { tooLong: true, payload: p }; }
   }
   function renderPreview() {
@@ -429,6 +499,7 @@
     const warn = (txt) => { const w = document.createElement('div'); w.className = 'warn'; w.innerHTML = '<svg class="i"><use href="#i-alert"/></svg>'; const s = document.createElement('span'); s.textContent = txt; w.append(s); warns.append(w); };
     if (c.inverted) warn(t('warnInverted'));
     else if (c.ratio < 3.2) warn(t('warnContrast'));
+    if ((d.margin == null ? 4 : d.margin) < 2) warn(t('warnMargin'));
     const tip = document.createElement('div'); tip.className = 'info'; tip.textContent = t('minPrint', { cm: cm.toLocaleString(lang) }); warns.append(tip);
     updateCount();
   }
@@ -490,12 +561,12 @@
   let printN = 1, printCap = true;
   $('printBtn').onclick = () => {
     if (!lastQR) return;
-    document.querySelectorAll('#printOpts .popt').forEach((b) => b.classList.toggle('on', +b.dataset.v === printN));
-    $('printCap').classList.toggle('on', printCap);
+    document.querySelectorAll('#printOpts .popt').forEach((b) => pressSet(b, +b.dataset.v === printN));
+    swSet($('printCap'), printCap);
     $('printDlg').classList.add('show');
   };
-  document.querySelectorAll('#printOpts .popt').forEach((b) => { b.onclick = () => { printN = +b.dataset.v; document.querySelectorAll('#printOpts .popt').forEach((x) => x.classList.toggle('on', x === b)); }; });
-  $('printCap').onclick = () => { printCap = !printCap; $('printCap').classList.toggle('on', printCap); };
+  document.querySelectorAll('#printOpts .popt').forEach((b) => { b.onclick = () => { printN = +b.dataset.v; document.querySelectorAll('#printOpts .popt').forEach((x) => pressSet(x, x === b)); }; });
+  $('printCap').onclick = () => { printCap = !printCap; swSet($('printCap'), printCap); };
   $('printNo').onclick = () => $('printDlg').classList.remove('show');
   $('printGo').onclick = () => {
     $('printDlg').classList.remove('show');
@@ -517,9 +588,12 @@
   // ── Toast & confirm ─────────────────────────────────────────────────────────────────────────────────
   let toastTimer = null;
   function toast(text, err) {
-    $('toastTxt').textContent = text;
+    // el aviso es una región aria-live: el texto se pone ya visible, porque los lectores de pantalla no
+    // anuncian cambios en una región oculta (display: none)
     $('toast').classList.toggle('err', !!err);
     $('toast').classList.add('show');
+    $('toastTxt').textContent = '';
+    requestAnimationFrame(() => { $('toastTxt').textContent = text; });
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3500);
   }
@@ -557,7 +631,7 @@
   document.querySelector('#setSec .sec-h').onclick = () => $('setSec').classList.toggle('closed');
   document.querySelectorAll('#themeSeg button').forEach((b) => { b.onclick = () => { settings().theme = b.dataset.v; renderSettings(); applyTheme(); save(); }; });
   function renderSettings() {
-    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === settings().theme));
+    document.querySelectorAll('#themeSeg button').forEach((b) => pressSet(b, b.dataset.v === settings().theme));
     const size = +settings().size || 1024;
     sizeMenu.querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.v === size));
     $('sizeVal').textContent = size;
@@ -570,16 +644,35 @@
   function setTab(name) {
     if (name === 'content' && mode === 'wide') name = settings().tab && settings().tab !== 'content' ? settings().tab : 'style';
     tab = name;
-    document.querySelectorAll('#tabs button').forEach((b) => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#tabs button').forEach((b) => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
     document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.dataset.pane === name));
     const titles = { content: 'content', style: 'presets', colors: 'colors', shapes: 'shapes', logo: 'logo', text: 'textMargin', ecc: 'ecc' };
     $('paneTitle').textContent = t(titles[name]);
     $('resetDesign').hidden = name === 'content';
     $('paneHead').hidden = name === 'content';
   }
+  const pickTab = (name) => { setTab(name); if (DB) { settings().tab = tab; save(); } };
   document.querySelectorAll('#tabs button').forEach((b) => {
-    b.setAttribute('role', 'tab');
-    b.onclick = () => { setTab(b.dataset.tab); if (DB) { settings().tab = tab; save(); } };
+    const pane = document.querySelector('.pane[data-pane="' + b.dataset.tab + '"]');
+    b.setAttribute('role', 'tab'); b.type = 'button'; b.id = 'tab-' + b.dataset.tab;
+    if (pane) { if (!pane.id) pane.id = 'pane-' + b.dataset.tab; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', b.id); b.setAttribute('aria-controls', pane.id); }
+    b.onclick = () => pickTab(b.dataset.tab);
+  });
+  // Flechas, Inicio y Fin mueven entre pestañas (las ocultas, como «Contenido» en ventana ancha, se saltan)
+  $('tabs').addEventListener('keydown', (e) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (keys.indexOf(e.key) < 0) return;
+    const tabs = [...document.querySelectorAll('#tabs button')].filter((b) => b.offsetParent !== null);
+    if (!tabs.length) return;
+    let i = tabs.indexOf(document.activeElement);
+    if (i < 0) i = Math.max(0, tabs.findIndex((b) => b.dataset.tab === tab));
+    const rtl = document.documentElement.dir === 'rtl';
+    if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = tabs.length - 1;
+    else i = (i + ((e.key === 'ArrowRight') !== rtl ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault();
+    pickTab(tabs[i].dataset.tab);
+    tabs[i].focus();
   });
   function layout() {
     const w = main.clientWidth;
@@ -625,6 +718,8 @@
     av.textContent = (USER.name || 'QR').slice(0, 1).toUpperCase();
     if (USER.photo && USER.id) av.innerHTML = '<img alt="" src="/api/users/' + encodeURIComponent(USER.id) + '/avatar">';
   }
+
+  document.querySelectorAll('.sw').forEach((b) => { b.setAttribute('role', 'switch'); if (!b.hasAttribute('aria-checked')) b.setAttribute('aria-checked', 'false'); });
 
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   (async function init() {

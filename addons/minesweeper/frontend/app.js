@@ -25,6 +25,8 @@
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
     // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
     document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
+    // los interruptores toman el nombre del texto de su fila
+    document.querySelectorAll('.sw').forEach((s) => { const l = s.parentElement.querySelector('span[data-t]'); if (l) s.setAttribute('aria-label', l.textContent); });
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -106,6 +108,7 @@
     me().game = G;
     uiLevel = statLevel = level;
     snapshot = null; hint = null; hintSeen = null; hl = { from: [], target: [], wrong: [] }; flagMode = false;
+    cancelGen();
     setPause(false); hideToast();
     buildBoard();
     renderAll();
@@ -121,18 +124,64 @@
     }
   }
   const started = () => !!(G && G.mines);
-  const live = () => G && !G.over && !paused;
+  const live = () => G && !G.over && !paused && !genJob;
   function requestNew(level) {
-    if (started() && !G.over) $('confirmDlg').classList.add('show'), (pendingLevel = level);
-    else newGame(level);
+    if (started() && !G.over) {
+      pendingLevel = level;
+      // abandonar una partida empezada corta la racha: el diálogo lo avisa si hay racha que perder
+      const n = me().streak;
+      $('confirmStreak').hidden = !n;
+      $('confirmStreak').textContent = n ? t('confirmStreak', { n }) : '';
+      openDlg('confirmDlg');
+    } else newGame(level);
   }
   let pendingLevel = 1;
-  $('confirmYes').onclick = () => { $('confirmDlg').classList.remove('show'); newGame(pendingLevel); };
-  $('confirmNo').onclick = () => $('confirmDlg').classList.remove('show');
+  // abandonar no cuenta como derrota en las estadísticas, pero sí pone la racha a 0
+  $('confirmYes').onclick = () => { closeDlg('confirmDlg'); if (started() && !G.over) me().streak = 0; newGame(pendingLevel); };
+  $('confirmNo').onclick = () => closeDlg('confirmDlg');
+
+  // ── Dialogs: foco dentro al abrir y de vuelta al cerrar ─────────────────────────────────────────────
+  const dlgReturn = {};
+  function openDlg(id) {
+    const o = $(id);
+    if (o.classList.contains('show')) return;
+    dlgReturn[id] = document.activeElement;
+    o.classList.add('show');
+    const f = o.querySelector('.btn.cta:not([hidden])') || o.querySelector('button:not([hidden])');
+    if (f) f.focus();
+  }
+  function closeDlg(id) {
+    const o = $(id);
+    if (!o.classList.contains('show')) return;
+    o.classList.remove('show');
+    const back = dlgReturn[id]; dlgReturn[id] = null;
+    if (back && back.isConnected && typeof back.focus === 'function') back.focus();
+    else focusCursor();
+  }
+  // Tab no sale del diálogo abierto
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const o = document.querySelector('.overlay.show'); if (!o) return;
+    const items = [...o.querySelectorAll('button')].filter((b) => !b.hidden && !b.disabled && b.offsetParent);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (!o.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   // ── Board ───────────────────────────────────────────────────────────────────────────────────────────
   const board = $('board');
   let cellEls = [];
+  let cursor = 0;   // casilla del cursor de teclado (tabindex itinerante: solo ella tiene tabindex 0)
+  function setCursor(i, focus) {
+    if (!cellEls.length) return;
+    i = Math.min(Math.max(i, 0), cellEls.length - 1);
+    if (cellEls[cursor]) cellEls[cursor].tabIndex = -1;
+    cursor = i; cellEls[i].tabIndex = 0;
+    if (focus) cellEls[i].focus();
+  }
+  function focusCursor() { if (cellEls[cursor]) cellEls[cursor].focus({ preventScroll: true }); }
   function fitBoard() {
     if (!G) return;
     const main = $('main').getBoundingClientRect();
@@ -150,10 +199,23 @@
   function buildBoard() {
     board.innerHTML = '';
     cellEls = [];
-    const n = G.R * G.C;
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'mc'; d.dataset.i = i; frag.appendChild(d); cellEls.push(d); }
+    // filas con display: contents para que role="grid" tenga su estructura (fila → casilla) sin cambiar la rejilla CSS
+    for (let r = 0; r < G.R; r++) {
+      const row = document.createElement('div'); row.className = 'mrow'; row.setAttribute('role', 'row');
+      for (let c = 0; c < G.C; c++) {
+        const d = document.createElement('div'); d.className = 'mc'; d.dataset.i = r * G.C + c;
+        d.setAttribute('role', 'gridcell'); d.tabIndex = -1;
+        row.appendChild(d); cellEls.push(d);
+      }
+      frag.appendChild(row);
+    }
     board.appendChild(frag);
+    board.setAttribute('aria-rowcount', G.R); board.setAttribute('aria-colcount', G.C);
+    cursor = Math.min(Math.max(cursor | 0, 0), cellEls.length - 1);
+    // al empezar, el cursor de teclado va al centro, como el desplazamiento
+    if (!started()) cursor = ((G.R / 2) | 0) * G.C + ((G.C / 2) | 0);
+    cellEls[cursor].tabIndex = 0;
     fitBoard();
     // on small screens the big boards scroll: start in the middle, where the first click usually is
     const wrap = $('boardWrap');
@@ -164,26 +226,34 @@
   function renderBoard() {
     if (!G) return;
     board.classList.toggle('colornums', !!settings().colorNums);
+    board.setAttribute('aria-label', t('appName') + ' · ' + lvName(G.level) + ' · ' + G.C + '×' + G.R);
     const over = G.over;
+    const cellT = t('cellLbl'), stHidden = t('cellHidden'), stFlag = t('cellFlag'), stEmpty = t('cellEmpty'), stMine = t('cellMine');
     for (let i = 0; i < cellEls.length; i++) {
       const el = cellEls[i];
-      let cls = 'mc', html = '';
+      let cls = 'mc', html = '', st = stHidden;
       if (G.open[i]) {
         const n = num ? num[i] : 0;
         cls += ' op n' + n;
         if (n > 0) html = String(n);
+        st = n > 0 ? String(n) : stEmpty;
       } else if (over === 'lose' && mineSet && mineSet[i]) {
         cls += ' op'; html = G.flags[i] ? ICON_FLAG : ICON_MINE;
         if (i === G.exploded) cls += ' boom';
+        st = G.flags[i] ? stFlag : stMine;
       } else if (G.flags[i]) {
         html = ICON_FLAG;
         if (over === 'lose' && mineSet && !mineSet[i]) cls += ' wrongflag';
+        st = stFlag;
       }
       if (hl.from.includes(i)) cls += ' hint';
       if (hl.target.includes(i)) cls += ' target';
       if (hl.wrong.includes(i)) cls += ' wrongflag';
       if (el.className !== cls) el.className = cls;
       if (el._h !== html) { el.innerHTML = html; el._h = html; }
+      // nombre para lectores de pantalla: fila, columna y estado (solo se reescribe si cambia)
+      const lbl = cellT.replace('{r}', ((i / G.C) | 0) + 1).replace('{c}', (i % G.C) + 1).replace('{s}', st);
+      if (el._l !== lbl) { el.setAttribute('aria-label', lbl); el._l = lbl; }
     }
     renderInfo();
   }
@@ -208,13 +278,17 @@
   function renderTools() {
     const off = !G || !!G.over;
     $('flagBtn').classList.toggle('on', flagMode);
+    $('flagBtn').setAttribute('aria-pressed', String(flagMode));
     $('flagBtn').disabled = off; $('hintBtn').disabled = off;
     $('pauseBtn').disabled = off || !started();
     $('pauseBtn').innerHTML = `<svg class="i"><use href="#i-${paused ? 'play' : 'pause'}"/></svg>`;
+    const pl = t(paused ? 'resume' : 'pause'); $('pauseBtn').title = pl; $('pauseBtn').setAttribute('aria-label', pl);
   }
-  function renderLevels() { document.querySelectorAll('#levels .lvl').forEach((b, k) => b.classList.toggle('on', k + 1 === uiLevel)); }
+  // botón de opción: clase .on para el estilo y aria-pressed para los lectores de pantalla
+  const press1 = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); };
+  function renderLevels() { document.querySelectorAll('#levels .lvl').forEach((b, k) => press1(b, k + 1 === uiLevel)); }
   function renderStats() {
-    document.querySelectorAll('#statTabs button').forEach((b, k) => b.classList.toggle('on', k + 1 === statLevel));
+    document.querySelectorAll('#statTabs button').forEach((b, k) => press1(b, k + 1 === statLevel));
     const s = statsOf(statLevel);
     $('stPlayed').textContent = s.played; $('stWon').textContent = s.won;
     $('stRate').textContent = s.played ? Math.round((s.won / s.played) * 100) + ' %' : t('empty');
@@ -225,9 +299,9 @@
   }
   function renderSettings() {
     const S = settings();
-    document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', !!S[s.dataset.k]));
-    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.theme));
-    document.querySelectorAll('#soundSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.sound));
+    document.querySelectorAll('.sw').forEach((s) => { s.classList.toggle('on', !!S[s.dataset.k]); s.setAttribute('aria-checked', String(!!S[s.dataset.k])); });
+    document.querySelectorAll('#themeSeg button').forEach((b) => press1(b, b.dataset.v === S.theme));
+    document.querySelectorAll('#soundSeg button').forEach((b) => press1(b, b.dataset.v === S.sound));
   }
   function renderUser() {
     const name = USER.name || t('appName');
@@ -241,19 +315,68 @@
 
   // ── Playing ─────────────────────────────────────────────────────────────────────────────────────────
   function takeSnapshot() { snapshot = { open: G.open.slice(), flags: G.flags.slice() }; }
+  // Generar el tablero puede tardar más de 1 s (Maestro sin adivinar): se hace en un worker; si no carga,
+  // en la página pero un fotograma después, para que el aviso «Preparando…» llegue a pintarse.
+  let genJob = null, genSeq = 0, genWorker = null, genCoverTimer = null;
+  function makeWorker() {
+    try {
+      const w = new Worker('worker.js');
+      w.onmessage = (e) => {
+        const m = e.data || {};
+        if (!genJob || m.id !== genJob.id) return;
+        if (m.error) { genWorker = null; w.terminate(); genInline(); return; }
+        genDone(m.result);
+      };
+      // si el worker no llega a cargar, se pasa al modo en la página sin perder el clic
+      w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); if (genWorker === w) genWorker = null; try { w.terminate(); } catch (_) {} if (genJob) genInline(); };
+      return w;
+    } catch (_) { return null; }
+  }
+  genWorker = makeWorker();
+  function genOpts() { return { noGuess: !!settings().noGuess, timeMs: 2500 }; }
   function firstClick(i) {
-    const r = E.generate(G.level, i, { noGuess: !!settings().noGuess, timeMs: 2500 });
+    genJob = { id: ++genSeq, g: G, i, opts: genOpts() };
+    clearTimeout(genCoverTimer);
+    // el aviso solo aparece si tarda: en los niveles pequeños no da tiempo ni a verse
+    genCoverTimer = setTimeout(() => { if (genJob) $('genCover').hidden = false; }, 150);
+    if (genWorker) genWorker.postMessage({ id: genJob.id, level: G.level, first: i, opts: genJob.opts });
+    else genInline();
+  }
+  function genInline() {
+    const job = genJob; if (!job) return;
+    $('genCover').hidden = false;
+    requestAnimationFrame(() => setTimeout(() => {
+      if (genJob !== job) return;
+      let r;
+      try { r = E.generate(job.g.level, job.i, job.opts); } catch (_) { cancelGen(); return; }
+      genDone(r);
+    }, 0));
+  }
+  function cancelGen() {
+    if (genJob && genWorker) { genWorker.terminate(); genWorker = makeWorker(); }  // que no siga calculando un tablero que ya no sirve
+    genJob = null;
+    clearTimeout(genCoverTimer); $('genCover').hidden = true;
+  }
+  function genDone(r) {
+    const job = genJob; genJob = null;
+    clearTimeout(genCoverTimer); $('genCover').hidden = true;
+    if (!job || G !== job.g || G.mines) return;
     G.mines = r.mines;
     derive();
     statsOf(G.level).played++;
     renderStats();
-    if (settings().noGuess && !r.noGuess) showToast(t('notNoGuess'));
+    if (job.opts.noGuess && !r.noGuess) showToast(t('notNoGuess'));
+    doReveal(job.i);
+    renderTools();
   }
   function reveal(i) {
     if (!live()) return;
     clearHint();
     if (G.flags[i]) return;   // antes de generar: clicar una bandera no debe crear el tablero ni gastar el primer clic seguro
-    if (!started()) firstClick(i);
+    if (!started()) { firstClick(i); return; }
+    doReveal(i);
+  }
+  function doReveal(i) {
     takeSnapshot();
     const before = snapshot.open;
     if (G.open[i]) {
@@ -327,13 +450,13 @@
     const lost = G;
     setTimeout(() => {
       if (G !== lost || G.over !== 'lose') return; // undone or a new game meanwhile
-      $('loseUndo').hidden = !snapshot; $('loseDlg').classList.add('show');
+      $('loseUndo').hidden = !snapshot; openDlg('loseDlg');
     }, Math.max(600, total + 100));
   }
-  $('loseAgain').onclick = () => { $('loseDlg').classList.remove('show'); finishLost(); newGame(G.level); };
-  $('loseClose').onclick = () => { $('loseDlg').classList.remove('show'); finishLost(); };
+  $('loseAgain').onclick = () => { closeDlg('loseDlg'); finishLost(); newGame(G.level); };
+  $('loseClose').onclick = () => { closeDlg('loseDlg'); finishLost(); };
   $('loseUndo').onclick = () => {
-    $('loseDlg').classList.remove('show');
+    closeDlg('loseDlg');
     if (!snapshot) return;
     G.open = snapshot.open; G.flags = snapshot.flags; snapshot = null;
     G.over = null; G.exploded = -1;
@@ -369,11 +492,11 @@
     const wave = SFX.sweep(cellEls.map((el, k) => [el, (((k / G.C) | 0) + (k % G.C)) * step]), { scale: 1.08 });
     snd('win');
     const won = G;
-    setTimeout(() => { if (G === won) $('winDlg').classList.add('show'); }, Math.max(500, wave - 150));
+    setTimeout(() => { if (G === won) openDlg('winDlg'); }, Math.max(500, wave - 150));
   }
-  $('winAgain').onclick = () => { $('winDlg').classList.remove('show'); newGame(G.level); };
-  $('winLevel').onclick = () => { $('winDlg').classList.remove('show'); openDrawer(); };
-  $('winClose').onclick = () => $('winDlg').classList.remove('show');
+  $('winAgain').onclick = () => { closeDlg('winDlg'); newGame(G.level); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); };
+  $('winClose').onclick = () => closeDlg('winDlg');
 
   // Pointer: click opens, right click / long press / flag mode puts a flag.
   let press = null;
@@ -381,6 +504,7 @@
   board.addEventListener('pointerdown', (e) => {
     const el = e.target.closest('.mc'); if (!el || !G) return;
     const i = +el.dataset.i;
+    setCursor(i, false);   // el cursor de teclado sigue al ratón
     if (e.button === 2) { toggleFlag(i); return; }
     if (e.button === 1) { e.preventDefault(); if (G.open[i]) reveal(i); return; }
     if (e.button !== 0) return;
@@ -398,6 +522,31 @@
   board.addEventListener('pointerup', (e) => endPress(e, false));
   board.addEventListener('pointercancel', (e) => endPress(e, true));
   board.addEventListener('pointerleave', (e) => endPress(e, true));
+
+  // Teclado: flechas mueven el cursor, Intro/Espacio descubre (sobre un número abierto hace el acorde si
+  // está activado), F pone o quita bandera. El tablero va siempre de izquierda a derecha (direction: ltr).
+  board.addEventListener('keydown', (e) => {
+    if (!G || !e.target.closest || !e.target.closest('.mc') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const r = (cursor / G.C) | 0, c = cursor % G.C;
+    let to = -1;
+    switch (e.key) {
+      case 'ArrowUp': to = r > 0 ? cursor - G.C : cursor; break;
+      case 'ArrowDown': to = r < G.R - 1 ? cursor + G.C : cursor; break;
+      case 'ArrowLeft': to = c > 0 ? cursor - 1 : cursor; break;
+      case 'ArrowRight': to = c < G.C - 1 ? cursor + 1 : cursor; break;
+      case 'Home': to = r * G.C; break;
+      case 'End': to = r * G.C + G.C - 1; break;
+      case 'Enter': case ' ':
+        e.preventDefault(); e.stopPropagation();
+        reveal(cursor);   // siempre descubre (la bandera va con F), aunque esté el modo bandera
+        return;
+      default:
+        if (e.key.toLowerCase() === 'f') { e.preventDefault(); e.stopPropagation(); toggleFlag(cursor); }
+        return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    setCursor(to, true);
+  });
 
   // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────
   function clearHint() {
@@ -512,7 +661,8 @@
   }
   $('genBtn').onclick = () => requestNew(uiLevel);
   $('restartBtn').onclick = () => requestNew(G ? G.level : uiLevel);
-  document.querySelectorAll('.sec-h').forEach((h) => { h.onclick = () => h.parentElement.classList.toggle('closed'); });
+  const secExp = (h) => h.setAttribute('aria-expanded', String(!h.parentElement.classList.contains('closed')));
+  document.querySelectorAll('.sec-h').forEach((h) => { secExp(h); h.onclick = () => { h.parentElement.classList.toggle('closed'); secExp(h); }; });
   document.querySelectorAll('.sw').forEach((s) => { s.onclick = () => { const S = settings(); S[s.dataset.k] = !S[s.dataset.k]; renderSettings(); renderBoard(); save(); }; });
   document.querySelectorAll('#themeSeg button').forEach((b) => { b.onclick = () => { settings().theme = b.dataset.v; renderSettings(); applyTheme(); save(); }; });
   document.querySelectorAll('#soundSeg button').forEach((b) => { b.onclick = () => { settings().sound = b.dataset.v; SFX.setLevel(b.dataset.v); renderSettings(); save(); snd('tap'); }; });
@@ -524,21 +674,22 @@
   $('flagBtn').onclick = () => { flagMode = !flagMode; renderTools(); };
   $('hintBtn').onclick = hintPress;
   $('pauseBtn').onclick = () => setPause(!paused);
-  $('resumeBtn').onclick = () => setPause(false);
+  $('resumeBtn').onclick = () => { setPause(false); focusCursor(); };   // el botón desaparece: el foco vuelve al tablero
   document.addEventListener('pointerdown', (e) => {
     if (toastKind === 'hint' && !e.target.closest('#toast, #hintBtn')) clearHint();
   }, true);
   document.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (e.key === 'Escape') {
-      for (const id of ['confirmDlg', 'winDlg', 'loseDlg']) if ($(id).classList.contains('show')) { $(id).classList.remove('show'); if (id === 'loseDlg') finishLost(); return; }
+      for (const id of ['confirmDlg', 'winDlg', 'loseDlg']) if ($(id).classList.contains('show')) { closeDlg(id); if (id === 'loseDlg') finishLost(); return; }
       hideToast(); clearHint(); closeDrawer(); return;
     }
     if (document.querySelector('.overlay.show') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'f') { flagMode = !flagMode; renderTools(); }
     else if (k === 'h') hintPress();
     else if (k === 'n') requestNew(G ? G.level : uiLevel);
-    else if (k === 'p' || k === ' ') { e.preventDefault(); if (G && !G.over) setPause(!paused); }
+    // Espacio sobre un botón lo pulsa (teclado); solo pausa si el foco no está en un control
+    else if (k === 'p' || (k === ' ' && !e.target.closest('button, input, select, textarea'))) { e.preventDefault(); if (G && !G.over) setPause(!paused); }
   });
 
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────

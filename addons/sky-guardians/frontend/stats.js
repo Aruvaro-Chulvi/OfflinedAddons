@@ -61,7 +61,7 @@ export const ACHIEVEMENTS = [
 // Registro de rendimiento (perf.js) solo para depurar: panel.html?perf o
 // localStorage «sg-perf» = "1". Antes se guardaba en cada partida (~240 KB, con
 // el nombre de la tarjeta gráfica) en el almacén del addon.
-const PERF_DEBUG = (() => {
+export const PERF_DEBUG = (() => {
   try { return new URLSearchParams(location.search).has("perf") || localStorage.getItem("sg-perf") === "1"; } catch { return false; }
 })();
 
@@ -70,9 +70,19 @@ const PERF_DEBUG = (() => {
 // vuelo rasante, reto diario en la arena) · 3 = 1.4 (racha, oleadas finales, jefe y bonus de la torre nuevos)
 export const RULES = 3;
 const sameRules = r => (r.rules || 1) === RULES;
+// Mejor partida de cada perfil por modo y dificultad (data.bests[uid]["modo|dif"]): no se recorta con el tope de
+// MAX_RUNS, así un récord antiguo no desaparece del ranking. En la diaria solo cuenta la del día más reciente.
+const bestKey = r => `${modeOf(r)}|${r.diff || ""}`;
+function beats(r, cur) {
+  if (!cur) return true;
+  if (sameRules(r) !== sameRules(cur)) return sameRules(r);   // las reglas de ahora mandan sobre las de antes
+  if (modeOf(r) === "daily" && r.day !== cur.day) return (r.day || "") > (cur.day || "");
+  return r.score > cur.score || (r.score === cur.score && (r.wave || 0) > (cur.wave || 0));
+}
+const runId = r => `${r.uid}|${r.date}|${r.score}`;
 
 export function createStats() {
-  let data = { v: 1, runs: [], totals: {}, ach: {} };
+  let data = { v: 1, runs: [], totals: {}, ach: {}, bests: {} };
   let user = { id: "local", name: "" };
   // Solo se guarda si el almacén se leyó bien: si la lectura falló (backend
   // ocupado, error), guardar los valores por defecto borraría para siempre el
@@ -85,6 +95,8 @@ export function createStats() {
       if (res.ok) {
         const r = await res.json();
         if (r && r.data && r.data.v) data = Object.assign(data, r.data);
+        // Migración: las versiones anteriores no guardaban las mejores aparte; se sacan de las partidas que queden
+        if (!(r && r.data && r.data.bests && typeof r.data.bests === "object")) { data.bests = {}; for (const x of data.runs || []) keepBest(x); }
         loaded = true;
       }
     } catch { }
@@ -96,13 +108,24 @@ export function createStats() {
   };
   const tot = uid => (data.totals[uid] ||= { games: 0, kills: 0, killsBy: {}, kits: 0, time: 0, bestWave: 0, bestScore: 0, wave5Planes: [], trained: false });
   const achOf = uid => (data.ach[uid] ||= {});
+  function keepBest(r) {
+    if (!r || !r.uid) return;
+    const m = (data.bests[r.uid] ||= {}), k = bestKey(r);
+    if (beats(r, m[k])) m[k] = r;
+  }
+  // Partidas para el ranking: las guardadas más las mejores de cada perfil (sin repetir las que están en las dos)
+  function pool() {
+    const out = data.runs.slice(), seen = new Set(out.map(runId));
+    for (const m of Object.values(data.bests || {})) for (const r of Object.values(m)) if (r && !seen.has(runId(r))) { seen.add(runId(r)); out.push(r); }
+    return out;
+  }
 
   return {
     ready,
     get user() { return user; },
     /** Mejor partida del perfil activo en esa dificultad (o en todas) */
     best(diff, mode = "survival") {
-      const l = data.runs.filter(r => sameRules(r) && r.uid === user.id && modeOf(r) === mode && (mode === "daily" ? r.day === today() : !diff || r.diff === diff));
+      const l = pool().filter(r => sameRules(r) && r.uid === user.id && modeOf(r) === mode && (mode === "daily" ? r.day === today() : !diff || r.diff === diff));
       return l.reduce((b, r) => (!b || r.score > b.score ? r : b), null);
     },
     totals() { return tot(user.id); },
@@ -110,7 +133,7 @@ export function createStats() {
     rank() { return rankFor(tot(user.id).bestWave); },
     /** Ranking: las mejores 10 de una dificultad; mine = solo del perfil activo */
     top(diff, mine = false, mode = "survival") {
-      let l = data.runs.filter(r => sameRules(r) && modeOf(r) === mode && (mode === "daily" ? r.day === today() : r.diff === diff) && (!mine || r.uid === user.id));
+      let l = pool().filter(r => sameRules(r) && modeOf(r) === mode && (mode === "daily" ? r.day === today() : r.diff === diff) && (!mine || r.uid === user.id));
       l.sort((a, b) => b.score - a.score || b.wave - a.wave);
       if (mode === "daily" && !mine) { const seen = new Set(); l = l.filter(r => !seen.has(r.uid) && seen.add(r.uid)); }   // diaria: la mejor de cada uno
       return l.slice(0, 10);
@@ -132,6 +155,7 @@ export function createStats() {
       if (run.wave >= 5 && !T.wave5Planes.includes(run.plane)) T.wave5Planes.push(run.plane);
       if (run.mode === "daily" && run.day && !(T.dailyDays ||= []).includes(run.day)) T.dailyDays.push(run.day);
       if (run.mode === "short" && run.won) T.shortWins = (T.shortWins || 0) + 1;
+      keepBest(run);
       data.runs.push(run); if (data.runs.length > MAX_RUNS) data.runs.splice(0, data.runs.length - MAX_RUNS);
       const newAch = this.checkAch(run);
       const place = this.top(run.diff, false, run.mode).indexOf(run) + 1;

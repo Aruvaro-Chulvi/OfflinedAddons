@@ -6,7 +6,7 @@
    Todo por código (sin archivos). En «hangar», la nave grande girando con la torre detrás.
    ═══════════════════════════════════════════════════════════════════════════ */
 import { createTower, TOWER_SCALE as TS, BASE_HALF } from "./tower.js";
-import { enemyModels } from "./models.js";
+import { enemyModels, disposeModel } from "./models.js";
 
 const SUN_AZ = 0.35, SUN_EL = 0.045;          // sol bajo, casi en el horizonte
 const TRAIL_N = 150;                          // puntos de la estela
@@ -281,7 +281,7 @@ export function createMenuScene(api, canvas, opts = {}) {
   function setPlane(id) {
     const P = api.AIRCRAFT.find(a => a.id === id); if (!P) return;
     const key = id + ":" + (P.livery || ""); if (key === planeKey) return; planeKey = key; planeId = id;
-    if (plane) sc.remove(plane);
+    if (plane) disposeModel(plane);   // la anterior (otra nave o librea): fuera y liberada
     plane = api.buildModel(P); plane.traverse(c => { if (c.name === "cockpit" || c.name === "gear") c.visible = false; }); sc.add(plane);
   }
   // Recorrido «flow»: órbita que respira (radio y altura ondulan) con un tonel cada vuelta

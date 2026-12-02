@@ -7,6 +7,29 @@ import { buildAttack } from "./planes.js";
 
 const DARK = 0x3b3f44, AMBER = 0xd99a1e, BLACK = 0x1c1f22, SAND = 0x9c9480;
 
+/** Libera lo propio de un modelo hecho con api.buildModel (compañero, naves de la repetición, nave de la portada):
+ *  geometrías, materiales y texturas. api.buildModel hace piezas nuevas en cada llamada, pero algunas texturas son
+ *  de todos y no se tocan: el reflejo del cielo (envMap) del motor, el brillo de las luces de navegación (los
+ *  sprites), el disco de la hélice (malla «disc», textura en caché del motor) y la librea del fuselaje (caché de
+ *  planes.js, marcada con userData.sgShared). No usar con los enemigos: son clones que comparten la caché de aquí. */
+export function disposeModel(root) {
+  if (!root) return;
+  if (root.parent) root.parent.remove(root);
+  const geos = new Set(), mats = new Set(), texs = new Set();
+  root.traverse(o => {
+    if (o.geometry) geos.add(o.geometry);
+    if (!o.material) return;
+    for (const m of [].concat(o.material)) {
+      mats.add(m);
+      if (o.isSprite || o.name === "disc") continue;   // texturas en caché del motor
+      for (const [k, v] of Object.entries(m)) if (v && v.isTexture && k !== "envMap" && !(v.userData && v.userData.sgShared)) texs.add(v);
+    }
+  });
+  for (const g of geos) g.dispose();
+  for (const m of mats) m.dispose();
+  for (const t of texs) t.dispose();
+}
+
 // Dron kamikaze: ala en delta, cuerpo fino, hélice empujando y aletas en las puntas (unos 3,5 m)
 function drone(THREE, K) {
   const g = new THREE.Group(), body = K.paint(SAND, 40), dark = K.paint(BLACK, 30);

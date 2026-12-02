@@ -44,7 +44,9 @@ diagonal). Usa los números para deducir dónde están las minas.
 
 ### Teclado
 
-`F` modo bandera · `H` pista · `N` nueva partida · `P` o `Espacio` pausa · `Esc` cierra.
+`Flechas` mueven el cursor por las casillas · `Intro` o `Espacio` descubre (sobre un número abierto, abre alrededor
+si está activado) · `F` bandera en la casilla del cursor (fuera del tablero, modo bandera) · `H` pista · `N` nueva
+partida · `P` o `Espacio` (fuera del tablero) pausa · `Esc` cierra. Empezar otra partida a medias pone la racha a 0.
 
 ## Dónde se guardan tus datos
 

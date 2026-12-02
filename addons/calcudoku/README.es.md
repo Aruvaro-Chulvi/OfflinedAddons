@@ -46,7 +46,7 @@ repetirse dentro de una jaula si no están en la misma fila o columna.
 
 ### Teclado
 
-`1`–`9` ponen un número · `Mayús` + número añade una nota · flechas para moverse · `Retroceso`/`Supr` borran ·
+`1`–`9` ponen un número · `Mayús` + número (o `Alt` + número, en cualquier teclado) añade una nota · flechas para moverse · `Retroceso`/`Supr` borran ·
 `N` notas · `H` pista · `P` o `Espacio` pausa · `Ctrl+Z` / `Ctrl+Y` deshacer / rehacer · `Esc` cierra.
 
 ## Dónde se guardan tus datos

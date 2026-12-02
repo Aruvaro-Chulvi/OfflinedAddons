@@ -89,8 +89,8 @@
         <div class="opt"><span data-t="errMode"></span>
           <div class="seg" id="errMode"><button data-v="free" data-t="free"></button><button data-v="strict" data-t="strict"></button></div></div>
         <div class="help" data-t="errModeHelp"></div>
-        <div class="opt"><span data-t="dimDone"></span><button class="sw" data-k="dimDone"></button></div>
-        <div class="opt"><span data-t="showTimer"></span><button class="sw" data-k="timer"></button></div>
+        <div class="opt"><span data-t="dimDone"></span><button class="sw" role="switch" aria-checked="false" data-k="dimDone"></button></div>
+        <div class="opt"><span data-t="showTimer"></span><button class="sw" role="switch" aria-checked="false" data-k="timer"></button></div>
         <div class="opt"><span data-t="sound"></span>
           <div class="seg" id="soundSeg"><button data-v="off" data-t="soundOff"></button><button data-v="soft" data-t="soundSoft"></button><button data-v="normal" data-t="soundNormal"></button></div></div>
         <div class="opt"><span data-t="theme"></span>
@@ -112,12 +112,12 @@
     </div>
 
     <div class="board-wrap" id="boardWrap">
-      <svg class="board" id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg class="board" id="board" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="grid" aria-describedby="keysHowto"></svg>
       <div class="cover" id="pauseCover" hidden>
         <svg class="i big"><use href="#i-pause"/></svg><div data-t="paused"></div>
         <button class="btn cta" id="resumeBtn"><svg class="i"><use href="#i-play"/></svg><span data-t="resume"></span></button>
       </div>
-      <div class="cover" id="genCover" hidden>
+      <div class="cover" id="genCover" role="status" hidden>
         <div class="spin"></div><div id="genTitle" data-t="generating"></div><div class="sub" id="genSub"></div>
         <button class="btn small" id="genCancel" data-t="cancel"></button>
       </div>
@@ -131,15 +131,16 @@
       <button class="tool" id="hintBtn"><svg class="i"><use href="#i-bulb"/></svg><span class="l" data-t="hint"></span></button>
     </div>
     <div class="howto" data-t="howto"></div>
+    <div class="howto" id="keysHowto" data-t="keysHowto"></div>
 
-    <div class="toast" id="toast"><svg class="i"><use href="#i-bulb"/></svg><span class="t" id="toastTxt"></span><button id="toastBtn"></button></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"><svg class="i"><use href="#i-bulb"/></svg><span class="t" id="toastTxt"></span><button id="toastBtn"></button></div>
   </main>
 </div>
 
 <div class="overlay" id="winDlg">
-  <div class="dlg">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy"><svg class="i"><use href="#i-trophy"/></svg></div>
-    <h2 data-t="solved"></h2>
+    <h2 id="winTitle" data-t="solved"></h2>
     <div class="lvl-t" id="winLvl"></div>
     <div class="rec" id="winRec" hidden><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg><span data-t="newRecord"></span></div>
     <div class="grid4">
@@ -154,7 +155,7 @@
 </div>
 
 <div class="overlay" id="confirmDlg">
-  <div class="dlg">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="confirmText">
     <p id="confirmText"></p>
     <div class="row2"><button class="btn" id="confirmNo" data-t="no"></button><button class="btn cta" id="confirmYes"></button></div>
   </div>

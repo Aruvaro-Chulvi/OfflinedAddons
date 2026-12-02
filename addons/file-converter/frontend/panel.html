@@ -42,6 +42,9 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
 .cv-row .st { font-size: .78rem; color: var(--subtle); min-width: 0; }
 .cv-row .st.ok { color: var(--ink); }
 .cv-row .st.err { color: #c2410c; }
+.cv-row .st .tx { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* solo para lectores de pantalla (el aviso de cambio de estado) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .cv-bar { height: 5px; border-radius: 999px; background: var(--muted); overflow: hidden; margin-top: 4px; }
 .cv-bar > div { height: 100%; width: 0; background: var(--subtle); transition: width .3s; }
 .cv-x { width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--subtle); cursor: pointer; font-size: 16px; }
@@ -335,6 +338,50 @@ const I18N_PK = {
         secVideo: "Видео", secMusic: "Музыка", secImages: "Изображения", secLibrary: "Библиотека", secOther: "Другие файлы", secExports: "Экспорт" },
 };
 for (const l in I18N_PK) Object.assign(I18N[l], I18N_PK[l]);
+// Subida con progreso, trabajos perdidos, etiqueta del destino y errores del motor traducidos por código.
+const I18N_ERR = {
+  en: { uploading: "Uploading… {p}%", lost: "Lost: Offlined was restarted", toLabel: "Convert to",
+        eTooBig: "the file is too big", eStalled: "the conversion stopped advancing", eTimeout: "the conversion took too long", eEncrypted: "the PDF is password-protected",
+        eBadFile: "the file is damaged or isn't what its name says", eAlreadySmall: "This PDF was already optimised: it couldn't be made smaller", eFfmpeg: "this file couldn't be converted",
+        eFailed: "something went wrong", eBadSrc: "this file can't be read from here", eNoInput: "no file arrived", eNotFound: "the file no longer exists", eNetwork: "Offlined didn't respond" },
+  es: { uploading: "Subiendo… {p} %", lost: "Perdido: Offlined se reinició", toLabel: "Convertir a",
+        eTooBig: "el archivo es demasiado grande", eStalled: "la conversión dejó de avanzar", eTimeout: "la conversión tardó demasiado", eEncrypted: "el PDF tiene contraseña",
+        eBadFile: "el archivo está dañado o no es lo que dice su nombre", eAlreadySmall: "Este PDF ya estaba optimizado: no se pudo hacer más pequeño", eFfmpeg: "no se pudo convertir este archivo",
+        eFailed: "algo salió mal", eBadSrc: "este archivo no se puede leer desde aquí", eNoInput: "no llegó ningún archivo", eNotFound: "el archivo ya no existe", eNetwork: "Offlined no respondió" },
+  fr: { uploading: "Envoi… {p} %", lost: "Perdu : Offlined a redémarré", toLabel: "Convertir en",
+        eTooBig: "le fichier est trop volumineux", eStalled: "la conversion n'avance plus", eTimeout: "la conversion a pris trop de temps", eEncrypted: "le PDF est protégé par un mot de passe",
+        eBadFile: "le fichier est endommagé ou n'est pas ce que son nom indique", eAlreadySmall: "Ce PDF était déjà optimisé : impossible de le rendre plus léger", eFfmpeg: "ce fichier n'a pas pu être converti",
+        eFailed: "un problème est survenu", eBadSrc: "ce fichier ne peut pas être lu d'ici", eNoInput: "aucun fichier n'est arrivé", eNotFound: "le fichier n'existe plus", eNetwork: "Offlined n'a pas répondu" },
+  pt: { uploading: "A enviar… {p} %", lost: "Perdido: o Offlined reiniciou", toLabel: "Converter para",
+        eTooBig: "o ficheiro é demasiado grande", eStalled: "a conversão deixou de avançar", eTimeout: "a conversão demorou demasiado", eEncrypted: "o PDF tem palavra-passe",
+        eBadFile: "o ficheiro está danificado ou não é o que o nome diz", eAlreadySmall: "Este PDF já estava otimizado: não foi possível torná-lo mais pequeno", eFfmpeg: "não foi possível converter este ficheiro",
+        eFailed: "algo correu mal", eBadSrc: "este ficheiro não pode ser lido daqui", eNoInput: "não chegou nenhum ficheiro", eNotFound: "o ficheiro já não existe", eNetwork: "o Offlined não respondeu" },
+  it: { uploading: "Caricamento… {p}%", lost: "Perso: Offlined è stato riavviato", toLabel: "Converti in",
+        eTooBig: "il file è troppo grande", eStalled: "la conversione ha smesso di avanzare", eTimeout: "la conversione ha richiesto troppo tempo", eEncrypted: "il PDF è protetto da password",
+        eBadFile: "il file è danneggiato o non è ciò che dice il nome", eAlreadySmall: "Questo PDF era già ottimizzato: non è stato possibile renderlo più leggero", eFfmpeg: "impossibile convertire questo file",
+        eFailed: "qualcosa è andato storto", eBadSrc: "questo file non si può leggere da qui", eNoInput: "non è arrivato nessun file", eNotFound: "il file non esiste più", eNetwork: "Offlined non ha risposto" },
+  de: { uploading: "Wird hochgeladen… {p} %", lost: "Verloren: Offlined wurde neu gestartet", toLabel: "Umwandeln in",
+        eTooBig: "die Datei ist zu groß", eStalled: "die Umwandlung kommt nicht mehr voran", eTimeout: "die Umwandlung hat zu lange gedauert", eEncrypted: "das PDF ist passwortgeschützt",
+        eBadFile: "die Datei ist beschädigt oder nicht das, was ihr Name sagt", eAlreadySmall: "Dieses PDF war schon optimiert: kleiner ging es nicht", eFfmpeg: "diese Datei konnte nicht umgewandelt werden",
+        eFailed: "etwas ist schiefgelaufen", eBadSrc: "diese Datei kann von hier nicht gelesen werden", eNoInput: "es ist keine Datei angekommen", eNotFound: "die Datei existiert nicht mehr", eNetwork: "Offlined hat nicht geantwortet" },
+  zh: { uploading: "正在上传… {p}%", lost: "已丢失：Offlined 已重新启动", toLabel: "转换为",
+        eTooBig: "文件太大", eStalled: "转换不再进行", eTimeout: "转换耗时过长", eEncrypted: "该 PDF 受密码保护",
+        eBadFile: "文件已损坏或与其名称不符", eAlreadySmall: "此 PDF 已经过优化：无法再变小", eFfmpeg: "无法转换此文件",
+        eFailed: "出了点问题", eBadSrc: "无法从这里读取此文件", eNoInput: "没有收到文件", eNotFound: "文件已不存在", eNetwork: "Offlined 没有响应" },
+  hi: { uploading: "अपलोड हो रहा है… {p}%", lost: "खो गया: Offlined फिर से शुरू हुआ", toLabel: "इसमें बदलें",
+        eTooBig: "फ़ाइल बहुत बड़ी है", eStalled: "रूपांतरण आगे नहीं बढ़ रहा", eTimeout: "रूपांतरण में बहुत समय लगा", eEncrypted: "PDF पासवर्ड से सुरक्षित है",
+        eBadFile: "फ़ाइल खराब है या वह नहीं है जो उसका नाम बताता है", eAlreadySmall: "यह PDF पहले से अनुकूलित था: इसे और छोटा नहीं किया जा सका", eFfmpeg: "यह फ़ाइल नहीं बदली जा सकी",
+        eFailed: "कुछ गलत हो गया", eBadSrc: "यह फ़ाइल यहाँ से नहीं पढ़ी जा सकती", eNoInput: "कोई फ़ाइल नहीं आई", eNotFound: "फ़ाइल अब मौजूद नहीं है", eNetwork: "Offlined ने जवाब नहीं दिया" },
+  ar: { uploading: "جارٍ الرفع… {p}%", lost: "فُقد: أُعيد تشغيل Offlined", toLabel: "التحويل إلى",
+        eTooBig: "الملف كبير جدًا", eStalled: "توقّف التحويل عن التقدّم", eTimeout: "استغرق التحويل وقتًا طويلًا", eEncrypted: "ملف PDF محمي بكلمة مرور",
+        eBadFile: "الملف تالف أو ليس ما يدلّ عليه اسمه", eAlreadySmall: "ملف PDF هذا محسَّن مسبقًا: تعذّر تصغيره أكثر", eFfmpeg: "تعذّر تحويل هذا الملف",
+        eFailed: "حدث خطأ ما", eBadSrc: "لا يمكن قراءة هذا الملف من هنا", eNoInput: "لم يصل أي ملف", eNotFound: "الملف لم يعد موجودًا", eNetwork: "لم يستجب Offlined" },
+  ru: { uploading: "Загрузка… {p} %", lost: "Потеряно: Offlined перезапущен", toLabel: "Конвертировать в",
+        eTooBig: "файл слишком большой", eStalled: "конвертация перестала продвигаться", eTimeout: "конвертация заняла слишком много времени", eEncrypted: "PDF защищён паролем",
+        eBadFile: "файл повреждён или не соответствует своему имени", eAlreadySmall: "Этот PDF уже оптимизирован: меньше сделать не удалось", eFfmpeg: "не удалось конвертировать этот файл",
+        eFailed: "что-то пошло не так", eBadSrc: "этот файл нельзя прочитать отсюда", eNoInput: "файл не получен", eNotFound: "файла больше нет", eNetwork: "Offlined не ответил" },
+};
+for (const l in I18N_ERR) Object.assign(I18N[l], I18N_ERR[l]);
 
 (function () {
   const th = new URLSearchParams(location.search).get("theme");
@@ -436,43 +483,97 @@ function defaultTarget(kind, ext) {
   }
 
   let goBusy = false, mergeBusy = false;
-  const pending = x => x.kind && !x.result && (x.state === "ready" || x.state === "error" || x.state === "canceled");
+  // estados: ready, uploading (subida al motor), queued, running, done, error, canceled, lost (el motor ya no lo conoce), unsupported
+  const isBusy = x => x.state === "uploading" || x.state === "queued" || x.state === "running";
+  const pending = x => x.kind && !x.result && (x.state === "ready" || x.state === "error" || x.state === "canceled" || x.state === "lost");
   const mergeable = x => !x.result && (x.kind === "pdf" || x.kind === "img");
+
+  // Errores con código (del motor o de aquí): se enseña el texto traducido y el técnico va en el title.
+  const ERR = { too_big: "eTooBig", stalled: "eStalled", timeout: "eTimeout", encrypted: "eEncrypted", bad_file: "eBadFile", no_audio: "noAudio",
+                no_video: "noVideo", already_small: "eAlreadySmall", unsupported: "unsupported", ffmpeg_failed: "eFfmpeg", failed: "eFailed",
+                bad_src: "eBadSrc", no_input: "eNoInput", not_found: "eNotFound", network: "eNetwork" };
+  class CvErr extends Error { constructor(code, detail) { super(detail || code); this.code = code; } }
+  const setErr = (it, code, detail) => { it.state = "error"; it.code = ERR[code] ? code : "failed"; it.detail = detail && detail !== code ? String(detail) : ""; };
+  const wasCanceled = (it, e) => it.canceled || e?.code === "canceled" || e?.name === "AbortError";
+
+  // Trabajos del motor que el usuario quitó de la lista: no vuelven al reabrir el panel (CNV-B14)
+  const HID_KEY = "oflConverterHiddenJobs";
+  const hiddenJobs = () => { try { return new Set(JSON.parse(sessionStorage.getItem(HID_KEY) || "[]")); } catch (_) { return new Set(); } };
+  function hideJobs(ids) {
+    ids = ids.filter(Boolean); if (!ids.length) return;
+    const s = hiddenJobs(); ids.forEach(i => s.add(i));
+    try { sessionStorage.setItem(HID_KEY, JSON.stringify([...s].slice(-300))); } catch (_) {}
+  }
+  function removeItem(it) { items = items.filter(y => y !== it); hideJobs([it.job]); render(); }
+
+  const targetLabel = it => it.target === "merge-pdf" ? t("merge") : t((Object.values(TARGETS).flat().find(x => x[0] === it.target) || [])[1] || "");
+  function stateText(it) {
+    const p = Math.round((it.progress || 0) * 100);
+    switch (it.state) {
+      case "unsupported": return t("unsupported");
+      case "uploading": return it.up ? tf("uploading", { p }) : t("queued");
+      case "running": return tf("running", { p });
+      case "queued": return t("queued");
+      case "done": return tf("done", { name: it.msg });
+      case "error": return it.code === "already_small" ? t("eAlreadySmall") : tf("error", { msg: t(ERR[it.code] || "eFailed") });
+      case "canceled": return t("canceled");
+      case "lost": return t("lost");
+      default: return t("waiting");
+    }
+  }
+
+  // Las filas se crean una vez y luego solo se actualizan: con el sondeo cada 700 ms, rehacerlas
+  // quitaba el foco del desplegable y los lectores de pantalla no podían seguir el estado (COM-3).
+  const rows = new Map();
+  function makeRow(it) {
+    const r = {};
+    r.row = document.createElement("div"); r.row.className = "cv-row";
+    r.row.innerHTML = `<div class="ic" aria-hidden="true"></div><div class="nm"><b></b><small></small></div><select class="cv-sel"></select>`
+      + `<div class="st"><span class="tx"></span><span class="sr-only" aria-live="polite" aria-atomic="true"></span>`
+      + `<div class="cv-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div></div><button type="button" class="cv-x">✕</button>`;
+    [r.ic, r.b, r.small, r.sel, r.st, r.tx, r.sr, r.bar, r.x] = [".ic", "b", "small", "select", ".st", ".tx", ".sr-only", ".cv-bar", ".cv-x"].map(s => r.row.querySelector(s));
+    r.fill = r.bar.firstElementChild;
+    r.ic.textContent = KIND_ICON[it.kind] || "❔";
+    r.b.textContent = it.name; r.b.title = it.name;
+    if (it.kind && !it.result) {
+      TARGETS[it.kind].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = t(l); r.sel.append(o); });
+      r.sel.value = it.target;
+      r.sel.setAttribute("aria-label", `${t("toLabel")} (${it.name})`);
+      r.sel.onchange = () => { it.target = r.sel.value; if (!isBusy(it)) { it.state = "ready"; it.msg = ""; it.code = ""; it.detail = ""; } render(); };
+    } else r.sel.classList.add("hidden");
+    r.x.onclick = () => isBusy(it) ? cancel(it) : removeItem(it);
+    return r;
+  }
+  function updateRow(it, r) {
+    const busy = isBusy(it), text = stateText(it), p = Math.round((it.progress || 0) * 100);
+    r.small.textContent = [it.kind ? t(KIND_LABEL[it.kind]) : "", fmtSize(it.size), it.restored ? "→ " + targetLabel(it) : ""].filter(Boolean).join(" · ");
+    if (!r.sel.classList.contains("hidden")) { r.sel.disabled = busy; if (r.sel.value !== it.target && document.activeElement !== r.sel) r.sel.value = it.target; }
+    r.st.className = "st" + (it.state === "done" ? " ok" : (it.state === "error" && it.code !== "already_small") || it.state === "unsupported" || it.state === "lost" ? " err" : "");
+    r.tx.textContent = text;
+    r.st.title = it.detail ? `${text}\n${it.detail}` : text;
+    // el aviso hablado solo cambia con el estado, no con cada punto de porcentaje
+    const key = it.state + "|" + (it.code || "");
+    if (r.key !== key) { r.key = key; r.sr.textContent = text; }
+    r.bar.classList.toggle("hidden", !busy);
+    r.bar.setAttribute("aria-valuenow", String(p)); r.bar.setAttribute("aria-label", it.name);
+    r.fill.style.width = p + "%";
+    const xl = busy ? t("cancel") : t("remove");
+    r.x.title = xl; r.x.setAttribute("aria-label", `${xl} (${it.name})`);
+  }
   function render() {
     $("cvDrop").classList.toggle("hidden", items.length > 0);
     // «Convertir todo» solo con algo pendiente (lo ya convertido no se repite) y nunca dos veces a la vez
     $("cvGo").disabled = goBusy || !items.some(pending);
     $("cvClear").disabled = !items.length;
     $("cvMerge").disabled = mergeBusy || items.filter(mergeable).length < 2;
-    list.innerHTML = "";
-    for (const it of items) {
-      const row = document.createElement("div");
-      row.className = "cv-row";
-      row.innerHTML = `<div class="ic"></div><div class="nm"><b></b><small></small></div><select class="cv-sel"></select><div class="st"></div><button class="cv-x"></button>`;
-      row.querySelector(".ic").textContent = KIND_ICON[it.kind] || "❔";
-      row.querySelector("b").textContent = it.name;
-      row.querySelector("b").title = it.name;
-      row.querySelector("small").textContent = [it.kind ? t(KIND_LABEL[it.kind]) : "", fmtSize(it.size)].filter(Boolean).join(" · ");
-      const sel = row.querySelector("select");
-      if (it.kind && !it.result) {
-        TARGETS[it.kind].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = t(l); sel.append(o); });
-        sel.value = it.target;
-        sel.disabled = it.state === "running" || it.state === "queued";
-        sel.onchange = () => { it.target = sel.value; if (it.state !== "running") { it.state = "ready"; it.msg = ""; } render(); };
-      } else sel.classList.add("hidden");
-      const st = row.querySelector(".st");
-      const busy = it.state === "running" || it.state === "queued";
-      st.className = "st" + (it.state === "done" ? " ok" : it.state === "error" || it.state === "unsupported" ? " err" : "");
-      st.textContent = it.state === "unsupported" ? t("unsupported") : it.state === "running" ? tf("running", { p: Math.round(it.progress * 100) })
-        : it.state === "queued" ? t("queued") : it.state === "done" ? tf("done", { name: it.msg }) : it.state === "error" ? tf("error", { msg: it.msg })
-        : it.state === "canceled" ? t("canceled") : t("waiting");
-      st.title = st.textContent;
-      if (busy) { const b = document.createElement("div"); b.className = "cv-bar"; b.innerHTML = `<div style="width:${Math.round(it.progress * 100)}%"></div>`; st.append(b); }
-      const x = row.querySelector(".cv-x");
-      x.textContent = "✕"; x.title = busy ? t("cancel") : t("remove");
-      x.onclick = () => busy ? cancel(it) : (items = items.filter(y => y !== it), render());
-      list.append(row);
-    }
+    const alive = new Set(items.map(x => x.id));
+    for (const [id, r] of rows) if (!alive.has(id)) { r.row.remove(); rows.delete(id); }
+    items.forEach((it, i) => {
+      let r = rows.get(it.id);
+      if (!r) { r = makeRow(it); rows.set(it.id, r); }
+      if (list.children[i] !== r.row) list.insertBefore(r.row, list.children[i] || null);
+      updateRow(it, r);
+    });
     tellBusy();
   }
 
@@ -492,7 +593,8 @@ function defaultTarget(kind, ext) {
   };
   let _busySent = false;
   function tellBusy() {
-    const busy = items.some(x => x.state === "running" && !x.job);
+    // también una subida en curso: al salir del panel se corta
+    const busy = items.some(x => (x.state === "running" && !x.job) || x.state === "uploading");
     if (busy === _busySent) return;
     _busySent = busy;
     const [title, msg, stay, leave] = LEAVE[_LANG] || LEAVE.en;
@@ -500,15 +602,41 @@ function defaultTarget(kind, ext) {
   }
 
   // ── Conversiones en el backend (con progreso) ──────────────────
-  async function startServer(it, target, extraFiles) {
+  // Subida con XMLHttpRequest: fetch no da el progreso de envío (un vídeo de varios GB se quedaba
+  // en 0 %) y xhr.abort() corta la subida al cancelar (CNV-B15, CNV-B6).
+  function upload(it, fd) {
+    return new Promise((ok, ko) => {
+      const x = new XMLHttpRequest(); it.xhr = x;
+      x.open("POST", "/api/converter/start");
+      x.upload.onprogress = e => { if (e.lengthComputable && it.state === "uploading") { it.progress = e.loaded / e.total; render(); } };
+      x.onload = () => {
+        it.xhr = null;
+        let d = null; try { d = JSON.parse(x.responseText); } catch (_) {}
+        if (x.status >= 200 && x.status < 300 && d && d.id) return ok(d.id);
+        const det = d && typeof d.detail === "string" ? d.detail : "";
+        ko(new CvErr(x.status === 413 ? "too_big" : x.status === 404 ? "not_found" : ERR[det] ? det : "failed", det || "HTTP " + x.status));
+      };
+      x.onerror = () => { it.xhr = null; ko(new CvErr("network", "network error")); };
+      x.onabort = () => { it.xhr = null; ko(new CvErr("canceled")); };
+      x.send(fd);
+    });
+  }
+  function startServer(it, target, extraFiles) {
     const fd = new FormData();
     fd.append("target", target);
     fd.append("opts", JSON.stringify(opts()));
     if (it.src) fd.append("src", it.src); else fd.append("file", it.file, it.name);
     for (const f of extraFiles || []) fd.append("file", f, f.name);
-    const r = await fetch("/api/converter/start", { method: "POST", body: fd });
-    if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (_) {} throw new Error(d === "unsupported" ? t("unsupported") : (d || "HTTP " + r.status)); }
-    return (await r.json()).id;
+    it.up = !it.src || !!(extraFiles && extraFiles.length);   // un archivo de Offlined no se sube: se lee en su sitio
+    return upload(it, fd);
+  }
+  const cancelJob = id => fetch("/api/converter/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {});
+  function applyStatus(it, s) {
+    it.progress = s.progress || 0;
+    if (s.state === "done") { it.state = "done"; it.msg = (s.outputs || []).join(", "); }
+    else if (s.state === "error") setErr(it, s.code || "failed", s.error);
+    else if (s.state === "canceled") it.state = "canceled";
+    else it.state = s.state === "running" ? "running" : "queued";
   }
   let pollT = null;
   function poll() {
@@ -517,22 +645,44 @@ function defaultTarget(kind, ext) {
     if (!live.length) return;
     pollT = setTimeout(async () => {
       try {
-        const st = await (await fetch("/api/converter/status?ids=" + live.map(x => x.job).join(","))).json();
-        for (const s of st) {
-          const it = items.find(x => x.job === s.id); if (!it) continue;
-          it.progress = s.progress || 0;
-          if (s.state === "done") { it.state = "done"; it.msg = (s.outputs || []).join(", "); }
-          else if (s.state === "error") { it.state = "error"; it.msg = s.error === "no_audio" ? t("noAudio") : s.error === "no_video" ? t("noVideo") : s.error; }
-          else if (s.state === "canceled") it.state = "canceled";
-          else it.state = s.state === "running" ? "running" : "queued";
+        const r = await fetch("/api/converter/status?ids=" + live.map(x => x.job).join(","), { cache: "no-store" });
+        if (r.ok) {
+          const st = await r.json(), known = new Set(st.map(s => s.id));
+          for (const s of st) {
+            const it = items.find(x => x.job === s.id);
+            if (it && !it.canceled && isBusy(it)) applyStatus(it, s);
+          }
+          // el motor ya no conoce el trabajo (Offlined se reinició): perdido, no «en espera» para siempre
+          for (const it of live) if (!known.has(it.job) && isBusy(it)) it.state = "lost";
         }
       } catch (_) {}
       render(); poll();
     }, 700);
   }
-  async function cancel(it) {
-    if (it.job) await fetch("/api/converter/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.job }) }).catch(() => {});
+  function cancel(it) {
+    // marca de cancelado que miran la subida y las conversiones del navegador; el motor borra lo que dejó a medias
+    it.canceled = true;
+    try { it.ctrl?.abort(); } catch (_) {}
+    try { it.xhr?.abort(); } catch (_) {}
+    if (it.job) cancelJob(it.job);
     it.state = "canceled"; render();
+  }
+
+  // Al abrir el panel se recuperan los trabajos del motor en marcha o recientes (al salir del addon se perdía la lista)
+  async function restoreJobs() {
+    let js;
+    try { const r = await fetch("/api/converter/jobs", { cache: "no-store" }); if (!r.ok) return; js = await r.json(); } catch (_) { return; }
+    const hid = hiddenJobs(), now = Date.now() / 1000;
+    for (const s of js || []) {
+      if (hid.has(s.id) || items.some(x => x.job === s.id)) continue;
+      const live = s.state === "queued" || s.state === "running";
+      if (!live && now - (s.ended || s.created || 0) > 1800) continue;   // lo terminado hace más de media hora, no
+      const it = { id: uidc(), name: s.name, size: null, kind: s.target === "merge-pdf" ? "pdf" : kindOf(s.name), target: s.target,
+                   result: true, restored: true, job: s.id, state: "queued", progress: 0, msg: "" };
+      applyStatus(it, s);
+      items.push(it);
+    }
+    render(); poll();
   }
 
   // ── Conversiones en el navegador ───────────────────────────────
@@ -553,43 +703,53 @@ function defaultTarget(kind, ext) {
     if (!_pdfjs) { _pdfjs = await import("/pdfjs/build/pdf.mjs"); _pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/build/pdf.worker.mjs"; }
     return _pdfjs;
   }
-  async function fileOf(it) {
+  async function fileOf(it, signal) {
     if (it.file) return it.file;
     const i = it.src.indexOf("|");
-    const r = await fetch(`/api/media/file?sub=${encodeURIComponent(it.src.slice(0, i))}&path=${encodeURIComponent(it.src.slice(i + 1))}`);
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    const r = await fetch(`/api/media/file?sub=${encodeURIComponent(it.src.slice(0, i))}&path=${encodeURIComponent(it.src.slice(i + 1))}`, { signal });
+    if (!r.ok) throw new CvErr(r.status === 404 ? "not_found" : "failed", "HTTP " + r.status);
     it.file = new File([await r.blob()], it.name);
     it.size = it.file.size;
     return it.file;
   }
-  async function saveExport(blob, filename) {
+  async function saveExport(blob, filename, signal) {
     const fd = new FormData(); fd.append("file", blob, filename); fd.append("filename", filename);
-    const r = await fetch("/api/exports/save-file", { method: "POST", body: fd });
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    const r = await fetch("/api/exports/save-file", { method: "POST", body: fd, signal });
+    if (!r.ok) throw new CvErr(r.status === 413 ? "too_big" : "failed", "HTTP " + r.status);
     return (await r.json()).name || filename;
   }
   const typ = { md: "text/markdown;charset=utf-8", html: "text/html;charset=utf-8", txt: "text/plain;charset=utf-8", csv: "text/csv;charset=utf-8" };
   async function convertClient(it) {
-    const f = await fileOf(it), stem = stemOf(it.name), tg = it.target, out = [];
+    // Entre paso y paso (y entre página y página) se mira la marca de cancelado: antes seguía hasta «Hecho».
+    // Lo que ya se guardó en Exportaciones antes de cancelar (páginas sueltas) se queda.
+    const signal = it.ctrl?.signal;
+    const chk = () => { if (it.canceled) throw new CvErr("canceled"); };
+    const f = await fileOf(it, signal), stem = stemOf(it.name), tg = it.target, out = [];
+    chk();
     if (it.kind === "doc") {
-      await needDocs();
-      const { html, title } = await OflImport.toHtml(f);
+      await needDocs(); chk();
+      const { html, title } = await OflImport.toHtml(f); chk();
       const doc = OflEditor.htmlToDoc(html), name = title || stem;
       if (tg === "pdf") { toast(t("printing")); await OflExport.printPdf(html, name, _LANG, doc); return ["PDF"]; }
       const blob = tg === "docx" ? await OflExport.toDocx(doc, name, _LANG) : tg === "odt" ? await OflExport.toOdt(doc, name, _LANG)
         : tg === "md" ? new Blob([OflExport.toMarkdown(doc, name)], { type: typ.md }) : tg === "html" ? new Blob([OflExport.toHtml(html, name, _LANG, doc)], { type: typ.html })
         : new Blob([OflExport.toText(doc, name)], { type: typ.txt });
-      out.push(await saveExport(blob, `${stem}.${tg}`));
+      chk();
+      out.push(await saveExport(blob, `${stem}.${tg}`, signal));
     } else if (it.kind === "sheet") {
-      await needSheets();
-      const { snapshot } = await OflSheetImport.toSnapshot(f);
+      await needSheets(); chk();
+      const { snapshot } = await OflSheetImport.toSnapshot(f); chk();
       const blob = tg === "xlsx" ? await OflSheetExport.toXlsx(snapshot, stem) : tg === "ods" ? await OflSheetExport.toOds(snapshot, stem, _LANG)
         : tg === "csv" ? new Blob([OflSheetExport.toCsv(snapshot, snapshot.sheetOrder[0], _LANG)], { type: typ.csv })
         : new Blob([OflSheetExport.toHtml(snapshot, stem, _LANG)], { type: typ.html });
-      out.push(await saveExport(blob, `${stem}.${tg}`));
+      chk();
+      out.push(await saveExport(blob, `${stem}.${tg}`, signal));
     } else if (it.kind === "pdf") {
       const lib = await pdfjs();
-      const pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise;
+      let pdf;
+      try { pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; }
+      catch (e) { throw new CvErr(e?.name === "PasswordException" ? "encrypted" : "bad_file", e?.message || String(e)); }
+      chk();
       const n = pdf.numPages, pad = String(n).length;
       if (tg === "png" || tg === "jpg") {
         for (let i = 1; i <= n; i++) {
@@ -598,14 +758,17 @@ function defaultTarget(kind, ext) {
           const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
           const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
           await page.render({ canvasContext: g, viewport: vp }).promise;
+          chk();
           const blob = await new Promise(r => c.toBlob(r, tg === "png" ? "image/png" : "image/jpeg", .9));
-          out.push(await saveExport(blob, `${stem} - ${String(i).padStart(pad, "0")}.${tg}`));
+          out.push(await saveExport(blob, `${stem} - ${String(i).padStart(pad, "0")}.${tg}`, signal));
+          chk();
           it.progress = i / n; render();
         }
       } else {
         // Solo el texto: líneas agrupadas por su posición en la página
         const paras = [];
         for (let i = 1; i <= n; i++) {
+          chk();
           const tc = await (await pdf.getPage(i)).getTextContent();
           let line = "", lastY = null;
           for (const s of tc.items) {
@@ -618,12 +781,15 @@ function defaultTarget(kind, ext) {
           it.progress = i / n; render();
         }
         const text = paras.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
-        if (tg === "txt") out.push(await saveExport(new Blob([text], { type: typ.txt }), `${stem}.txt`));
+        chk();
+        if (tg === "txt") out.push(await saveExport(new Blob([text], { type: typ.txt }), `${stem}.txt`, signal));
         else {
           await needDocs();
           const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
           const html = text.split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, " ")}</p>`).join("");
-          out.push(await saveExport(await OflExport.toDocx(OflEditor.htmlToDoc(html), stem, _LANG), `${stem}.docx`));
+          const blob = await OflExport.toDocx(OflEditor.htmlToDoc(html), stem, _LANG);
+          chk();
+          out.push(await saveExport(blob, `${stem}.docx`, signal));
         }
       }
     }
@@ -633,13 +799,23 @@ function defaultTarget(kind, ext) {
   // ── Convertir todo / unir ──────────────────────────────────────
   async function convertOne(it) {
     const def = TARGETS[it.kind].find(x => x[0] === it.target);
-    it.state = "running"; it.progress = 0; it.msg = ""; render();
-    try {
-      if (def[2] === "s") { it.job = await startServer(it, it.target); it.state = "queued"; render(); poll(); return; }
-      const outs = await convertClient(it);
-      it.state = "done"; it.progress = 1; it.msg = outs.length > 3 ? `${outs[0]} … (${outs.length})` : outs.join(", ");
-    } catch (e) { console.error("[converter]", e); it.state = "error"; it.msg = e.message || String(e); }
+    const server = def[2] === "s";
+    Object.assign(it, { state: server ? "uploading" : "running", progress: 0, msg: "", code: "", detail: "", job: null, canceled: false, ctrl: new AbortController() });
     render();
+    try {
+      if (server) {
+        const id = await startServer(it, it.target);
+        // cancelada mientras se subía: el trabajo ya existe en el motor, se cancela allí y la fila no vuelve a «en espera»
+        if (it.canceled) { cancelJob(id); return; }
+        it.job = id; it.state = "queued"; poll(); return;
+      }
+      const outs = await convertClient(it);
+      if (it.canceled) return;
+      it.state = "done"; it.progress = 1; it.msg = outs.length > 3 ? `${outs[0]} … (${outs.length})` : outs.join(", ");
+    } catch (e) {
+      if (wasCanceled(it, e)) it.state = "canceled";
+      else { console.error("[converter]", e); setErr(it, e.code || "failed", e.message || String(e)); }
+    } finally { it.ctrl = null; render(); }
   }
   $("cvGo").addEventListener("click", async () => {
     if (goBusy) return;
@@ -658,22 +834,28 @@ function defaultTarget(kind, ext) {
     const parts = items.filter(mergeable);
     if (parts.length < 2) { toast(t("mergeNeeds")); return; }
     // la fila del resultado no se puede convertir ni volver a unir: no tiene archivo de origen ni destino elegible
-    const it = { id: uidc(), name: `${stemOf(parts[0].name)} (${t("merged")}).pdf`, size: null, kind: "pdf", target: "merge-pdf", result: true, state: "running", progress: 0, msg: "" };
+    const it = { id: uidc(), name: `${stemOf(parts[0].name)} (${t("merged")}).pdf`, size: null, kind: "pdf", target: "merge-pdf", result: true,
+                 state: "uploading", up: true, progress: 0, msg: "", ctrl: new AbortController() };
     mergeBusy = true; items.push(it); render();
     try {
       const files = [];
-      for (const p of parts) files.push(await fileOf(p));
+      for (const p of parts) { files.push(await fileOf(p, it.ctrl.signal)); if (it.canceled) return; }
       const fd = new FormData();
       fd.append("target", "merge-pdf"); fd.append("opts", JSON.stringify(opts())); fd.append("name", it.name);
       files.forEach(f => fd.append("file", f, f.name));
-      const r = await fetch("/api/converter/start", { method: "POST", body: fd });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      it.job = (await r.json()).id; it.state = "queued"; poll();
-    } catch (e) { console.error("[converter]", e); it.state = "error"; it.msg = e.message || String(e); }
-    finally { mergeBusy = false; render(); }
+      const id = await upload(it, fd);
+      if (it.canceled) { cancelJob(id); return; }
+      it.job = id; it.state = "queued"; poll();
+    } catch (e) {
+      if (wasCanceled(it, e)) it.state = "canceled";
+      else { console.error("[converter]", e); setErr(it, e.code || "failed", e.message || String(e)); }
+    } finally { mergeBusy = false; it.ctrl = null; render(); }
   });
 
-  $("cvClear").addEventListener("click", () => { items = items.filter(x => x.state === "running" || x.state === "queued"); render(); });
+  $("cvClear").addEventListener("click", () => {
+    hideJobs(items.filter(x => !isBusy(x)).map(x => x.job));
+    items = items.filter(isBusy); render();
+  });
   const input = $("cvInput");
   const pick = () => input.click();
   $("cvAdd").addEventListener("click", pick); $("cvDropAdd").addEventListener("click", pick);
@@ -819,6 +1001,7 @@ function defaultTarget(kind, ext) {
   const ext = new URLSearchParams(location.search).get("ext");
   if (ext) addSrc(ext);
   render();
+  restoreJobs();
 })();
 </script>
 </body>

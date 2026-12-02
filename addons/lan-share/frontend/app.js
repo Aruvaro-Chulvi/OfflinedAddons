@@ -125,8 +125,16 @@
     return j;
   }
   function errText(e) {
-    const code = String(e || "").split(":")[0].trim();
-    return TX.en["e_" + code] ? T("e_" + code) : T("e_generic", { msg: String(e) });
+    const raw = String(e || "");
+    const code = raw.split(":")[0].trim();
+    const vars = { on: T("turnOn"), repair: T("repair"), adv: T("advTitle"), addon: T("title") };
+    if (TX.en["e_" + code]) return T("e_" + code, vars);
+    console.warn("[lan-share]", raw);   // el detalle técnico, solo aquí
+    // Jellyfin contestó con un error HTTP (JfError: «HTTP 401 …») o lo devolvió Offlined sin código
+    if (/^HTTP \d{3}\b/.test(raw)) return T("e_jellyfin", vars);
+    // Sin conexión (con Jellyfin o con internet): urllib, sockets de Windows, fetch del navegador
+    if (/urlopen|timed? ?out|WinError|Errno|refused|reset by peer|getaddrinfo|Connection|Failed to fetch|NetworkError|Load failed|SSL/i.test(raw)) return T("e_network", vars);
+    return T("e_generic", { msg: raw });
   }
 
   // ── Estado de la vista ──
@@ -149,15 +157,28 @@
   const details = (id, summary, body, cls = "") =>
     `<details class="lns-details ${cls}" data-det="${id}" ${ui.openDetails.has(id) ? "open" : ""}><summary>${esc(summary)}</summary><div class="lns-det-body">${body}</div></details>`;
 
+  const progressText = job => T("ph_" + (job.phase || "connect")) +
+    (job.phase === "download" && job.bytes_total ? ` · ${mb(job.bytes_done)} / ${mb(job.bytes_total)}` : "");
+  // Offlined dice si se puede cancelar (descarga/instalación, o encendiéndose); uno antiguo, solo sin instalar
+  const canCancel = s => { const job = s.job || {}; return "can_cancel" in job ? !!job.can_cancel : !s.installed; };
+
   function progressHtml(s) {
     const job = s.job || {};
     if (!job.active) return "";
     const bar = ["download", "extract"].includes(job.phase);
     return `<div class="lns-progress" role="status">
-      <div class="lns-progress-label"><span class="lns-spin"></span> ${esc(T("ph_" + (job.phase || "connect")))}${job.phase === "download" && job.bytes_total ? ` · ${mb(job.bytes_done)} / ${mb(job.bytes_total)}` : ""}</div>
+      <div class="lns-progress-label"><span class="lns-spin"></span> <span class="lns-progress-text">${esc(progressText(job))}</span></div>
       ${bar ? `<div class="lns-bar"><span style="width:${job.pct || 0}%"></span></div>` : ""}
-      ${s.installed ? "" : `<div><button type="button" class="ui-btn ui-btn--secondary" data-lns="cancel">${esc(T("cancel"))}</button></div>`}
+      ${canCancel(s) ? `<div><button type="button" class="ui-btn ui-btn--secondary" data-lns="cancel">${esc(T("cancel"))}</button></div>` : ""}
     </div>`;
+  }
+  // Durante la descarga solo cambian el texto y la barra: se tocan en su sitio (sin repintar ni perder el foco)
+  function updateProgress(s) {
+    const job = s.job || {};
+    if (!job.active) return;
+    const txt = progressText(job);
+    document.querySelectorAll(".lns-progress-text").forEach(el => { if (el.textContent !== txt) el.textContent = txt; });
+    document.querySelectorAll(".lns-bar > span").forEach(el => { el.style.width = (job.pct || 0) + "%"; });
   }
 
   function privacyCard(user, net, pin) {
@@ -254,8 +275,10 @@
     let connect;
     if (!s.running) {
       const held = heldBlock(s);   // esperando una red de confianza: su aviso ya trae el botón
-      connect = held || `<p class="lns-off">${esc(job.active ? T("ph_" + (job.phase || "starting")) : T("offHint"))}</p>
-        ${job.active ? "" : `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="start">${icon("play")} ${esc(T("turnOn"))}</button></div>`}`;
+      const crashed = s.crashed && !job.active ? `<div class="lns-alert" role="alert">
+          <p class="lns-alert-title">${icon("triangle-alert")} ${esc(errText("crashed"))}</p></div>` : "";
+      connect = crashed + (held || `<p class="lns-off">${esc(job.active ? T("ph_" + (job.phase || "starting")) : T("offHint"))}</p>
+        ${job.active ? "" : `<div class="lns-actions"><button type="button" class="ui-btn ui-btn--primary" data-lns="start">${icon("play")} ${esc(T("turnOn"))}</button></div>`}`);
       connect += pinBlock(s);
     } else {
       const addrBlock = addrs.length ? `<div class="lns-addr-wrap">
@@ -373,6 +396,9 @@
     const job = s.job || {};
     const pill = $("lanSharePill"), acts = $("lanShareHeadActs");
     const k = !s.installed ? "" : s.running ? "on" : job.active ? "starting" : "off";
+    const hsig = k + "|" + (s.installed && !job.active ? (s.running ? "stop" : "start") : "");
+    if (hsig === ui.hsig) return;
+    ui.hsig = hsig;
     pill.className = "lns-pill" + (k ? " is-" + k : "");
     pill.innerHTML = k ? `<span class="lns-dot"></span>${esc(T(k))}` : "";
     acts.innerHTML = s.installed && !job.active
@@ -390,16 +416,19 @@
     if (ui.repairing && !job.active) { ui.repairing = false; if (!job.error) say(T("repaired", { user: s.user || "" }), 5000); }
     renderHeader(s);
     // Solo se repinta el cuerpo si algo cambió (no pierde scroll ni foco)
+    // Sin el porcentaje ni los bytes: eso lo actualiza updateProgress en su sitio
     const sig = JSON.stringify([s.installed, s.running, s.folders, s.addresses, s.version, s.partial_bytes,
-      job.active, job.phase, job.pct, job.bytes_done, ui.tab, ui.info && ui.info.t0,
+      job.active, job.phase, !!job.bytes_total, job.can_cancel, s.crashed, ui.tab, ui.info && ui.info.t0,
       s.internet_meta, s.offline_mode, s.movies_dir, s.shows_dir, s.pin, s.pin_pending, s.enabled, s.held,
       JSON.stringify(s.net), JSON.stringify(s.firewall), JSON.stringify(s.trusted_nets), JSON.stringify(ui.upd), ui.checking]);
-    if (!force && sig === ui.sig) return;
-    ui.sig = sig;
-    const body = $("lanShareBody");
-    const y = body.scrollTop;
-    body.innerHTML = `<div class="lns-wrap">${s.installed ? renderInstalled(s) : renderNotInstalled(s)}</div>`;
-    body.scrollTop = y;
+    if (force || sig !== ui.sig) {
+      ui.sig = sig;
+      const body = $("lanShareBody");
+      const y = body.scrollTop;
+      body.innerHTML = `<div class="lns-wrap">${s.installed ? renderInstalled(s) : renderNotInstalled(s)}</div>`;
+      body.scrollTop = y;
+    }
+    updateProgress(s);
   }
 
   async function loadInfo() {

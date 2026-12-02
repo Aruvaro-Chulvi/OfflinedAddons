@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 import { bindings as B, kbHas, keyName, padName, firstPad } from "./controls.js";
 
-export function createTraining(api, { t, combat, towers, onDone, onSkip }) {
+export function createTraining(api, { t, combat, towers, camOnTarget = () => !!api.rig.focus, onDone, onSkip }) {
   const { THREE, S } = api;
   // Abajo, en el centro: arriba están la barra de la torre (y≈88), la racha (y≈128) y el aviso del kit (y≈188),
   // y abajo del todo las barras de la nave y el aviso «Clic para apuntar» (hasta ~175 px con el HUD grande)
@@ -46,7 +46,7 @@ export function createTraining(api, { t, combat, towers, onDone, onSkip }) {
         s.k = G().kills; const pl = PL(); if (pl) { pl.streak = 0; pl.comboT = 0; }
         combat.spawnDummy(ahead(800, -70)); combat.spawnDummy(ahead(900, 0, 25)); combat.spawnDummy(ahead(1000, 70));
       }, check() { const pl = PL(); return G().kills >= s.k + 3 && (!pl || pl.streak >= 3 || G().bestStreak >= 3); } },
-    { key: "tr5", init() { s.held = 0; combat.spawnDummy(ahead(-1200, 0, 50)); }, check(dt) { if (api.rig.focus) s.held += dt; return s.held > 1; } },
+    { key: "tr5", init() { s.held = 0; combat.spawnDummy(ahead(-1200, 0, 50)); }, check(dt) { if (camOnTarget()) s.held += dt; return s.held > 1; } },   // la acción de verdad, no el apuntado del ratón
     { key: "trFl", text: () => t("trFl", { k: bind("flare") }), init() { s.f = G().flaresUsed || 0; }, check() { return (G().flaresUsed || 0) > s.f; } },
     { key: "tr6", init() {
         s.d = G().kitsDelivered;

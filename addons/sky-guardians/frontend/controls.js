@@ -55,14 +55,36 @@ export function keyName(code, t) {
 const PAD_NAMES = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Back", "Start", "L3", "R3", "↑", "↓", "←", "→", "Home"];
 export const padName = i => PAD_NAMES[i] || "B" + i;
 
-// El primer mando conectado, leído como mucho una vez por fotograma: navigator.getGamepads() crea una
-// lista nueva en cada llamada y varios módulos lo preguntan en el mismo fotograma (vuelo, menús, entrenamiento)
-let padT = -1, padV = null;
+// El mando con el que se juega, el mismo para todo (vuelo, armas, menús, entrenamiento y vibración). Con varios
+// conectados (la Steam Deck crea uno virtual además del suyo) cada módulo cogía uno distinto. Regla única: el último
+// que se ha usado (un botón o un stick que se acaba de mover); si ninguno se ha tocado o ese se desconecta, el primero
+// conectado. Se lee como mucho una vez por fotograma: navigator.getGamepads() crea una lista nueva en cada llamada.
+let padT = -1, padV = null, padIdx = -1;
+const padBusy = new Map();   // índice del mando → ¿tenía algo pulsado en la lectura anterior? (para ver lo que se acaba de tocar)
+function padActive(gp) {
+  for (const b of gp.buttons) if (b && (b.pressed || b.value > 0.5)) return true;
+  // Ejes: solo los sticks del mapeo estándar (en otros mapeos hay ejes que descansan en −1, como los gatillos)
+  if (gp.mapping === "standard") for (let i = 0; i < 4 && i < gp.axes.length; i++) if (Math.abs(gp.axes[i]) > 0.5) return true;
+  return false;
+}
 export function firstPad() {
   const now = performance.now();
   if (now - padT < 4) return padV;
   padT = now; padV = null;
   const list = navigator.getGamepads ? navigator.getGamepads() : null;
-  if (list) for (let i = 0; i < list.length; i++) if (list[i] && list[i].connected !== false) { padV = list[i]; break; }
+  if (!list) return null;
+  let first = null, cur = null, touched = null;
+  for (let i = 0; i < list.length; i++) {
+    const gp = list[i];
+    if (!gp || gp.connected === false) { padBusy.delete(i); continue; }
+    if (!first) first = gp;
+    if (gp.index === padIdx) cur = gp;
+    const act = padActive(gp), was = padBusy.get(gp.index) || false;
+    padBusy.set(gp.index, act);
+    if (act && !was && !touched) touched = gp;   // se acaba de tocar (un botón atascado no roba el mando)
+  }
+  // Cambia al que se acaba de tocar solo si el de ahora no se está usando a la vez (los dos de la Deck van juntos)
+  const pick = touched && (!cur || !padActive(cur)) ? touched : cur || first;
+  padIdx = pick ? pick.index : -1; padV = pick;
   return padV;
 }

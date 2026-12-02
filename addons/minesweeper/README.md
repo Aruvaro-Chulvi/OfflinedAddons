@@ -40,7 +40,9 @@ numbers to work out where the mines are.
 
 ### Keyboard
 
-`F` flag mode · `H` hint · `N` new game · `P` or `Space` pause · `Esc` closes.
+`Arrows` move the cursor between cells · `Enter` or `Space` opens (on an open number, opens around it if that is
+on) · `F` flags the cell under the cursor (outside the board, flag mode) · `H` hint · `N` new game · `P` or `Space`
+(outside the board) pause · `Esc` closes. Starting another game halfway resets your streak to 0.
 
 ## Where your data is
 

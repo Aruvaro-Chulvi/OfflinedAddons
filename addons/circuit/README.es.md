@@ -47,7 +47,10 @@ que pasa tiene exactamente dos líneas. Ganas cuando el circuito está cerrado y
 
 ### Teclado
 
-`X` modo ✕ · `H` pista · `P` o `Espacio` pausa · `Ctrl+Z` / `Ctrl+Y` deshacer / rehacer · `Esc` cierra.
+`Flechas` mueven el cursor por los puntos · `Mayús+flecha` traza o borra la línea hacia ese lado (el cursor la
+sigue) · `Ctrl+flecha` pone o quita la cruz de ese lado · `X` modo ✕ · `H` pista · `N` nueva partida · `P` o
+`Espacio` pausa · `Ctrl+Z` / `Ctrl+Y` deshacer / rehacer · `Esc` cierra. Deshacer, rehacer y la pista ya contada se
+guardan con la partida (hasta 200 jugadas).
 
 ## Dónde se guardan tus datos
 

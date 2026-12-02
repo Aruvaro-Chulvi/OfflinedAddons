@@ -161,14 +161,79 @@
     return (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
   }
 
+  // Margen que admite el render (en módulos); el panel limita su control a este rango.
+  const MARGIN_MIN = 0, MARGIN_MAX = 10;
+
+  // Ancho aproximado de un texto en «em» para la fuente del pie (Segoe UI 600). No se puede medir en el
+  // SVG sin un navegador, así que se estima por tipo de carácter, por lo alto para que nunca se salga.
+  function textEm(s) {
+    let w = 0;
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (c >= 0x1100 && (c <= 0x115f || (c >= 0x2e80 && c <= 0xa4cf) || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0xfe30 && c <= 0xfe4f) || (c >= 0xff00 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6) || c >= 0x1f300)) w += 1.0;
+      else if (ch === ' ') w += 0.28;
+      else if (/[ilj.,:;'!|()[\]ft]/.test(ch)) w += 0.34;
+      else if (/[mwMW@%]/.test(ch)) w += 0.9;
+      else if (/[A-Z0-9]/.test(ch)) w += 0.68;
+      else w += 0.6;
+    }
+    return w;
+  }
+  // Parte un pie largo en dos líneas por el espacio más cercano al centro (o por la mitad si no hay espacios).
+  function splitTwo(s) {
+    const chars = [...s], half = textEm(s) / 2;
+    let best = -1, bestD = Infinity, acc = 0;
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i] === ' ') { const d = Math.abs(acc - half); if (d < bestD) { bestD = d; best = i; } }
+      acc += textEm(chars[i]);
+    }
+    if (best > 0) return [chars.slice(0, best).join('').trim(), chars.slice(best + 1).join('').trim()];
+    let i = 0; acc = 0;
+    while (i < chars.length && acc + textEm(chars[i]) <= half) acc += textEm(chars[i++]);
+    i = Math.max(1, i);
+    return [chars.slice(0, i).join(''), chars.slice(i).join('')];
+  }
+  // → {lines, fs}: tamaño que cabe en el ancho W; si hace falta bajar de un mínimo legible, dos líneas.
+  function captionLayout(cap, W, scale) {
+    const base = W * 0.075 * (scale || 1), minFs = W * 0.05, avail = W * 0.9;
+    const one = textEm(cap);
+    if (one * base <= avail) return { lines: [cap], fs: base };
+    if (avail / one >= minFs) return { lines: [cap], fs: avail / one };
+    const two = splitTwo(cap);
+    return { lines: two, fs: Math.min(base, avail / Math.max(textEm(two[0]), textEm(two[1]))) };
+  }
+
+  // Hueco del logo en coordenadas de módulo. Nunca incluye módulos de función (buscadores, sincronismo,
+  // alineación, formato, versión): sin ellos el lector no encuentra ni orienta el código.
+  function logoHole(qr, d) {
+    if (!d.logo || !d.logo.src) return null;
+    const n = qr.size, F = qr.isFunction;
+    const frac = Math.max(0.1, Math.min(0.3, d.logo.size || 0.22));
+    let s = Math.round(n * frac);
+    if ((s & 1) !== (n & 1)) s++;
+    const p = d.logo.pad === false ? 0 : 1;
+    const a = (n - s) / 2;
+    const ex0 = a - p * 0.5, ex1 = a + s + p * 0.5;
+    const inside = (x, y) => x + 1 > ex0 && x < ex1 && y + 1 > ex0 && y < ex1;
+    const isF = (x, y) => !!(F && F[y] && F[y][x]);
+    // módulos de función que caen bajo el logo: se vuelven a pintar encima para que sigan intactos
+    const keep = [];
+    for (let y = Math.max(0, Math.floor(ex0)); y < Math.min(n, Math.ceil(ex1)); y++)
+      for (let x = Math.max(0, Math.floor(ex0)); x < Math.min(n, Math.ceil(ex1)); x++)
+        if (inside(x, y) && isF(x, y)) keep.push([x, y]);
+    return { a, s, ex0, ex1, keep, cut: (x, y) => inside(x, y) && !isF(x, y) };
+  }
+
   /* qr: QREngine result. d: design. Returns {svg, w, h} in module units (w = n + 2·margin). */
   function svg(qr, d, o) {
     o = o || {};
-    const n = qr.size, m = Math.max(0, Math.min(10, d.margin == null ? 4 : d.margin | 0));
+    const n = qr.size, m = Math.max(MARGIN_MIN, Math.min(MARGIN_MAX, d.margin == null ? 4 : d.margin | 0));
     const W = n + 2 * m;
     const cap = String(d.caption || '').trim();
-    const capFs = W * 0.075 * (d.captionSize || 1);
-    const capH = cap ? capFs * 1.9 + (m < 2 ? capFs * 0.4 : 0) : 0;
+    const capL = cap ? captionLayout(cap, W, d.captionSize) : null;
+    const capFs = capL ? capL.fs : 0, capLh = capFs * 1.2;
+    // una línea: el mismo alto de antes (1,9·fs); cada línea más suma su interlineado
+    const capH = cap ? capFs * 1.9 + (capL.lines.length - 1) * capLh + (m < 2 ? capFs * 0.4 : 0) : 0;
     const H = W + capH;
     const px = o.px || 0;
     const fg = d.fg || '#000000', bg = d.bg || '#ffffff';
@@ -176,16 +241,8 @@
     const uid = 'q' + Math.random().toString(36).slice(2, 8);
 
     // Logo hole (module coords, centred)
-    let hole = null;
-    if (d.logo && d.logo.src) {
-      const frac = Math.max(0.1, Math.min(0.3, d.logo.size || 0.22));
-      let s = Math.round(n * frac);
-      if ((s & 1) !== (n & 1)) s++;
-      const p = d.logo.pad === false ? 0 : 1;
-      const a = (n - s) / 2;
-      hole = { a, s, ex0: a - p * 0.5, ex1: a + s + p * 0.5 };
-    }
-    const cut = (x, y) => hole && x + 1 > hole.ex0 && x < hole.ex1 && y + 1 > hole.ex0 && y < hole.ex1;
+    const hole = logoHole(qr, d);
+    const cut = (x, y) => !!hole && hole.cut(x, y);
 
     const body = d.body || 'square';
     const M = qr.modules;
@@ -240,10 +297,22 @@
       const clip = d.logo.round ? ' clip-path="url(#' + uid + 'c)"' : '';
       if (d.logo.round) out += '<clipPath id="' + uid + 'c"><circle cx="' + n3(a + s / 2) + '" cy="' + n3(a + s / 2) + '" r="' + n3(s / 2) + '"/></clipPath>';
       out += '<image x="' + n3(a) + '" y="' + n3(a) + '" width="' + s + '" height="' + s + '" preserveAspectRatio="xMidYMid meet" href="' + esc(d.logo.src) + '" xlink:href="' + esc(d.logo.src) + '"' + clip + '/>';
+      // módulos de función bajo el logo (alineación central desde la versión 7): encima del logo, con su fondo
+      if (hole.keep.length) {
+        let lp = '', dp = '';
+        for (const [x, y] of hole.keep) {
+          const sq = 'M' + (x + m) + ' ' + (y + m) + 'h1v1h-1z';
+          if (M[y][x]) dp += sq; else lp += sq;
+        }
+        if (lp && !d.transparent) out += '<path fill="' + esc(bg) + '" shape-rendering="crispEdges" d="' + lp + '"/>';
+        if (dp) out += '<path fill="' + fill + '" shape-rendering="crispEdges" d="' + dp + '"/>';
+      }
     }
     if (cap) {
-      const cy = W - (m < 2 ? 0 : m * 0.45) + capH / 2 + capFs * 0.35;
-      out += '<text x="' + n3(W / 2) + '" y="' + n3(cy) + '" text-anchor="middle" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-weight="600" font-size="' + n3(capFs) + '" fill="' + esc(d.captionColor || fg) + '">' + esc(cap) + '</text>';
+      // centro del bloque de texto en el hueco del pie; la primera línea sube medio interlineado por línea extra
+      const cy = W - (m < 2 ? 0 : m * 0.45) + capH / 2 + capFs * 0.35 - (capL.lines.length - 1) * capLh / 2;
+      out += '<text x="' + n3(W / 2) + '" y="' + n3(cy) + '" text-anchor="middle" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-weight="600" font-size="' + n3(capFs) + '" fill="' + esc(d.captionColor || fg) + '">' +
+        capL.lines.map((l, i) => '<tspan x="' + n3(W / 2) + '"' + (i ? ' dy="' + n3(capLh) + '"' : '') + '>' + esc(l) + '</tspan>').join('') + '</text>';
     }
     out += '</svg>';
     return { svg: out, w: W, h: H };
@@ -267,5 +336,9 @@
     });
   }
 
-  window.QRRender = { TYPES, payload, svg, png, contrast };
+  // Con logo se pide al menos esta versión: en las más pequeñas el hueco se come buena parte del código
+  // (y en la 1 llega al sincronismo).
+  const LOGO_MIN_VERSION = 4;
+
+  window.QRRender = { TYPES, payload, svg, png, contrast, logoHole, captionLayout, textEm, MARGIN_MIN, MARGIN_MAX, LOGO_MIN_VERSION };
 })();

@@ -116,6 +116,12 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
   border: 1px solid var(--grid-thin); border-radius: 8px; overflow: hidden; user-select: none; touch-action: manipulation; direction: ltr; width: max-content; }
 .mc { display: grid; place-items: center; background: var(--hid); cursor: pointer; font-weight: 700; font-size: calc(var(--cs) * .58); line-height: 1; color: var(--ink); }
 .mc:hover { background: var(--hid-hover); }
+/* filas para role="grid": no ocupan sitio, sus casillas siguen en la rejilla del tablero */
+.mrow { display: contents; }
+/* cursor de teclado: contorno dentro de la casilla (el tablero recorta lo que sale) */
+.mc:focus { outline: none; }
+.mc:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.board:focus-within .mc:focus-visible { position: relative; z-index: 1; }
 .mc.op { background: var(--panel); cursor: default; }
 .mc.op.n0 { cursor: default; }
 .mc.hint { background: var(--hint-bg); }
@@ -155,6 +161,9 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .dlg { background: var(--panel); border: 1px solid var(--muted); border-radius: 14px; padding: 22px; width: 350px; max-width: 100%; text-align: center; }
 .dlg h2 { margin: 8px 0 2px; font-size: 22px; }
 .dlg p { margin: 0 0 16px; }
+.dlg p.streak-warn { margin-top: -8px; color: var(--subtle); font-size: 13px; }
+/* foco visible con teclado en botones e interruptores */
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .dlg .lvl-t { color: var(--subtle); margin-bottom: 14px; font-size: 13px; }
 .dlg .grid4 { text-align: start; margin-bottom: 14px; }
 .rec { display: inline-flex; align-items: center; gap: 6px; background: var(--acc-soft); border-radius: 999px; padding: 3px 10px; font-size: 12px; margin-bottom: 14px; }

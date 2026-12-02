@@ -28,8 +28,13 @@
     // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
     document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
     document.querySelectorAll('#clockSeg button').forEach((b) => { if (b.dataset.v !== '0') b.textContent = t('min', { n: b.dataset.v }); });
+    // los interruptores se llaman como el texto de su fila; los grupos de segmentos, como su etiqueta
+    document.querySelectorAll('.sw').forEach((s) => { const l = s.previousElementSibling; if (l) s.setAttribute('aria-label', l.textContent); });
+    document.querySelectorAll('.opt > .seg').forEach((g) => { const l = g.previousElementSibling; g.setAttribute('role', 'group'); if (l) g.setAttribute('aria-label', l.textContent); });
+    $('board').setAttribute('aria-label', t('board'));
   }
-  const PZ = (type, color, extra) => `<svg class="pz ${color === undefined ? 'line' : color === W ? 'w' : 'b'}${extra ? ' ' + extra : ''}"><use href="#p-${type}"/></svg>`;
+  // las piezas dibujadas son decorativas: el nombre accesible lo dan la casilla o el botón
+  const PZ = (type, color, extra) => `<svg aria-hidden="true" class="pz ${color === undefined ? 'line' : color === W ? 'w' : 'b'}${extra ? ' ' + extra : ''}"><use href="#p-${type}"/></svg>`;
 
   // ── Theme ───────────────────────────────────────────────────────────────────────────────────────────
   let DB = null, storeMode = 'offlined', saveTimer = null;
@@ -48,25 +53,66 @@
   // sounds and effects (engine/puzzle-fx.js)
   const SFX = window.PuzzleFX;
   const snd = (name, opts) => { try { SFX.play(name, opts); } catch (_) {} };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function normDB(d) {
+    if (!d || typeof d !== 'object') d = {};
+    d.v = 1;
+    d.users = d.users && typeof d.users === 'object' ? d.users : {};
+    return d;
+  }
+  async function fetchDB() {
+    const r = await fetch(`/api/addons/${ID}/storage`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    return normDB((await r.json()).data);
+  }
+  // Partidas terminadas mientras se guardaba en el navegador: al volver el almacén de Offlined se suman a lo que haya allí.
+  let sessionLog = [], localSettings0 = '', reconnectTimer = null;
   async function loadDB() {
-    try {
-      const r = await fetch(`/api/addons/${ID}/storage`, { cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      DB = (await r.json()).data;
-    } catch (_) {
-      storeMode = 'local';
-      try { DB = JSON.parse(localStorage.getItem('ofl_chess') || '{}'); } catch (__) { DB = {}; }
+    // Offlined puede estar aún arrancando: unos reintentos cortos antes de rendirse al navegador
+    for (let i = 0; i < 4; i++) {
+      try { DB = await fetchDB(); storeMode = 'offlined'; return; } catch (_) { if (i < 3) await sleep(500 * (i + 1)); }
     }
-    if (!DB || typeof DB !== 'object') DB = {};
-    DB.v = 1;
-    DB.users = DB.users && typeof DB.users === 'object' ? DB.users : {};
+    storeMode = 'local';
+    try { DB = JSON.parse(localStorage.getItem('ofl_chess') || '{}'); } catch (__) { DB = {}; }
+    DB = normDB(DB);
+    scheduleReconnect();
+  }
+  function scheduleReconnect() { clearTimeout(reconnectTimer); reconnectTimer = setTimeout(tryReconnect, 15000); }
+  /** En modo local, vuelve al almacén de Offlined en cuanto responda y le fusiona lo jugado en esta sesión. */
+  async function tryReconnect() {
+    if (storeMode !== 'local') return;
+    let srv;
+    try { srv = await fetchDB(); } catch (_) { scheduleReconnect(); return; }
+    if (storeMode !== 'local') return;
+    const mine = me(), su = srv.users[UID] || (srv.users[UID] = {});
+    for (const r of sessionLog) recordResult(su, r.level, r.out, r.helped);
+    sessionLog = [];
+    // ajustes: si se tocaron en esta sesión mandan los locales; si no, los de Offlined
+    const touched = JSON.stringify(mine.settings) !== localSettings0;
+    su.settings = touched ? mine.settings : Object.assign({}, DEFAULTS, su.settings || {});
+    su.game = mine.game || null; // la partida en curso es la de esta sesión
+    DB = srv; storeMode = 'offlined';
+    $('storeNote').hidden = true;
+    applyTheme(); try { SFX.setLevel(settings().sound); } catch (_) {}
+    renderAll();
+    save(true);
+    toast(t('storeBack'));
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 600); }
+  let saveWarned = false, saveRetryMs = 5000;
   function doSave() {
     if (!DB) return;
     if (storeMode === 'local') { try { localStorage.setItem('ofl_chess', JSON.stringify(DB)); } catch (_) {} return; }
     const body = JSON.stringify({ data: DB });
-    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })
+      .then((r) => { if (!r.ok) throw new Error(r.status); saveWarned = false; saveRetryMs = 5000; })
+      .catch(() => {
+        // copia de reserva en el navegador y nuevo intento más tarde; se avisa una sola vez hasta que vuelva a ir bien
+        try { localStorage.setItem('ofl_chess', JSON.stringify(DB)); } catch (_) {}
+        if (!saveWarned) { saveWarned = true; toast(t('saveFailed')); }
+        clearTimeout(saveTimer); saveTimer = setTimeout(doSave, saveRetryMs);
+        saveRetryMs = Math.min(60000, saveRetryMs * 2);
+      });
   }
   let UID = 'default', USER = { name: '', color: '', photo: false, id: null };
   async function loadUser() {
@@ -87,6 +133,15 @@
   }
   const settings = () => (DB ? me().settings : DEFAULTS);
   const statsOf = (l) => { const s = me().stats; return s[l] || (s[l] = { won: 0, draw: 0, lost: 0, wonHelped: 0 }); };
+  /** Suma un resultado a las estadísticas y la racha de un usuario (también al fusionar lo jugado sin almacén). */
+  function recordResult(u, level, out, helped) {
+    const st = u.stats || (u.stats = {});
+    const s = st[level] || (st[level] = { won: 0, draw: 0, lost: 0, wonHelped: 0 });
+    u.streak = u.streak || 0;
+    if (out === 'win') { s.won++; if (helped) s.wonHelped++; u.streak = helped ? 0 : u.streak + 1; }
+    else if (out === 'draw') { s.draw++; u.streak = 0; }
+    else { s.lost++; u.streak = 0; }
+  }
 
   // ── Game state ──────────────────────────────────────────────────────────────────────────────────────
   // G (saved): {moves:[uci], level, me:0|1, clock:{base, t:[msWhite, msBlack]}|null, helped, result:{result, reason}|null}
@@ -103,7 +158,7 @@
     legal = G.result ? [] : pos.legalMoves();
   }
   /** The promotion choice belongs to one position: close it whenever the game moves on. */
-  function closePromo() { $('promo').classList.remove('show'); }
+  function closePromo() { closeDlg($('promo')); }
   const myTurn = () => G && !G.result && pos.side === G.me && !thinking;
 
   function newGame() {
@@ -123,49 +178,111 @@
     closeDrawer();
     if (pos.side !== G.me) engineTurn();
   }
+  // ── Diálogos: foco dentro al abrir y de vuelta a donde estaba al cerrar ──────────────────────────────
+  const dlgReturn = new Map();
+  function openDlg(el, focusEl) {
+    if (!el.classList.contains('show')) dlgReturn.set(el, document.activeElement);
+    el.classList.add('show');
+    const f = focusEl || el.querySelector('button');
+    if (f) setTimeout(() => { if (el.classList.contains('show')) f.focus(); }, 0);
+  }
+  function closeDlg(el) {
+    if (!el.classList.contains('show')) return;
+    el.classList.remove('show');
+    const back = dlgReturn.get(el); dlgReturn.delete(el);
+    if (back && back.isConnected && back !== document.body && back.focus) back.focus();
+  }
+  /** El diálogo abierto que está encima (para Tab y Escape). */
+  const topDlg = () => ['confirmDlg', 'endDlg', 'promo'].map($).find((d) => d.classList.contains('show')) || null;
+
   let pendingConfirm = null;
   function confirmBox(text, yes, fn) {
     $('confirmText').textContent = text; $('confirmYes').textContent = yes;
-    pendingConfirm = fn; $('confirmDlg').classList.add('show');
+    pendingConfirm = fn; openDlg($('confirmDlg'), $('confirmNo'));
   }
-  $('confirmYes').onclick = () => { $('confirmDlg').classList.remove('show'); const f = pendingConfirm; pendingConfirm = null; if (f) f(); };
-  $('confirmNo').onclick = () => { $('confirmDlg').classList.remove('show'); pendingConfirm = null; };
+  $('confirmYes').onclick = () => { closeDlg($('confirmDlg')); const f = pendingConfirm; pendingConfirm = null; if (f) f(); };
+  $('confirmNo').onclick = () => { closeDlg($('confirmDlg')); pendingConfirm = null; };
   function requestNew() {
-    if (G && !G.result && G.moves.length >= 2) confirmBox(t('confirmNew'), t('yesNew'), newGame);
+    // decisión de diseño: dejar a medias una partida empezada cuenta como abandono (derrota y racha a 0), igual que rendirse
+    if (G && !G.result && G.moves.length >= 2) confirmBox(t('confirmNew'), t('yesNew'), () => {
+      if (G && !G.result) { spendClock(); finish(G.me === W ? '0-1' : '1-0', 'resign'); }
+      newGame();
+    });
     else newGame();
   }
 
   // ── Worker (the computer thinks there) ──────────────────────────────────────────────────────────────
+  // Nunca se cuelga el turno: si el worker no carga o falla, se repite en la página (inlineWorker); si también falla,
+  // se responde «sin resultado» y engineTurn juega una jugada legal cualquiera.
   function inlineWorker() {
-    const w = { onmessage: null, terminate() { w.dead = true; } };
+    const w = { onmessage: null, inline: true, terminate() { w.dead = true; } };
     w.postMessage = (m) => setTimeout(() => {
       if (w.dead) return;
       let data;
-      if (m.type === 'think') data = { type: 'move', id: m.id, result: C.think(m.moves, m.level, { timeMs: m.timeMs }) };
-      else data = { type: 'draw', id: m.id, accept: C.acceptsDraw(m.moves, m.engineColor) };
+      try {
+        if (m.type === 'think') data = { type: 'move', id: m.id, result: C.think(m.moves, m.level, { timeMs: m.timeMs }) };
+        else data = { type: 'draw', id: m.id, accept: C.acceptsDraw(m.moves, m.engineColor) };
+      } catch (err) { data = { type: 'error', id: m.id, message: String((err && err.message) || err) }; }
       if (!w.dead && w.onmessage) w.onmessage({ data });
     }, 30);
     return w;
   }
+  let workerBroken = false; // el archivo del worker no carga aquí: el resto de la sesión se piensa en la página
   function getWorker() {
     if (worker) return worker;
-    try { worker = new Worker('worker.js'); } catch (_) { worker = inlineWorker(); }
-    worker.onmessage = onWorker;
-    return worker;
+    if (!workerBroken) { try { worker = new Worker('worker.js'); } catch (_) { workerBroken = true; } }
+    if (!worker) worker = inlineWorker();
+    const w = worker;
+    w.onmessage = onWorker;
+    if (!w.inline) w.onerror = w.onmessageerror = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); workerFailed(w); };
+    return w;
   }
+  function workerFailed(w) {
+    if (worker !== w) return;
+    workerBroken = true;
+    try { w.terminate(); } catch (_) {}
+    worker = null;
+    for (const id in pending) runInline(pending[id]);
+  }
+  function runInline(job) {
+    if (job.inline) { resolveJob(job.msg.id, fallbackReply(job.msg)); return; }
+    job.inline = true;
+    const w = inlineWorker(); w.onmessage = onWorker; job.w = w;
+    w.postMessage(job.msg);
+  }
+  /** Respuesta segura cuando no hay motor: sin jugada (engineTurn elige una legal), sin pista, tablas rechazadas. */
+  const fallbackReply = (msg) => (msg.type === 'draw' ? { type: 'draw', id: msg.id, accept: false } : { type: 'move', id: msg.id, result: null });
   function stopWorker() {
     if (worker) { worker.terminate(); worker = null; }
+    for (const id in pending) { const j = pending[id]; clearTimeout(j.timer); if (j.w) j.w.terminate(); delete pending[id]; }
     thinking = false; jobId++;
   }
   const pending = {};
   function ask(msg) {
     const id = ++jobId;
-    return new Promise((res) => { pending[id] = res; getWorker().postMessage(Object.assign({ id }, msg)); });
+    return new Promise((res) => {
+      const job = pending[id] = { res, msg: Object.assign({ id }, msg), inline: false };
+      // vigilante: un worker que ni responde ni da error (colgado) no deja la partida esperando para siempre
+      job.timer = setTimeout(() => {
+        if (pending[id] !== job) return;
+        if (worker && !worker.inline) { try { worker.terminate(); } catch (_) {} worker = null; }
+        resolveJob(id, fallbackReply(job.msg));
+      }, (msg.timeMs || 3000) + 20000);
+      getWorker().postMessage(job.msg);
+    });
+  }
+  function resolveJob(id, m) {
+    const job = pending[id];
+    if (!job) return;
+    delete pending[id];
+    clearTimeout(job.timer);
+    if (+id === jobId) job.res(m);
   }
   function onWorker(e) {
-    const m = e.data, f = pending[m.id];
-    delete pending[m.id];
-    if (f && m.id === jobId) f(m);
+    const m = e.data || {}, job = pending[m.id];
+    if (!job) return;
+    if (m.type === 'error') { runInline(job); return; } // falló el motor: otra vez en la página; si ya era ahí, respuesta segura
+    resolveJob(m.id, m);
   }
 
   function engineTurn() {
@@ -184,8 +301,12 @@
       setTimeout(() => {
         if (G !== forGame || !thinking) return;
         thinking = false;
+        const before = G.moves.length;
         if (m.type === 'move' && m.result) applyMove(m.result.uci);
-        else { renderAll(); }
+        // sin jugada válida del motor: una legal cualquiera, para que la partida nunca se quede parada
+        if (G === forGame && !G.result && G.moves.length === before && pos.side !== G.me && legal.length) {
+          applyMove(pos.uci(legal[(Math.random() * legal.length) | 0]));
+        } else if (G.moves.length === before) renderAll();
       }, wait);
     });
   }
@@ -203,10 +324,14 @@
     closePromo();
     spendClock();
     const info = moveInfo(pos.board, uci);
+    const mover = pos.side, said = moveText(pos.board, uci);
     G.moves.push(uci);
     hintArrow = null; sel = -1;
     rebuild();
     const st = pos.status();
+    // lector de pantalla: quién movió qué (la del ordenador es la que importa; la propia confirma la jugada)
+    announce(t(mover === G.me ? 'youMove' : 'aiMove', said) + (said.extra ? ', ' + said.extra : '') +
+      (st.over && st.reason === 'checkmate' ? ', ' + t('r_checkmate') : pos.inCheck() ? ', ' + t('check') : ''));
     if (st.over) finish(st.result, st.reason);
     clearSlides();
     renderAll();
@@ -236,6 +361,7 @@
       const u = uciOf(m);
       const b = document.createElement('button');
       b.innerHTML = PZ(TYPE[pr], G.me);
+      b.setAttribute('aria-label', t('pn')[pr - 1]); b.title = t('pn')[pr - 1];
       b.onclick = () => {
         closePromo();
         if (G !== forGame || G.moves.length !== forPly || G.result) { sel = -1; renderBoard(); return; }   // the game moved on
@@ -243,10 +369,10 @@
       };
       box.appendChild(b);
     }
-    $('promo').classList.add('show');
+    openDlg($('promo'));
   }
   /** Close the promotion choice without moving (Escape or a click outside the pieces). */
-  function cancelPromo() { $('promo').classList.remove('show'); sel = -1; renderBoard(); }
+  function cancelPromo() { closeDlg($('promo')); sel = -1; renderBoard(); }
 
   function resultFor(result) { // from my side
     if (result === '1/2-1/2') return 'draw';
@@ -257,10 +383,9 @@
     G.result = { result, reason };
     stopWorker();
     closePromo();
-    const out = resultFor(result), s = statsOf(G.level), u = me();
-    if (out === 'win') { s.won++; if (G.helped) s.wonHelped++; u.streak = G.helped ? 0 : u.streak + 1; }
-    else if (out === 'draw') { s.draw++; u.streak = 0; }
-    else { s.lost++; u.streak = 0; }
+    const out = resultFor(result), u = me();
+    recordResult(u, G.level, out, G.helped);
+    if (storeMode === 'local') sessionLog.push({ level: G.level, out, helped: G.helped });
     u.game = null;
     legal = [];
     save(true);
@@ -278,15 +403,50 @@
     $('endW').textContent = s.won; $('endD').textContent = s.draw; $('endL').textContent = s.lost;
     snd(out === 'win' ? 'win' : out === 'loss' ? 'lose' : 'draw');
     renderAll();
-    $('endDlg').classList.add('show');
+    openDlg($('endDlg'), $('endAgain'));
   }
-  $('endAgain').onclick = () => { $('endDlg').classList.remove('show'); newGame(); };
-  $('endClose').onclick = () => $('endDlg').classList.remove('show');
+  $('endAgain').onclick = () => { closeDlg($('endDlg')); newGame(); };
+  $('endClose').onclick = () => closeDlg($('endDlg'));
   $('endPgn').onclick = () => copyPgn();
 
   // ── Board ───────────────────────────────────────────────────────────────────────────────────────────
+  // role=grid con 8 filas (display:contents en CSS) y una celda enfocable por casilla
   const board = $('board'), sqEls = [];
-  for (let k = 0; k < 64; k++) { const d = document.createElement('div'); board.appendChild(d); sqEls.push(d); }
+  for (let r = 0; r < 8; r++) {
+    const row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'row');
+    for (let c = 0; c < 8; c++) {
+      const d = document.createElement('div');
+      d.setAttribute('role', 'gridcell'); d.tabIndex = -1;
+      row.appendChild(d); sqEls.push(d);
+    }
+    board.appendChild(row);
+  }
+  let kbSq = -1; // casilla con el foco de teclado (0x88): una sola casilla tiene tabindex=0 (roving tabindex)
+
+  // ── Nombres para el lector de pantalla ─────────────────────────────────────────────────────────────
+  const pieceName = (p) => t((p >> 3) === W ? 'pw' : 'pb')[(p & 7) - 1];
+  /** Texto de una jugada sobre el tablero b (antes de hacerla): {piece, from, to, extra}. */
+  function moveText(b, uci) {
+    const from = C.sqParse(uci.slice(0, 2)), to = C.sqParse(uci.slice(2, 4)), p = b[from];
+    const parts = [];
+    let victim = b[to];
+    if (!victim && (p & 7) === C.P && (to & 7) !== (from & 7)) victim = b[(from & 0x70) | (to & 7)]; // al paso
+    if (victim) parts.push(t('mvTakes', { piece: pieceName(victim) }));
+    if (uci.length > 4) parts.push(t('mvPromo', { piece: t('pn')['pnbrqk'.indexOf(uci[4])] }));
+    return { piece: p ? pieceName(p) : '', from: uci.slice(0, 2), to: uci.slice(2, 4), extra: parts.join(', ') };
+  }
+  function announce(text) {
+    const el = $('sr');
+    el.textContent = '';
+    setTimeout(() => { el.textContent = text; }, 60); // vaciar y volver a escribir: así se anuncia aunque se repita el texto
+  }
+  function sqLabel(s, p, isSel, isDest) {
+    const name = C.sqName(s);
+    let l = p ? t('sqPiece', { piece: pieceName(p), sq: name }) : t('sqEmpty', { sq: name });
+    if (isSel) l += ', ' + t('sqSel');
+    if (isDest) l += ', ' + t('sqDest');
+    return l;
+  }
   const flipped = () => (G ? G.me === Bk : false) !== userFlip;
   function sqOfIndex(k) { // display index (row-major from the top) → 0x88 square
     const row = k >> 3, col = k & 7;
@@ -308,6 +468,8 @@
     const dests = sel >= 0 && S.legal ? legal.filter((m) => C.mFrom(m) === sel).map((m) => C.mTo(m)) : [];
     const checkSq = pos && !G.result && pos.inCheck() ? pos.king[pos.side] : (G && G.result && G.result.reason === 'checkmate' ? pos.king[pos.side] : -1);
     const bottomRow = 7, leftCol = 0;
+    if (kbSq < 0) kbSq = C.sqParse(G && G.me === Bk ? 'e7' : 'e2');
+    const hadFocus = board.contains(document.activeElement);
     for (let k = 0; k < 64; k++) {
       const s = sqOfIndex(k), r = s >> 4, f = s & 7, el = sqEls[k];
       let cls = 'sq ' + ((r + f) % 2 ? 'l' : 'd');
@@ -325,6 +487,10 @@
         if (col === leftCol) html += `<span class="co r">${r + 1}</span>`;
       }
       if (el.className !== cls) el.className = cls;
+      const ti = s === kbSq ? 0 : -1;
+      if (el.tabIndex !== ti) el.tabIndex = ti;
+      const lab = sqLabel(s, p, s === sel, dests.includes(s));
+      if (el._l !== lab) { el.setAttribute('aria-label', lab); el.setAttribute('aria-selected', s === sel ? 'true' : 'false'); el._l = lab; }
       if (el._h !== html) {
         el.innerHTML = html; el._h = html;
         // a piece still gliding into this square: its new element picks the glide up where it was
@@ -332,8 +498,48 @@
         if (sl) startSlide(sl);
       }
     }
+    // al girar el tablero la casilla enfocada cambia de celda: el foco la sigue
+    const fe = sqEls[indexOfSq(kbSq)];
+    if (hadFocus && document.activeElement !== fe) fe.focus();
     renderArrow();
   }
+
+  // ── Teclado: flechas por el tablero (en pantalla, también girado), Intro/Espacio elige pieza y luego destino ──
+  function activateSq(s) {
+    if (!G || G.result) return;
+    if (!myTurn()) { snd('error'); return; }
+    const p = pos.board[s];
+    if (sel >= 0 && s !== sel && tryMove(sel, s)) return;
+    if (p && (p >> 3) === G.me) sel = sel === s ? -1 : s;
+    else if (sel >= 0) { snd('error'); return; } // destino no válido: se mantiene la pieza elegida
+    renderBoard();
+  }
+  board.addEventListener('keydown', (e) => {
+    const k = sqEls.indexOf(e.target);
+    if (k < 0 || e.altKey || e.ctrlKey || e.metaKey) return;
+    let row = k >> 3, col = k & 7;
+    switch (e.key) {
+      case 'ArrowUp': row--; break;
+      case 'ArrowDown': row++; break;
+      case 'ArrowLeft': col--; break;
+      case 'ArrowRight': col++; break;
+      case 'Home': col = 0; break;
+      case 'End': col = 7; break;
+      case 'PageUp': row = 0; break;
+      case 'PageDown': row = 7; break;
+      case 'Enter': case ' ': e.preventDefault(); activateSq(sqOfIndex(k)); return;
+      default: return;
+    }
+    e.preventDefault();
+    row = Math.max(0, Math.min(7, row)); col = Math.max(0, Math.min(7, col));
+    kbSq = sqOfIndex(row * 8 + col);
+    renderBoard();
+    sqEls[row * 8 + col].focus();
+  });
+  board.addEventListener('focusin', (e) => {
+    const k = sqEls.indexOf(e.target);
+    if (k >= 0 && sqOfIndex(k) !== kbSq) { kbSq = sqOfIndex(k); renderBoard(); }
+  });
 
   // ── Slides: a moved piece glides from its old square (FLIP with the Web Animations API) ─────────────
   // The board keeps each square's markup until it changes, so clock ticks never touch a gliding piece;
@@ -478,13 +684,17 @@
   }
   function renderLevels() {
     const S = settings();
-    document.querySelectorAll('#levels .lvl').forEach((b, k) => b.classList.toggle('on', k + 1 === S.level));
-    document.querySelectorAll('#colors button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.color));
-    document.querySelectorAll('#clockSeg button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +S.clock));
+    pressed('#levels .lvl', (b, k) => k + 1 === S.level);
+    pressed('#colors button', (b) => b.dataset.v === S.color);
+    pressed('#clockSeg button', (b) => +b.dataset.v === +S.clock);
+  }
+  /** Marca el botón elegido de un grupo: clase .on (aspecto) + aria-pressed (lector de pantalla). */
+  function pressed(selector, isOn) {
+    document.querySelectorAll(selector).forEach((b, k) => { const on = !!isOn(b, k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   let statLevel = 2;
   function renderStats() {
-    document.querySelectorAll('#statTabs button').forEach((b, k) => b.classList.toggle('on', k + 1 === statLevel));
+    pressed('#statTabs button', (b, k) => k + 1 === statLevel);
     const s = statsOf(statLevel);
     $('stW').textContent = s.won; $('stD').textContent = s.draw; $('stL').textContent = s.lost;
     $('stHelp').textContent = s.wonHelped ? t('wonHelped', { n: s.wonHelped }) : '';
@@ -494,9 +704,9 @@
   }
   function renderSettings() {
     const S = settings();
-    document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', !!S[s.dataset.k]));
-    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.theme));
-    document.querySelectorAll('#soundSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.sound));
+    document.querySelectorAll('.sw').forEach((s) => { const on = !!S[s.dataset.k]; s.classList.toggle('on', on); s.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    pressed('#themeSeg button', (b) => b.dataset.v === S.theme);
+    pressed('#soundSeg button', (b) => b.dataset.v === S.sound);
   }
   function renderUser() {
     const name = USER.name || t('you');
@@ -565,7 +775,8 @@
   let toastTimer = null;
   function toast(text) {
     const el = $('toast'); el.textContent = text; el.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    // al ocultarlo se vacía: el lector no lo relee y el siguiente aviso, aunque sea igual, se vuelve a anunciar
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove('show'); el.textContent = ''; }, 3200);
   }
   function markHelped() { if (!G.helped) { G.helped = true; return true; } return false; }
 
@@ -610,7 +821,9 @@
       const first = markHelped();
       renderBoard(); renderTools(); save();
       snd('hint');
-      toast(t('hintShown') + (first ? ' ' + t('helpNote') : ''));
+      // la flecha no se ve con lector de pantalla: el aviso dice también la jugada
+      const mt = moveText(pos.board, u);
+      toast(t('hintShown') + ' (' + mt.piece + ': ' + mt.from + '–' + mt.to + ')' + (first ? ' ' + t('helpNote') : ''));
     });
   };
   $('flipBtn').onclick = () => { userFlip = !userFlip; renderBoard(); };
@@ -664,7 +877,11 @@
   document.querySelectorAll('#colors button').forEach((b) => { b.onclick = () => { settings().color = b.dataset.v; renderLevels(); save(); }; });
   document.querySelectorAll('#clockSeg button').forEach((b) => { b.onclick = () => { settings().clock = +b.dataset.v; renderLevels(); save(); }; });
   $('newBtn').onclick = requestNew;
-  document.querySelectorAll('.sec-h').forEach((h) => { h.onclick = () => h.parentElement.classList.toggle('closed'); });
+  document.querySelectorAll('.sec-h').forEach((h) => {
+    const sync = () => h.setAttribute('aria-expanded', h.parentElement.classList.contains('closed') ? 'false' : 'true');
+    h.onclick = () => { h.parentElement.classList.toggle('closed'); sync(); };
+    sync();
+  });
   document.querySelectorAll('.sw').forEach((s) => { s.onclick = () => { const S = settings(); S[s.dataset.k] = !S[s.dataset.k]; renderSettings(); renderBoard(); save(); }; });
   document.querySelectorAll('#themeSeg button').forEach((b) => { b.onclick = () => { settings().theme = b.dataset.v; renderSettings(); applyTheme(); save(); }; });
   document.querySelectorAll('#soundSeg button').forEach((b) => { b.onclick = () => { settings().sound = b.dataset.v; SFX.setLevel(b.dataset.v); renderSettings(); save(); snd('move'); }; });
@@ -674,6 +891,17 @@
   $('main').addEventListener('pointerdown', (e) => { if (!e.target.closest('#menuBtn')) closeDrawer(); });
 
   document.addEventListener('keydown', (e) => {
+    const dlg = topDlg();
+    if (e.key === 'Tab' && dlg) {
+      // el foco no sale del diálogo abierto (aria-modal)
+      const f = [...dlg.querySelectorAll('button')].filter((b) => !b.disabled && b.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    if (dlg && e.key !== 'Escape') return; // con un diálogo abierto, los atajos del tablero no actúan
     if (e.key === 'Escape') {
       if ($('promo').classList.contains('show')) cancelPromo();
       else if ($('confirmDlg').classList.contains('show')) $('confirmNo').click();
@@ -698,6 +926,7 @@
     buildLevels();
     await Promise.all([loadUser(), loadDB()]);
     $('storeNote').hidden = storeMode !== 'local';
+    if (storeMode === 'local') localSettings0 = JSON.stringify(me().settings);
     SFX.init({ level: settings().sound });
     applyTheme();
     renderUser();

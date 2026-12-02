@@ -5,12 +5,16 @@
    motor se llevaron el tiempo (S.pf), teselas montándose o pendientes, monumentos cargando, recolector de memoria,
    enemigos, tiempo, noche, resolución, nivel de la calidad automática… Barato: unas cuantas restas por fotograma.
    Se guarda en el almacén del addon al acabar la partida (data.perf: solo la última).
+   Todo eso solo en modo depuración (opts.full: panel.html?perf o «sg-perf» = "1"). Si no, solo lo que necesita el
+   contador de fps (fotogramas y peor tiempo de cada segundo) y solo mientras está a la vista (opts.fpsOn).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 const HITCH = 50, MAX_SEC = 1800, MAX_HITCH = 400;
 
-export function createPerf(api, getGame) {
+export function createPerf(api, getGame, opts = {}) {
   const { S } = api;
+  const FULL = !!opts.full, fpsOn = opts.fpsOn || (() => false);
+  let lite = null;   // sin depuración: el segundo en curso y el último terminado (para el contador)
   let on = false, last = 0, pf0 = {}, t0 = 0, secs = [], hitches = [], cur = null, prev = null;
   const heap = () => (performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0);
   const lmLoaded = () => { const l = S.lm && S.lm.list; if (!l) return 0; let n = 0; for (const L of l) { if (L.full) n++; if (L.lod) n++; } return n; };
@@ -24,16 +28,25 @@ export function createPerf(api, getGame) {
   function newSec(t) { return { t: Math.round(t), n: 0, sum: 0, worst: 0, slow: 0 }; }
   return {
     start() {
-      on = true; last = 0; secs = []; hitches = []; t0 = performance.now(); cur = newSec(0); prev = snap(); pf0 = Object.assign({}, S.pf || {});
+      on = true; last = 0; secs = []; hitches = []; t0 = performance.now(); cur = newSec(0); lite = null;
+      if (FULL) { prev = snap(); pf0 = Object.assign({}, S.pf || {}); }
     },
     stop() { on = false; },
     get on() { return on; },
-    get lastSec() { return secs[secs.length - 1] || null; },
+    get lastSec() { return FULL ? secs[secs.length - 1] || null : lite; },
     /** Llamar al principio de HOOK.frame, en cada fotograma (también en pausa: así no cuenta como tirón) */
     tick(paused) {
       const now = performance.now();
       if (!on) { last = now; return; }
       const dt = last ? now - last : 0; last = now;
+      if (!FULL) {   // solo el contador de fps, y solo si se ve: unas sumas por fotograma y nada más
+        if (paused || S.waitT || document.hidden || !fpsOn()) { cur = null; return; }   // al volver, un segundo nuevo
+        const t = (now - t0) / 1000;
+        if (!cur) cur = newSec(t);
+        else if (t - cur.t >= 1) { lite = { fps: cur.n ? Math.round(1000 * cur.n / cur.sum) : 0, worst: Math.round(cur.worst) }; cur = newSec(t); }
+        if (dt > 0 && dt < 5000) { cur.n++; cur.sum += dt; cur.worst = Math.max(cur.worst, dt); }
+        return;
+      }
       const pf1 = S.pf || {};
       if (paused || S.waitT || document.hidden) { pf0 = Object.assign({}, pf1); prev = snap(); return; }
       const t = (now - t0) / 1000;

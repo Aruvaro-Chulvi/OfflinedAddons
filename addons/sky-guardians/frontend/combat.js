@@ -12,9 +12,9 @@
 import { Particles, TOWER_SCALE as TS } from "./tower.js";
 // Una sola torre, 3× más grande: recibe una cuarta parte del daño (antes se repartía entre 5) y los kits valen más
 const TOWER_DMG_K = 0.72, KIT_REPAIR = 15;   // 0.72 desde la tanda C: las torretas paran muchos drones y misiles
-import { enemyModels, ENEMY_RIM } from "./models.js";
+import { enemyModels, ENEMY_RIM, disposeModel } from "./models.js";
 import { createSearchlights } from "./lights.js";
-import { bindings as B, kbHas, kbAny, keyName, padName } from "./controls.js";
+import { bindings as B, kbHas, kbAny, keyName, padName, firstPad } from "./controls.js";
 
 // Armas de cada nave
 export const WEAPONS = {
@@ -182,11 +182,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
   const keys = new Set(); let mouseR = false, mouseL = false, padPrev = [false, false, false, false, false, false, false, false], mouseAim = null;
   // Mando: se lee una vez por fotograma (pollPad, al principio de frame) y todo lo demás usa padNow
   let padNow = null;
-  function pollPad() {
-    padNow = null;
-    const l = navigator.getGamepads ? navigator.getGamepads() : null;
-    if (l) for (let i = 0; i < l.length; i++) if (l[i]) { padNow = l[i]; break; }
-  }
+  // El mismo mando que el vuelo y los menús (firstPad, controls.js): con varios conectados, antes podía ser otro
+  function pollPad() { padNow = firstPad(); }
   // «Reducir efectos» (ajustes): sin sacudidas ni cámara lenta en los derribos, sin parpadeos fuertes
   let calm = false;
   const blink = ms => calm || (performance.now() / ms | 0) % 2 === 0;   // en calma, siempre «encendido» (fijo)
@@ -1156,7 +1153,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     wing = { model, P, pos: f.pos.clone().addScaledVector(ax.right, 60).addScaledVector(ax.fwd, -40), dir: ax.fwd.clone(), vel: V(), bank: 0,
       turn: 1.15, speed: playerCruise, tgt: null, scanT: 0, cd: 0, burstT: 1, breakT: 0, R: 8 };
   }
-  function removeWing() { if (wing) scene.remove(wing.model); wing = null; }
+  function removeWing() { if (wing) disposeModel(wing.model); wing = null; }   // modelo propio (api.buildModel): se libera
   function updateWing(dt) {
     const w = wing; if (!w) return;
     const f = S.flight, o = towers()[0];
@@ -1757,7 +1754,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     RP.on = false; rpBar.classList.add("sg-hide"); document.body.classList.remove("sg-replay");
     for (const g of RP.ghosts.values()) scene.remove(g);
     RP.ghosts.clear();
-    if (RP.me) scene.remove(RP.me); if (RP.wg) scene.remove(RP.wg); RP.me = RP.wg = null;
+    // tu nave y la del compañero se hicieron para la repetición: se liberan (los fantasmas son clones de la caché: no)
+    disposeModel(RP.me); disposeModel(RP.wg); RP.me = RP.wg = null;
     for (const o of RP.hidden) o.visible = true;
     RP.hidden = []; RP.tracers = []; bMesh.count = 0;
     for (const p of Object.values(fx)) p.clear();

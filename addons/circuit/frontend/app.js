@@ -33,6 +33,8 @@
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
     // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
     document.querySelectorAll('.tool').forEach((b) => { const l = b.querySelector('.l[data-t]'); if (l && !b.dataset.tt) { b.title = l.textContent; b.setAttribute('aria-label', l.textContent); } });
+    // los interruptores toman el nombre del texto de su fila
+    document.querySelectorAll('.sw').forEach((s) => { const l = s.parentElement.querySelector('span[data-t]'); if (l) s.setAttribute('aria-label', l.textContent); });
   }
   const fmtTime = (s) => {
     s = Math.max(0, s | 0);
@@ -80,6 +82,7 @@
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
   function doSave() {
     if (!DB) return;
+    keepHistory();
     if (storeMode === 'local') { try { localStorage.setItem('ofl_circuit', JSON.stringify(DB)); } catch (_) {} return; }
     const body = JSON.stringify({ data: DB });
     fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
@@ -110,17 +113,39 @@
   let undoStack = [], redoStack = [], hint = null, hl = { cells: [], edges: [], wrong: [] };
   let hintSeen = null;             // { key, step, data } of the last position whose hint was counted
   let uiLevel = 2, statLevel = 2, paint = null;
+  // Deshacer/rehacer y la pista ya contada viajan dentro de la partida guardada (G.undo, G.redo, G.hintSeen)
+  // para no perderlos al salir del addon; se guardan como mucho las últimas HIST_SAVE jugadas de cada pila.
+  const HIST_SAVE = 200;
+  function keepHistory() {
+    if (!G || G.done) return;
+    G.undo = undoStack.slice(-HIST_SAVE);
+    G.redo = redoStack.slice(-HIST_SAVE);
+    G.hintSeen = hintSeen;
+  }
+  // partidas antiguas (sin historial) o datos dañados: pila vacía en vez de fallar
+  function loadStack(a) {
+    if (!Array.isArray(a)) return [];
+    const ok = (x) => Number.isInteger(x) && x >= 0 && x <= 2;
+    return a.filter((p) => Array.isArray(p) && p.length && p.every((q) => Array.isArray(q) && q.length === 3 &&
+      Number.isInteger(q[0]) && q[0] >= 0 && q[0] < geom.NE && ok(q[1]) && ok(q[2]))).slice(-HIST_SAVE);
+  }
+  function loadHistory() {
+    undoStack = loadStack(G.undo); redoStack = loadStack(G.redo);
+    const h = G.hintSeen;
+    hintSeen = h && typeof h === 'object' && typeof h.key === 'string' && Number.isInteger(h.step) ? h : null;
+  }
 
   function derive() {
     geom = E.geo(G.R, G.C);
     clues = E.parseClues(G.clues);
     sol = E.parseSol(G.solution);
     noClues = new Int8Array(geom.NC).fill(-1);
+    if (!(cur.r >= 0 && cur.r <= G.R && cur.c >= 0 && cur.c <= G.C)) centerCursor();
   }
   function startGame(p) {
     G = { code: p.code, level: p.level, R: p.R, C: p.C, clues: p.clues, solution: p.solution, tier: p.tier, clueCount: p.clueCount,
       edges: new Array(E.geo(p.R, p.C).NE).fill(0), time: 0, counted: false, errors: 0, hints: 0, done: false };
-    derive();
+    derive(); centerCursor();
     settings().level = p.level;
     me().game = G;
     uiLevel = statLevel = p.level;
@@ -195,9 +220,39 @@
     fg.postMessage({ type: 'generate', id: fgJob, level, seed: seed === undefined ? randomSeed() : seed, slice: 60, rest: 0 });
   }
   let pendingConfirm = null;
-  function confirmBox(text, yes, fn) { $('confirmText').textContent = text; $('confirmYes').textContent = yes; pendingConfirm = fn; $('confirmDlg').classList.add('show'); }
-  $('confirmYes').onclick = () => { $('confirmDlg').classList.remove('show'); const f = pendingConfirm; pendingConfirm = null; if (f) f(); };
-  $('confirmNo').onclick = () => { $('confirmDlg').classList.remove('show'); pendingConfirm = null; };
+  function confirmBox(text, yes, fn) { $('confirmText').textContent = text; $('confirmYes').textContent = yes; pendingConfirm = fn; openDlg('confirmDlg'); }
+  $('confirmYes').onclick = () => { closeDlg('confirmDlg'); const f = pendingConfirm; pendingConfirm = null; if (f) f(); };
+  $('confirmNo').onclick = () => { closeDlg('confirmDlg'); pendingConfirm = null; };
+
+  // ── Dialogs: foco dentro al abrir y de vuelta al cerrar ─────────────────────────────────────────────
+  const dlgReturn = {};
+  function openDlg(id) {
+    const o = $(id);
+    if (o.classList.contains('show')) return;
+    dlgReturn[id] = document.activeElement;
+    o.classList.add('show');
+    const f = o.querySelector('.btn.cta:not([hidden])') || o.querySelector('button:not([hidden])');
+    if (f) f.focus();
+  }
+  function closeDlg(id) {
+    const o = $(id);
+    if (!o.classList.contains('show')) return;
+    o.classList.remove('show');
+    const back = dlgReturn[id]; dlgReturn[id] = null;
+    if (back && back.isConnected && back !== document.body && typeof back.focus === 'function') back.focus();
+    else board.focus({ preventScroll: true });
+  }
+  // Tab no sale del diálogo abierto
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const o = document.querySelector('.overlay.show'); if (!o) return;
+    const items = [...o.querySelectorAll('button')].filter((b) => !b.hidden && !b.disabled && b.offsetParent);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (!o.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   function requestNew(level, seed) {
     if (hasProgress()) confirmBox(t('confirmNew'), t('yes'), () => go(level, seed));
     else go(level, seed);
@@ -230,12 +285,38 @@
     }
     return out;
   }
+  // ── Cursor de teclado sobre los puntos de la rejilla ──
+  let cur = { r: 0, c: 0 };
+  function centerCursor() { cur = { r: (G.R / 2) | 0, c: (G.C / 2) | 0 }; }
+  // borde que sale del punto (r, c) hacia un lado, o -1 si se sale del tablero
+  function edgeFrom(r, c, dir) {
+    const g = geom;
+    if (dir === 'up') return r > 0 ? g.v(r - 1, c) : -1;
+    if (dir === 'down') return r < g.R ? g.v(r, c) : -1;
+    if (dir === 'left') return c > 0 ? g.h(r, c - 1) : -1;
+    return c < g.C ? g.h(r, c) : -1;
+  }
+  const DIRS = [['up', 'dirUp'], ['right', 'dirRight'], ['down', 'dirDown'], ['left', 'dirLeft']];
+  const escAttr = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function ptLabel(r, c) {
+    const parts = [];
+    for (const [d, k] of DIRS) {
+      const e = edgeFrom(r, c, d); if (e < 0) continue;
+      const v = G.edges[e];
+      if (v) parts.push(t(k) + ': ' + t(v === LINE ? 'edgeLine' : 'edgeCross'));
+    }
+    let s = parts.length ? parts.join(', ') : t('ptEmpty');
+    // el número de la casilla que queda abajo a la derecha del punto (si la hay)
+    if (r < geom.R && c < geom.C && clues[r * geom.C + c] >= 0) s += ' · ' + t('ptClue', { n: clues[r * geom.C + c] });
+    return escAttr(t('ptLbl', { r: r + 1, c: c + 1, s }));
+  }
   function renderBoard() {
-    if (!G) { board.innerHTML = ''; return; }
+    if (!G) { board.innerHTML = ''; board.removeAttribute('aria-activedescendant'); return; }
     const g = geom, S = settings();
     const m = 0.5;
     board.setAttribute('viewBox', `${-m} ${-m} ${g.C + 2 * m} ${g.R + 2 * m}`);
-    let h = '';
+    board.setAttribute('aria-label', t('appName') + ' · ' + lvName(G.level) + ' · ' + G.R + '×' + G.C);
+    let h = '<g aria-hidden="true">';
     if (G.done) for (const i of insideCells()) h += `<rect class="inside" x="${i % g.C}" y="${(i / g.C) | 0}" width="1" height="1"/>`;
     for (const i of hl.cells) h += `<rect class="hint-cell" x="${i % g.C}" y="${(i / g.C) | 0}" width="1" height="1"/>`;
     for (const e of hl.edges) { const [x1, y1, x2, y2] = edgeXY(e); h += `<line class="hint-edge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width=".28"/>`; }
@@ -249,7 +330,6 @@
         h += `<path class="x${bad}" d="M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}" stroke-width=".045"/>`;
       }
     }
-    for (let r = 0; r <= g.R; r++) for (let c = 0; c <= g.C; c++) h += `<circle class="dot" cx="${c}" cy="${r}" r=".075"/>`;
     for (let i = 0; i < g.NC; i++) {
       const n = clues[i]; if (n < 0) continue;
       let L = 0, X = 0;
@@ -257,7 +337,17 @@
       const cls = L > n || 4 - X < n ? ' over' : (S.dimDone && L === n && L + X === 4 ? ' done' : '');
       h += `<text class="clue${cls}" x="${(i % g.C) + 0.5}" y="${((i / g.C) | 0) + 0.53}" font-size=".6">${n}</text>`;
     }
+    h += '</g>';
+    // los puntos son las casillas de role="grid": una fila por fila de puntos, con nombre para lectores de pantalla
+    for (let r = 0; r <= g.R; r++) {
+      h += '<g role="row">';
+      for (let c = 0; c <= g.C; c++) h += `<circle class="dot" id="cp-${r}-${c}" role="gridcell" aria-label="${ptLabel(r, c)}" cx="${c}" cy="${r}" r=".075"/>`;
+      h += '</g>';
+    }
+    // cursor de teclado (solo visible tras usar las flechas, ver .kb en circuit.css)
+    h += `<circle class="cur" aria-hidden="true" cx="${cur.c}" cy="${cur.r}" r=".22" fill="none" stroke-width=".05"/>`;
     board.innerHTML = h;
+    board.setAttribute('aria-activedescendant', `cp-${cur.r}-${cur.c}`);
     renderInfo();
   }
   function renderInfo() {
@@ -284,15 +374,19 @@
   function renderTools() {
     const off = !G || G.done || busy;
     $('crossBtn').classList.toggle('on', crossMode);
+    $('crossBtn').setAttribute('aria-pressed', String(crossMode));
     $('undoBtn').disabled = off || !undoStack.length;
     $('redoBtn').disabled = off || !redoStack.length;
     ['crossBtn', 'restartBtn', 'hintBtn'].forEach((id) => { $(id).disabled = off; });
     $('pauseBtn').disabled = off;
     $('pauseBtn').innerHTML = `<svg class="i"><use href="#i-${paused ? 'play' : 'pause'}"/></svg>`;
+    const pl = t(paused ? 'resume' : 'pause'); $('pauseBtn').title = pl; $('pauseBtn').setAttribute('aria-label', pl);
   }
-  function renderLevels() { document.querySelectorAll('#levels .lvl').forEach((b, k) => b.classList.toggle('on', k + 1 === uiLevel)); }
+  // botón de opción: clase .on para el estilo y aria-pressed para los lectores de pantalla
+  const press1 = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); };
+  function renderLevels() { document.querySelectorAll('#levels .lvl').forEach((b, k) => press1(b, k + 1 === uiLevel)); }
   function renderStats() {
-    document.querySelectorAll('#statTabs button').forEach((b, k) => b.classList.toggle('on', k + 1 === statLevel));
+    document.querySelectorAll('#statTabs button').forEach((b, k) => press1(b, k + 1 === statLevel));
     const s = statsOf(statLevel);
     $('stPlayed').textContent = s.played; $('stWon').textContent = s.won;
     $('stBest').textContent = s.best ? fmtTime(s.best) : t('empty');
@@ -302,10 +396,10 @@
   }
   function renderSettings() {
     const S = settings();
-    document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', !!S[s.dataset.k]));
-    document.querySelectorAll('#errMode button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.errMode));
-    document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.theme));
-    document.querySelectorAll('#soundSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.sound));
+    document.querySelectorAll('.sw').forEach((s) => { s.classList.toggle('on', !!S[s.dataset.k]); s.setAttribute('aria-checked', String(!!S[s.dataset.k])); });
+    document.querySelectorAll('#errMode button').forEach((b) => press1(b, b.dataset.v === S.errMode));
+    document.querySelectorAll('#themeSeg button').forEach((b) => press1(b, b.dataset.v === S.theme));
+    document.querySelectorAll('#soundSeg button').forEach((b) => press1(b, b.dataset.v === S.sound));
   }
   function renderUser() {
     const name = USER.name || t('appName');
@@ -350,6 +444,14 @@
   }
   board.addEventListener('contextmenu', (e) => e.preventDefault());
   board.addEventListener('pointerdown', (ev) => {
+    board.classList.remove('kb');
+    if (G) {
+      const ctm = board.getScreenCTM();
+      if (ctm) {
+        const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
+        cur = { r: Math.min(Math.max(Math.round(q.y), 0), G.R), c: Math.min(Math.max(Math.round(q.x), 0), G.C) };
+      }
+    }
     if (!canEdit() || (ev.button !== 0 && ev.button !== 2)) return;
     const e = edgeAt(ev);
     if (e < 0) return;
@@ -389,6 +491,35 @@
   }
   board.addEventListener('pointerup', endPaint);
   board.addEventListener('pointercancel', endPaint);
+
+  // Teclado: flechas mueven el cursor por los puntos; Mayús+flecha traza o borra la línea hacia ese lado
+  // (y el cursor la sigue, para dibujar seguido); Ctrl+flecha pone o quita la cruz de ese lado.
+  // Ctrl y no Alt: Alt+flecha es «atrás/adelante» en el navegador.
+  const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  const STEP = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+  board.addEventListener('keydown', (ev) => {
+    const dir = ARROWS[ev.key];
+    if (!dir || !G || ev.altKey || ev.metaKey || paused || busy) return;
+    ev.preventDefault(); ev.stopPropagation();
+    board.classList.add('kb');
+    const [dr, dc] = STEP[dir];
+    const nr = cur.r + dr, nc = cur.c + dc, inside = nr >= 0 && nr <= G.R && nc >= 0 && nc <= G.C;
+    if (ev.shiftKey || ev.ctrlKey) {
+      const e = edgeFrom(cur.r, cur.c, dir);
+      if (e < 0 || !canEdit()) return;
+      clearHint();
+      const v = ev.ctrlKey ? (G.edges[e] === CROSS ? UNK : CROSS) : (G.edges[e] === LINE ? UNK : LINE);
+      const patch = [];
+      edgeSound(v, setEdge(patch, e, v));
+      if (!ev.ctrlKey && inside) cur = { r: nr, c: nc };
+      commit(patch);
+      return;
+    }
+    if (inside) { cur = { r: nr, c: nc }; renderBoard(); }
+  });
+  board.addEventListener('blur', () => board.classList.remove('kb'));
+  // al llegar con Tab se ve ya el cursor; con el ratón no
+  board.addEventListener('focus', () => { try { if (board.matches(':focus-visible')) board.classList.add('kb'); } catch (_) {} });
 
   function commit(patch) {
     if (!patch.length) { renderBoard(); return; }
@@ -541,7 +672,7 @@
     // the loop is traced with the fanfare, then the result (only if this game is still the one on screen)
     const wonG = G, dur = traceLoop();
     snd('win');
-    setTimeout(() => { if (G === wonG) $('winDlg').classList.add('show'); }, Math.max(700, dur + 150));
+    setTimeout(() => { if (G === wonG) openDlg('winDlg'); }, Math.max(700, dur + 150));
   }
   /** Win effect: an overlay path runs along the loop while the drawn lines and the inside wait dimmed.
    *  Pure decoration on top of the rendered board: a later renderBoard just drops it. Returns its length in ms. */
@@ -590,9 +721,9 @@
     board.querySelectorAll('rect.inside').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: dur + 300 }));
     return dur;
   }
-  $('winAgain').onclick = () => { $('winDlg').classList.remove('show'); go(G.level); };
-  $('winLevel').onclick = () => { $('winDlg').classList.remove('show'); openDrawer(); $('levels').closest('.sec').classList.remove('closed'); };
-  $('winClose').onclick = () => $('winDlg').classList.remove('show');
+  $('winAgain').onclick = () => { closeDlg('winDlg'); go(G.level); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); $('levels').closest('.sec').classList.remove('closed'); };
+  $('winClose').onclick = () => closeDlg('winDlg');
 
   // ── Side panel ──────────────────────────────────────────────────────────────────────────────────────
   function buildLevels() {
@@ -630,7 +761,8 @@
     }
     if (ok) showToast(t('copied') + ': ' + G.code);
   };
-  document.querySelectorAll('.sec-h').forEach((h) => { h.onclick = () => h.parentElement.classList.toggle('closed'); });
+  const secExp = (h) => h.setAttribute('aria-expanded', String(!h.parentElement.classList.contains('closed')));
+  document.querySelectorAll('.sec-h').forEach((h) => { secExp(h); h.onclick = () => { h.parentElement.classList.toggle('closed'); secExp(h); }; });
   document.querySelectorAll('.sw').forEach((s) => { s.onclick = () => { const S = settings(); S[s.dataset.k] = !S[s.dataset.k]; renderSettings(); renderBoard(); save(); }; });
   document.querySelectorAll('#errMode button').forEach((b) => { b.onclick = () => { settings().errMode = b.dataset.v; renderSettings(); renderBoard(); save(); }; });
   document.querySelectorAll('#themeSeg button').forEach((b) => { b.onclick = () => { settings().theme = b.dataset.v; renderSettings(); applyTheme(); save(); }; });
@@ -647,7 +779,7 @@
   $('restartBtn').onclick = restart;
   $('hintBtn').onclick = hintPress;
   $('pauseBtn').onclick = () => setPause(!paused);
-  $('resumeBtn').onclick = () => setPause(false);
+  $('resumeBtn').onclick = () => { setPause(false); board.focus({ preventScroll: true }); };   // el botón desaparece: el foco vuelve al tablero
   document.addEventListener('pointerdown', (e) => {
     if (toastKind === 'hint' && !e.target.closest('#toast, #hintBtn, #board')) clearHint();
   }, true);
@@ -666,7 +798,9 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'x') { crossMode = !crossMode; renderTools(); }
     else if (k === 'h') hintPress();
-    else if (k === 'p' || k === ' ') { e.preventDefault(); if (G && !G.done) setPause(!paused); }
+    else if (k === 'n') { if (!busy) requestNew(G ? G.level : uiLevel); }
+    // Espacio sobre un botón lo pulsa (teclado); solo pausa si el foco no está en un control
+    else if (k === 'p' || (k === ' ' && !e.target.closest('button, select'))) { e.preventDefault(); if (G && !G.done) setPause(!paused); }
   });
 
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
@@ -682,7 +816,7 @@
     uiLevel = statLevel = settings().level;
     const saved = me().game;
     if (saved && !saved.done && saved.clues && saved.solution && Array.isArray(saved.edges)) {
-      G = saved; derive();
+      G = saved; derive(); loadHistory();
       uiLevel = statLevel = G.level;
       renderAll();
     } else { renderAll(); go(uiLevel); }

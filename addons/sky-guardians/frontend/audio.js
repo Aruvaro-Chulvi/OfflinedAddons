@@ -11,6 +11,8 @@
    · Vibración del mando (Gamepad vibrationActuator), si el mando la tiene.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+import { firstPad } from "./controls.js";
+
 // Módulo de Offlined para la música del jugador (null si este Offlined no lo trae)
 const UM = import("/games-common/user-music.js?v=1.1.0").catch(() => null);
 
@@ -207,7 +209,7 @@ export function createAudio() {
 
   // ── Vibración del mando ──
   function rumble(strong, weak, ms) {
-    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g) : null;
+    const gp = firstPad();   // el mismo mando con el que se juega (con varios, antes podía vibrar otro)
     const a = gp && gp.vibrationActuator;
     if (a && a.playEffect) a.playEffect("dual-rumble", { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => { });
   }

@@ -22,6 +22,8 @@ window.MINES_I18N = {
     withHelp: "with help", boom: "Boom!", boomSub: "You stepped on a mine.", undoMove: "Undo that move", showBoard: "See the board",
     confirmNew: "The current game will be lost. Start another one?", yes: "Yes, start", no: "No", empty: "—",
     notNoGuess: "No guess-free board was found in time: you may have to guess once.",
+    confirmStreak: "Your streak of {n} will go back to 0.", cellLbl: "Row {r}, column {c}: {s}", cellHidden: "hidden", cellFlag: "flag", cellEmpty: "empty", cellMine: "mine",
+    keysHowto: "Arrows: move · Enter or Space: open (on a number: open around it) · F: flag · H: hint · N: new game · P: pause.",
     offlineStore: "Saved only in this browser (Offlined's storage is not available).",
   },
   es: {
@@ -46,6 +48,8 @@ window.MINES_I18N = {
     withHelp: "con ayuda", boom: "¡Boom!", boomSub: "Has pisado una mina.", undoMove: "Deshacer la jugada", showBoard: "Ver el tablero",
     confirmNew: "Se perderá la partida en curso. ¿Empezar otra?", yes: "Sí, empezar", no: "No", empty: "—",
     notNoGuess: "No se encontró a tiempo un tablero sin adivinar: quizá haya que adivinar alguna vez.",
+    confirmStreak: "Tu racha de {n} volverá a 0.", cellLbl: "Fila {r}, columna {c}: {s}", cellHidden: "oculta", cellFlag: "bandera", cellEmpty: "vacía", cellMine: "mina",
+    keysHowto: "Flechas: moverse · Intro o Espacio: descubrir (sobre un número: abre alrededor) · F: bandera · H: pista · N: nueva partida · P: pausa.",
     offlineStore: "Guardado solo en este navegador (el almacén de Offlined no está disponible).",
   },
   fr: {
@@ -70,6 +74,8 @@ window.MINES_I18N = {
     withHelp: "avec aide", boom: "Boum !", boomSub: "Vous avez marché sur une mine.", undoMove: "Annuler ce coup", showBoard: "Voir la grille",
     confirmNew: "La partie en cours sera perdue. En commencer une autre ?", yes: "Oui, commencer", no: "Non", empty: "—",
     notNoGuess: "Aucune grille sans hasard trouvée à temps : il faudra peut-être deviner une fois.",
+    confirmStreak: "Votre série de {n} repartira de 0.", cellLbl: "Ligne {r}, colonne {c} : {s}", cellHidden: "cachée", cellFlag: "drapeau", cellEmpty: "vide", cellMine: "mine",
+    keysHowto: "Flèches : se déplacer · Entrée ou Espace : ouvrir (sur un chiffre : ouvre autour) · F : drapeau · H : indice · N : nouvelle partie · P : pause.",
     offlineStore: "Enregistré seulement dans ce navigateur (le stockage d'Offlined n'est pas disponible).",
   },
   pt: {
@@ -94,6 +100,8 @@ window.MINES_I18N = {
     withHelp: "com ajuda", boom: "Bum!", boomSub: "Pisaste uma mina.", undoMove: "Desfazer a jogada", showBoard: "Ver o tabuleiro",
     confirmNew: "O jogo atual vai perder-se. Começar outro?", yes: "Sim, começar", no: "Não", empty: "—",
     notNoGuess: "Não se encontrou a tempo um tabuleiro sem adivinhar: talvez seja preciso adivinhar uma vez.",
+    confirmStreak: "A tua sequência de {n} volta a 0.", cellLbl: "Linha {r}, coluna {c}: {s}", cellHidden: "oculta", cellFlag: "bandeira", cellEmpty: "vazia", cellMine: "mina",
+    keysHowto: "Setas: mover · Enter ou Espaço: descobrir (num número: abre à volta) · F: bandeira · H: dica · N: novo jogo · P: pausa.",
     offlineStore: "Guardado só neste navegador (o armazenamento do Offlined não está disponível).",
   },
   it: {
@@ -118,6 +126,8 @@ window.MINES_I18N = {
     withHelp: "con aiuto", boom: "Bum!", boomSub: "Hai calpestato una mina.", undoMove: "Annulla la mossa", showBoard: "Vedi la griglia",
     confirmNew: "La partita in corso andrà persa. Iniziarne un'altra?", yes: "Sì, inizia", no: "No", empty: "—",
     notNoGuess: "Non è stata trovata in tempo una griglia senza azzardo: forse dovrai indovinare una volta.",
+    confirmStreak: "La tua serie di {n} tornerà a 0.", cellLbl: "Riga {r}, colonna {c}: {s}", cellHidden: "nascosta", cellFlag: "bandierina", cellEmpty: "vuota", cellMine: "mina",
+    keysHowto: "Frecce: muoversi · Invio o Spazio: scopri (su un numero: apre intorno) · F: bandierina · H: suggerimento · N: nuova partita · P: pausa.",
     offlineStore: "Salvato solo in questo browser (l'archivio di Offlined non è disponibile).",
   },
   de: {
@@ -142,6 +152,8 @@ window.MINES_I18N = {
     withHelp: "mit Hilfe", boom: "Bumm!", boomSub: "Du bist auf eine Mine getreten.", undoMove: "Zug zurücknehmen", showBoard: "Feld ansehen",
     confirmNew: "Das laufende Spiel geht verloren. Ein neues starten?", yes: "Ja, starten", no: "Nein", empty: "—",
     notNoGuess: "Kein Feld ohne Raten rechtzeitig gefunden: Vielleicht musst du einmal raten.",
+    confirmStreak: "Deine Serie von {n} fällt auf 0 zurück.", cellLbl: "Zeile {r}, Spalte {c}: {s}", cellHidden: "verdeckt", cellFlag: "Fahne", cellEmpty: "leer", cellMine: "Mine",
+    keysHowto: "Pfeile: bewegen · Eingabe oder Leertaste: aufdecken (auf einer Zahl: rundum aufdecken) · F: Fahne · H: Tipp · N: neues Spiel · P: Pause.",
     offlineStore: "Nur in diesem Browser gespeichert (der Speicher von Offlined ist nicht verfügbar).",
   },
   zh: {
@@ -166,6 +178,8 @@ window.MINES_I18N = {
     withHelp: "有帮助", boom: "砰！", boomSub: "你踩到了地雷。", undoMove: "撤销这一步", showBoard: "查看棋盘",
     confirmNew: "当前游戏将会丢失。开始新游戏吗？", yes: "是，开始", no: "否", empty: "—",
     notNoGuess: "未能及时找到无需猜测的棋盘：可能需要猜一次。",
+    confirmStreak: "你的 {n} 连胜将归零。", cellLbl: "第 {r} 行，第 {c} 列：{s}", cellHidden: "未翻开", cellFlag: "旗子", cellEmpty: "空白", cellMine: "地雷",
+    keysHowto: "方向键：移动 · 回车或空格：翻开（在数字上：翻开周围）· F：插旗 · H：提示 · N：新游戏 · P：暂停。",
     offlineStore: "仅保存在此浏览器中（Offlined 存储不可用）。",
   },
   hi: {
@@ -190,6 +204,8 @@ window.MINES_I18N = {
     withHelp: "मदद से", boom: "धमाका!", boomSub: "आपने माइन पर पैर रख दिया।", undoMove: "चाल वापस लें", showBoard: "बोर्ड देखें",
     confirmNew: "चल रहा खेल खो जाएगा। नया शुरू करें?", yes: "हाँ, शुरू करें", no: "नहीं", empty: "—",
     notNoGuess: "समय पर बिना अनुमान वाला बोर्ड नहीं मिला: शायद एक बार अनुमान लगाना पड़े।",
+    confirmStreak: "आपकी {n} की लगातार जीत 0 हो जाएगी।", cellLbl: "पंक्ति {r}, स्तंभ {c}: {s}", cellHidden: "छिपा", cellFlag: "झंडा", cellEmpty: "खाली", cellMine: "माइन",
+    keysHowto: "तीर: चलें · Enter या Space: खोलें (अंक पर: आसपास खोलें) · F: झंडा · H: संकेत · N: नया खेल · P: रोकें।",
     offlineStore: "केवल इस ब्राउज़र में सहेजा गया (Offlined का स्टोरेज उपलब्ध नहीं है)।",
   },
   ar: {
@@ -214,6 +230,8 @@ window.MINES_I18N = {
     withHelp: "بمساعدة", boom: "بوم!", boomSub: "دست على لغم.", undoMove: "التراجع عن النقلة", showBoard: "رؤية اللوحة",
     confirmNew: "ستضيع اللعبة الحالية. هل تبدأ لعبة أخرى؟", yes: "نعم، ابدأ", no: "لا", empty: "—",
     notNoGuess: "لم نجد في الوقت لوحة بلا تخمين: قد تحتاج إلى التخمين مرة.",
+    confirmStreak: "ستعود سلسلتك البالغة {n} إلى 0.", cellLbl: "الصف {r}، العمود {c}: {s}", cellHidden: "مخفية", cellFlag: "علم", cellEmpty: "فارغة", cellMine: "لغم",
+    keysHowto: "الأسهم: التنقل · Enter أو المسافة: كشف (على رقم: كشف ما حوله) · F: علم · H: تلميح · N: لعبة جديدة · P: إيقاف مؤقت.",
     offlineStore: "محفوظ في هذا المتصفح فقط (تخزين Offlined غير متاح).",
   },
   ru: {
@@ -238,6 +256,8 @@ window.MINES_I18N = {
     withHelp: "с помощью", boom: "Бум!", boomSub: "Вы наступили на мину.", undoMove: "Отменить ход", showBoard: "Посмотреть поле",
     confirmNew: "Текущая игра будет потеряна. Начать новую?", yes: "Да, начать", no: "Нет", empty: "—",
     notNoGuess: "Не удалось вовремя найти поле без угадывания: возможно, придётся угадать один раз.",
+    confirmStreak: "Ваша серия из {n} обнулится.", cellLbl: "Ряд {r}, столбец {c}: {s}", cellHidden: "закрыта", cellFlag: "флажок", cellEmpty: "пусто", cellMine: "мина",
+    keysHowto: "Стрелки: перемещение · Enter или пробел: открыть (на цифре: открыть вокруг) · F: флажок · H: подсказка · N: новая игра · P: пауза.",
     offlineStore: "Сохранено только в этом браузере (хранилище Offlined недоступно).",
   },
 };

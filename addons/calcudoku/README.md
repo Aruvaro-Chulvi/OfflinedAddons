@@ -44,7 +44,7 @@ of one cell just shows its number. Numbers may repeat inside a cage if they are 
 
 ### Keyboard
 
-`1`–`9` place a number · `Shift` + number adds a note · arrows move · `Backspace`/`Delete` erase · `N` notes ·
+`1`–`9` place a number · `Shift` + number (or `Alt` + number, on any keyboard) adds a note · arrows move · `Backspace`/`Delete` erase · `N` notes ·
 `H` hint · `P` or `Space` pause · `Ctrl+Z` / `Ctrl+Y` undo / redo · `Esc` closes.
 
 ## Where your data is

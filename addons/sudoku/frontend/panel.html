@@ -89,10 +89,10 @@
         <div class="opt"><span data-t="errMode"></span>
           <div class="seg" id="errMode"><button data-v="free" data-t="free"></button><button data-v="strict" data-t="strict"></button></div></div>
         <div class="help" data-t="errModeHelp"></div>
-        <div class="opt"><span data-t="hlPeers"></span><button class="sw" data-k="peers"></button></div>
-        <div class="opt"><span data-t="hlSame"></span><button class="sw" data-k="same"></button></div>
-        <div class="opt"><span data-t="autoclean"></span><button class="sw" data-k="autoclean"></button></div>
-        <div class="opt"><span data-t="showTimer"></span><button class="sw" data-k="timer"></button></div>
+        <div class="opt"><span data-t="hlPeers"></span><button class="sw" data-k="peers" role="switch" aria-checked="false"></button></div>
+        <div class="opt"><span data-t="hlSame"></span><button class="sw" data-k="same" role="switch" aria-checked="false"></button></div>
+        <div class="opt"><span data-t="autoclean"></span><button class="sw" data-k="autoclean" role="switch" aria-checked="false"></button></div>
+        <div class="opt"><span data-t="showTimer"></span><button class="sw" data-k="timer" role="switch" aria-checked="false"></button></div>
         <div class="opt"><span data-t="sound"></span>
           <div class="seg" id="soundSeg"><button data-v="off" data-t="soundOff"></button><button data-v="soft" data-t="soundSoft"></button><button data-v="normal" data-t="soundNormal"></button></div></div>
         <div class="opt"><span data-t="theme"></span>
@@ -114,7 +114,7 @@
     </div>
 
     <div class="board-wrap" id="boardWrap">
-      <div class="board" id="board"></div>
+      <div class="board" id="board" role="grid" tabindex="0"></div>
       <div class="cover" id="pauseCover" hidden>
         <svg class="i big"><use href="#i-pause"/></svg><div data-t="paused"></div>
         <button class="btn cta" id="resumeBtn"><svg class="i"><use href="#i-play"/></svg><span data-t="resume"></span></button>
@@ -137,13 +137,14 @@
     </div>
 
     <div class="toast" id="toast"><svg class="i"><use href="#i-bulb"/></svg><span class="t" id="toastTxt"></span><button id="toastBtn"></button></div>
+    <div class="sr-only" id="liveMsg" role="status" aria-live="polite"></div>
   </main>
 </div>
 
 <div class="overlay" id="winDlg">
-  <div class="dlg">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="trophy"><svg class="i"><use href="#i-trophy"/></svg></div>
-    <h2 data-t="solved"></h2>
+    <h2 id="winTitle" data-t="solved"></h2>
     <div class="lvl-t" id="winLvl"></div>
     <div class="rec" id="winRec" hidden><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg><span data-t="newRecord"></span></div>
     <div class="grid4">
@@ -158,8 +159,8 @@
 </div>
 
 <div class="overlay" id="confirmDlg">
-  <div class="dlg">
-    <p data-t="confirmNew"></p>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="confirmTxt">
+    <p id="confirmTxt" data-t="confirmNew"></p>
     <div class="row2"><button class="btn" id="confirmNo" data-t="no"></button><button class="btn cta" id="confirmYes" data-t="yes"></button></div>
   </div>
 </div>

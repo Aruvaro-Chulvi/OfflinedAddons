@@ -84,7 +84,13 @@ window.CALC_I18N = {
   "offlineStore": "Saved only in this browser (Offlined's storage is not available).",
   "appName": "Calcudoku",
   "size": "Size",
-  "rules": "Every row and column holds each number once; the numbers in a cage give its result with its operation."
+  "rules": "Every row and column holds each number once; the numbers in a cage give its result with its operation.",
+  "board": "Board",
+  "cellAria": "Row {r}, column {c}: {v}",
+  "cellEmpty": "empty",
+  "cellNotes": "notes {n}",
+  "cellWrong": "wrong",
+  "cellCage": "cage {t}"
  },
  "es": {
   "sound": "Sonido", "soundOff": "Apagado", "soundSoft": "Suave", "soundNormal": "Normal",
@@ -170,7 +176,13 @@ window.CALC_I18N = {
   "offlineStore": "Guardado solo en este navegador (el almacén de Offlined no está disponible).",
   "appName": "Calcudoku",
   "size": "Tamaño",
-  "rules": "Cada fila y columna lleva cada número una sola vez; los números de una jaula dan su resultado con su operación."
+  "rules": "Cada fila y columna lleva cada número una sola vez; los números de una jaula dan su resultado con su operación.",
+  "board": "Tablero",
+  "cellAria": "Fila {r}, columna {c}: {v}",
+  "cellEmpty": "vacía",
+  "cellNotes": "notas {n}",
+  "cellWrong": "incorrecta",
+  "cellCage": "jaula {t}"
  },
  "fr": {
   "sound": "Son", "soundOff": "Coupé", "soundSoft": "Doux", "soundNormal": "Normale",
@@ -256,7 +268,13 @@ window.CALC_I18N = {
   "offlineStore": "Enregistré seulement dans ce navigateur (le stockage d'Offlined n'est pas disponible).",
   "appName": "Calcudoku",
   "size": "Taille",
-  "rules": "Chaque ligne et colonne contient chaque chiffre une fois ; les chiffres d’une cage donnent son résultat avec son opération."
+  "rules": "Chaque ligne et colonne contient chaque chiffre une fois ; les chiffres d’une cage donnent son résultat avec son opération.",
+  "board": "Grille",
+  "cellAria": "Ligne {r}, colonne {c} : {v}",
+  "cellEmpty": "vide",
+  "cellNotes": "notes {n}",
+  "cellWrong": "erronée",
+  "cellCage": "cage {t}"
  },
  "pt": {
   "sound": "Som", "soundOff": "Desligado", "soundSoft": "Suave", "soundNormal": "Normal",
@@ -342,7 +360,13 @@ window.CALC_I18N = {
   "offlineStore": "Guardado só neste navegador (o armazenamento do Offlined não está disponível).",
   "appName": "Calcudoku",
   "size": "Tamanho",
-  "rules": "Cada linha e coluna leva cada número uma só vez; os números de uma jaula dão o seu resultado com a sua operação."
+  "rules": "Cada linha e coluna leva cada número uma só vez; os números de uma jaula dão o seu resultado com a sua operação.",
+  "board": "Tabuleiro",
+  "cellAria": "Linha {r}, coluna {c}: {v}",
+  "cellEmpty": "vazia",
+  "cellNotes": "notas {n}",
+  "cellWrong": "errada",
+  "cellCage": "jaula {t}"
  },
  "it": {
   "sound": "Suono", "soundOff": "Spento", "soundSoft": "Leggero", "soundNormal": "Normale",
@@ -428,7 +452,13 @@ window.CALC_I18N = {
   "offlineStore": "Salvato solo in questo browser (l'archivio di Offlined non è disponibile).",
   "appName": "Calcudoku",
   "size": "Dimensione",
-  "rules": "Ogni riga e colonna contiene ogni numero una volta; i numeri di una gabbia danno il suo risultato con la sua operazione."
+  "rules": "Ogni riga e colonna contiene ogni numero una volta; i numeri di una gabbia danno il suo risultato con la sua operazione.",
+  "board": "Griglia",
+  "cellAria": "Riga {r}, colonna {c}: {v}",
+  "cellEmpty": "vuota",
+  "cellNotes": "note {n}",
+  "cellWrong": "sbagliata",
+  "cellCage": "gabbia {t}"
  },
  "de": {
   "sound": "Ton", "soundOff": "Aus", "soundSoft": "Leise", "soundNormal": "Normal",
@@ -514,7 +544,13 @@ window.CALC_I18N = {
   "offlineStore": "Nur in diesem Browser gespeichert (der Speicher von Offlined ist nicht verfügbar).",
   "appName": "Calcudoku",
   "size": "Größe",
-  "rules": "Jede Zeile und Spalte enthält jede Zahl einmal; die Zahlen eines Käfigs ergeben mit seiner Rechenart das Ergebnis."
+  "rules": "Jede Zeile und Spalte enthält jede Zahl einmal; die Zahlen eines Käfigs ergeben mit seiner Rechenart das Ergebnis.",
+  "board": "Spielfeld",
+  "cellAria": "Zeile {r}, Spalte {c}: {v}",
+  "cellEmpty": "leer",
+  "cellNotes": "Notizen {n}",
+  "cellWrong": "falsch",
+  "cellCage": "Käfig {t}"
  },
  "zh": {
   "sound": "声音", "soundOff": "关闭", "soundSoft": "轻柔", "soundNormal": "正常",
@@ -600,7 +636,13 @@ window.CALC_I18N = {
   "offlineStore": "仅保存在此浏览器中（Offlined 存储不可用）。",
   "appName": "计算数独",
   "size": "尺寸",
-  "rules": "每行每列每个数字只出现一次；笼子里的数字通过其运算得到所示结果。"
+  "rules": "每行每列每个数字只出现一次；笼子里的数字通过其运算得到所示结果。",
+  "board": "盘面",
+  "cellAria": "第{r}行，第{c}列：{v}",
+  "cellEmpty": "空",
+  "cellNotes": "笔记 {n}",
+  "cellWrong": "错误",
+  "cellCage": "笼子 {t}"
  },
  "hi": {
   "sound": "ध्वनि", "soundOff": "बंद", "soundSoft": "धीमी", "soundNormal": "सामान्य",
@@ -686,7 +728,13 @@ window.CALC_I18N = {
   "offlineStore": "केवल इस ब्राउज़र में सहेजा गया (Offlined का स्टोरेज उपलब्ध नहीं है)।",
   "appName": "कैलकुडोकू",
   "size": "आकार",
-  "rules": "हर पंक्ति और स्तंभ में हर अंक एक बार आता है; पिंजरे के अंक उसकी संक्रिया से दिया गया परिणाम बनाते हैं।"
+  "rules": "हर पंक्ति और स्तंभ में हर अंक एक बार आता है; पिंजरे के अंक उसकी संक्रिया से दिया गया परिणाम बनाते हैं।",
+  "board": "बोर्ड",
+  "cellAria": "पंक्ति {r}, स्तंभ {c}: {v}",
+  "cellEmpty": "खाली",
+  "cellNotes": "नोट {n}",
+  "cellWrong": "गलत",
+  "cellCage": "पिंजरा {t}"
  },
  "ar": {
   "sound": "الصوت", "soundOff": "مطفأ", "soundSoft": "خافت", "soundNormal": "عادية",
@@ -772,7 +820,13 @@ window.CALC_I18N = {
   "offlineStore": "محفوظ في هذا المتصفح فقط (تخزين Offlined غير متاح).",
   "appName": "كالكودوكو",
   "size": "الحجم",
-  "rules": "يحتوي كل صف وعمود على كل رقم مرة واحدة؛ وأرقام القفص تعطي نتيجته بعمليته."
+  "rules": "يحتوي كل صف وعمود على كل رقم مرة واحدة؛ وأرقام القفص تعطي نتيجته بعمليته.",
+  "board": "اللوحة",
+  "cellAria": "الصف {r}، العمود {c}: {v}",
+  "cellEmpty": "فارغة",
+  "cellNotes": "ملاحظات {n}",
+  "cellWrong": "خاطئة",
+  "cellCage": "القفص {t}"
  },
  "ru": {
   "sound": "Звук", "soundOff": "Выкл.", "soundSoft": "Тихо", "soundNormal": "Обычно",
@@ -858,7 +912,13 @@ window.CALC_I18N = {
   "offlineStore": "Сохранено только в этом браузере (хранилище Offlined недоступно).",
   "appName": "Калькудоку",
   "size": "Размер",
-  "rules": "В каждой строке и столбце каждое число встречается один раз; числа клетки дают её результат указанным действием."
+  "rules": "В каждой строке и столбце каждое число встречается один раз; числа клетки дают её результат указанным действием.",
+  "board": "Поле",
+  "cellAria": "Строка {r}, столбец {c}: {v}",
+  "cellEmpty": "пусто",
+  "cellNotes": "заметки {n}",
+  "cellWrong": "ошибка",
+  "cellCage": "клетка {t}"
  }
 };
 
@@ -1004,7 +1064,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "If a cell has only one candidate left, that number goes there.",
   "hidden_single": "If a number fits in only one cell of a row or column, it must go there.",
   "cage": "Only some combinations of numbers give the cage's result with its operation; numbers that appear in none of them are ruled out.",
-  "cage_line": "If a cage must hold a number in its part inside one row or column, that number can't go elsewhere in that line.",
+  "cage_line": "If, in a row or column, a number fits only in cells of one cage, that cage must hold it there: its combinations that don't put it there are ruled out.",
   "naked_pair": "Two cells of the same row or column with the same two candidates: those numbers can't go elsewhere in that line.",
   "trial": "Try a number and follow its consequences; if they end in a contradiction, that number is wrong.",
   "hidden_pair": "If two numbers can only go in the same two cells of a row or column, those cells hold no other number.",
@@ -1017,7 +1077,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "Si a una casilla solo le queda un candidato, ese es su número.",
   "hidden_single": "Si un número solo cabe en una casilla de la fila o columna, tiene que ir ahí.",
   "cage": "Solo algunas combinaciones de números dan el resultado de la jaula con su operación; los que no aparecen en ninguna quedan descartados.",
-  "cage_line": "Si una jaula tiene que llevar un número en su parte dentro de una fila o columna, no puede ir en el resto de esa línea.",
+  "cage_line": "Si en una fila o columna un número solo cabe en casillas de una misma jaula, esa jaula lo lleva ahí: se descartan sus combinaciones que no lo pongan ahí.",
   "naked_pair": "Dos casillas de la misma fila o columna con los mismos dos candidatos: esos números no pueden ir en el resto de la línea.",
   "trial": "Prueba un número y sigue sus consecuencias; si acaban en contradicción, ese número no es.",
   "hidden_pair": "Si dos números solo pueden ir en las mismas dos casillas de una fila o columna, ahí no cabe otro número.",
@@ -1030,7 +1090,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "S’il ne reste qu’un candidat dans une case, c’est son chiffre.",
   "hidden_single": "Si un chiffre ne peut aller que dans une seule case de la ligne ou de la colonne, il va là.",
   "cage": "Seules certaines combinaisons de chiffres donnent le résultat de la cage avec son opération ; les chiffres absents de toutes sont exclus.",
-  "cage_line": "Si une cage doit contenir un chiffre dans sa partie située sur une ligne ou colonne, ce chiffre ne va pas ailleurs sur celle-ci.",
+  "cage_line": "Si, dans une ligne ou une colonne, un chiffre ne peut aller que dans des cases d'une même cage, cette cage le contient là : ses combinaisons qui ne l'y placent pas sont écartées.",
   "naked_pair": "Deux cases d’une même ligne ou colonne avec les deux mêmes candidats : ces chiffres ne vont pas ailleurs sur cette ligne.",
   "trial": "Essayez un chiffre et suivez ses conséquences ; si elles mènent à une contradiction, ce chiffre est faux.",
   "hidden_pair": "Si deux chiffres ne peuvent aller que dans les deux mêmes cases d’une ligne ou colonne, ces cases n’acceptent aucun autre chiffre.",
@@ -1043,7 +1103,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "Se numa casa só resta um candidato, esse é o seu número.",
   "hidden_single": "Se um número só cabe numa casa da linha ou coluna, tem de ir para lá.",
   "cage": "Só algumas combinações de números dão o resultado da jaula com a sua operação; os que não aparecem em nenhuma ficam excluídos.",
-  "cage_line": "Se uma jaula tem de levar um número na sua parte dentro de uma linha ou coluna, esse número não pode ir no resto dessa linha.",
+  "cage_line": "Se numa linha ou coluna um número só cabe em casas de uma mesma jaula, essa jaula leva-o aí: descartam-se as suas combinações que não o ponham aí.",
   "naked_pair": "Duas casas da mesma linha ou coluna com os mesmos dois candidatos: esses números não podem ir no resto da linha.",
   "trial": "Experimenta um número e segue as suas consequências; se acabarem numa contradição, esse número está errado.",
   "hidden_pair": "Se dois números só podem ir nas mesmas duas casas de uma linha ou coluna, aí não cabe outro número.",
@@ -1056,7 +1116,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "Se in una casella resta un solo candidato, quello è il suo numero.",
   "hidden_single": "Se un numero entra in una sola casella della riga o colonna, deve andare lì.",
   "cage": "Solo alcune combinazioni di numeri danno il risultato della gabbia con la sua operazione; i numeri che non compaiono in nessuna sono esclusi.",
-  "cage_line": "Se una gabbia deve contenere un numero nella sua parte dentro una riga o colonna, quel numero non può stare nel resto di quella linea.",
+  "cage_line": "Se in una riga o colonna un numero può stare solo in caselle di una stessa gabbia, quella gabbia lo contiene lì: si scartano le sue combinazioni che non ce lo mettono.",
   "naked_pair": "Due caselle della stessa riga o colonna con gli stessi due candidati: quei numeri non possono stare nel resto della linea.",
   "trial": "Prova un numero e seguine le conseguenze; se portano a una contraddizione, quel numero è sbagliato.",
   "hidden_pair": "Se due numeri possono andare solo nelle stesse due caselle di una riga o colonna, lì non entra altro numero.",
@@ -1069,7 +1129,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "Bleibt in einem Feld nur ein Kandidat übrig, ist das seine Zahl.",
   "hidden_single": "Passt eine Zahl nur in ein Feld der Zeile oder Spalte, gehört sie dorthin.",
   "cage": "Nur manche Zahlenkombinationen ergeben mit der Rechenart das Ergebnis des Käfigs; Zahlen, die in keiner vorkommen, fallen weg.",
-  "cage_line": "Muss ein Käfig eine Zahl in seinem Teil innerhalb einer Zeile oder Spalte enthalten, fällt sie im Rest dieser Linie weg.",
+  "cage_line": "Passt eine Zahl in einer Zeile oder Spalte nur in Zellen desselben Käfigs, muss dieser Käfig sie dort enthalten: seine Kombinationen, die sie nicht dorthin setzen, fallen weg.",
   "naked_pair": "Zwei Felder derselben Zeile oder Spalte mit denselben zwei Kandidaten: Diese Zahlen fallen im Rest der Linie weg.",
   "trial": "Probiere eine Zahl aus und verfolge die Folgen; enden sie in einem Widerspruch, ist die Zahl falsch.",
   "hidden_pair": "Können zwei Zahlen nur in denselben zwei Feldern einer Zeile oder Spalte stehen, passt dort keine andere Zahl.",
@@ -1082,7 +1142,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "如果某格只剩一个候选数，那就是它的数字。",
   "hidden_single": "如果某数字在行或列内只能填在一个格子里，就填在那里。",
   "cage": "只有部分数字组合能用笼子的运算得到其结果；不出现在任何组合中的数字被排除。",
-  "cage_line": "如果笼子在某行或列内的部分必须包含某数字，该行或列的其他格不能填它。",
+  "cage_line": "如果某数字在某行或列中只能填在同一个笼子的格子里，这个笼子就必须在那里包含它：排除该笼子中不把它放在那里的组合。",
   "naked_pair": "同一行或列中有两格的候选数都是相同的两个数，这两个数不能出现在该行或列的其他格。",
   "trial": "试填一个数字并推导下去；如果出现矛盾，这个数字就是错的。",
   "hidden_pair": "如果两个数字在某行或列中只能填在相同的两格，这两格就不能填其他数字。",
@@ -1095,7 +1155,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "अगर किसी खाने में सिर्फ़ एक विकल्प बचा है, तो वही उसका अंक है।",
   "hidden_single": "अगर कोई अंक पंक्ति या स्तंभ के सिर्फ़ एक खाने में आ सकता है, तो वह वहीं जाएगा।",
   "cage": "पिंजरे की संक्रिया से उसका परिणाम सिर्फ़ कुछ अंक-संयोजनों से बनता है; जो अंक किसी में नहीं आते, वे हट जाते हैं।",
-  "cage_line": "अगर किसी पिंजरे के किसी पंक्ति या स्तंभ वाले हिस्से में कोई अंक आना ही है, तो वह उस रेखा में बाकी जगह नहीं आ सकता।",
+  "cage_line": "अगर किसी पंक्ति या स्तंभ में कोई अंक केवल एक ही पिंजरे के खानों में आ सकता है, तो वह पिंजरा उसे वहीं रखेगा: उसके वे संयोजन हटा दिए जाते हैं जो उसे वहाँ नहीं रखते।",
   "naked_pair": "एक ही पंक्ति या स्तंभ के दो खानों में वही दो विकल्प हों, तो ये अंक उस रेखा में बाकी जगह नहीं आ सकते।",
   "trial": "कोई अंक आज़माएँ और उसके परिणाम देखें; अगर विरोधाभास निकले, तो वह अंक गलत है।",
   "hidden_pair": "अगर दो अंक किसी पंक्ति या स्तंभ के उन्हीं दो खानों में ही आ सकते हैं, तो उन खानों में कोई और अंक नहीं आएगा।",
@@ -1108,7 +1168,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "إذا بقي مرشح واحد فقط في خانة، فهو رقمها.",
   "hidden_single": "إذا كان رقم لا يناسب إلا خانة واحدة في الصف أو العمود، فمكانه هناك.",
   "cage": "بعض تركيبات الأرقام فقط تعطي نتيجة القفص بعمليته؛ والأرقام التي لا تظهر في أي منها مستبعدة.",
-  "cage_line": "إذا كان على قفص أن يحمل رقمًا في جزئه الواقع داخل صف أو عمود، فلا يوضع هذا الرقم في بقية ذلك الخط.",
+  "cage_line": "إذا كان رقم لا يمكن وضعه في صف أو عمود إلا في خانات قفص واحد، فعلى هذا القفص أن يحمله هناك: تُستبعد تركيباته التي لا تضعه هناك.",
   "naked_pair": "خانتان في الصف أو العمود نفسه لهما المرشحان نفسهما: لا يوضع هذان الرقمان في بقية الخط.",
   "trial": "جرّب رقمًا وتتبّع نتائجه؛ إن انتهت إلى تناقض، فهذا الرقم خاطئ.",
   "hidden_pair": "إذا كان رقمان لا يقعان إلا في الخانتين نفسيهما من صف أو عمود، فلا يوضع فيهما رقم آخر.",
@@ -1121,7 +1181,7 @@ window.CALC_TECH_DESC = {
   "naked_single": "Если в ячейке остался один кандидат, это и есть её число.",
   "hidden_single": "Если число подходит только в одну ячейку строки или столбца, оно стоит там.",
   "cage": "Лишь некоторые сочетания чисел дают результат клетки её действием; числа, которых нет ни в одном, исключаются.",
-  "cage_line": "Если клетка обязана содержать число в своей части внутри строки или столбца, в остальной части этой линии его нет.",
+  "cage_line": "Если в строке или столбце число может стоять только в ячейках одной клетки, эта клетка должна содержать его там: её комбинации, где его там нет, отбрасываются.",
   "naked_pair": "Две ячейки одной строки или столбца с одинаковыми двумя кандидатами: в остальных ячейках линии этих чисел нет.",
   "trial": "Попробуйте число и проследите следствия; если они ведут к противоречию, число неверно.",
   "hidden_pair": "Если два числа могут стоять только в одних и тех же двух ячейках строки или столбца, других чисел там нет.",

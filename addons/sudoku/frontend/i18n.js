@@ -24,6 +24,7 @@ window.SUDOKU_I18N = {
     another: "Another of this level", changeLevel: "Change level",
     confirmNew: "The current game will be lost. Start another one?", yes: "Yes, start", no: "No",
     errorsShort: "mistakes", empty: "—", offlineStore: "Saved only in this browser (Offlined's storage is not available).",
+    board: "Board", cellAria: "Row {r}, column {c}: {v}", cellEmpty: "empty", cellNotes: "notes {n}", cellWrong: "wrong",
   },
   es: {
     sound: "Sonido", soundOff: "Apagado", soundSoft: "Suave", soundNormal: "Normal",
@@ -49,6 +50,7 @@ window.SUDOKU_I18N = {
     another: "Otro del mismo nivel", changeLevel: "Cambiar de nivel",
     confirmNew: "Se perderá la partida en curso. ¿Empezar otra?", yes: "Sí, empezar", no: "No",
     errorsShort: "errores", empty: "—", offlineStore: "Guardado solo en este navegador (el almacén de Offlined no está disponible).",
+    board: "Tablero", cellAria: "Fila {r}, columna {c}: {v}", cellEmpty: "vacía", cellNotes: "notas {n}", cellWrong: "incorrecta",
   },
   fr: {
     sound: "Son", soundOff: "Coupé", soundSoft: "Doux", soundNormal: "Normale",
@@ -74,6 +76,7 @@ window.SUDOKU_I18N = {
     another: "Un autre de ce niveau", changeLevel: "Changer de niveau",
     confirmNew: "La partie en cours sera perdue. En commencer une autre ?", yes: "Oui, commencer", no: "Non",
     errorsShort: "erreurs", empty: "—", offlineStore: "Enregistré seulement dans ce navigateur (le stockage d'Offlined n'est pas disponible).",
+    board: "Grille", cellAria: "Ligne {r}, colonne {c} : {v}", cellEmpty: "vide", cellNotes: "notes {n}", cellWrong: "erronée",
   },
   pt: {
     sound: "Som", soundOff: "Desligado", soundSoft: "Suave", soundNormal: "Normal",
@@ -99,6 +102,7 @@ window.SUDOKU_I18N = {
     another: "Outro do mesmo nível", changeLevel: "Mudar de nível",
     confirmNew: "O jogo atual vai perder-se. Começar outro?", yes: "Sim, começar", no: "Não",
     errorsShort: "erros", empty: "—", offlineStore: "Guardado só neste navegador (o armazenamento do Offlined não está disponível).",
+    board: "Tabuleiro", cellAria: "Linha {r}, coluna {c}: {v}", cellEmpty: "vazia", cellNotes: "notas {n}", cellWrong: "errada",
   },
   it: {
     sound: "Suono", soundOff: "Spento", soundSoft: "Leggero", soundNormal: "Normale",
@@ -124,6 +128,7 @@ window.SUDOKU_I18N = {
     another: "Un altro di questo livello", changeLevel: "Cambia livello",
     confirmNew: "La partita in corso andrà persa. Iniziarne un'altra?", yes: "Sì, inizia", no: "No",
     errorsShort: "errori", empty: "—", offlineStore: "Salvato solo in questo browser (l'archivio di Offlined non è disponibile).",
+    board: "Griglia", cellAria: "Riga {r}, colonna {c}: {v}", cellEmpty: "vuota", cellNotes: "note {n}", cellWrong: "sbagliata",
   },
   de: {
     sound: "Ton", soundOff: "Aus", soundSoft: "Leise", soundNormal: "Normal",
@@ -149,6 +154,7 @@ window.SUDOKU_I18N = {
     another: "Noch eins dieser Stufe", changeLevel: "Stufe wechseln",
     confirmNew: "Das laufende Spiel geht verloren. Ein neues starten?", yes: "Ja, starten", no: "Nein",
     errorsShort: "Fehler", empty: "—", offlineStore: "Nur in diesem Browser gespeichert (der Speicher von Offlined ist nicht verfügbar).",
+    board: "Spielfeld", cellAria: "Zeile {r}, Spalte {c}: {v}", cellEmpty: "leer", cellNotes: "Notizen {n}", cellWrong: "falsch",
   },
   zh: {
     sound: "声音", soundOff: "关闭", soundSoft: "轻柔", soundNormal: "正常",
@@ -174,6 +180,7 @@ window.SUDOKU_I18N = {
     another: "再来一局同难度", changeLevel: "更换难度",
     confirmNew: "当前游戏将会丢失。开始新游戏吗？", yes: "是，开始", no: "否",
     errorsShort: "个错误", empty: "—", offlineStore: "仅保存在此浏览器中（Offlined 存储不可用）。",
+    board: "盘面", cellAria: "第{r}行，第{c}列：{v}", cellEmpty: "空", cellNotes: "笔记 {n}", cellWrong: "错误",
   },
   hi: {
     sound: "ध्वनि", soundOff: "बंद", soundSoft: "धीमी", soundNormal: "सामान्य",
@@ -199,6 +206,7 @@ window.SUDOKU_I18N = {
     another: "इसी स्तर का एक और", changeLevel: "स्तर बदलें",
     confirmNew: "चल रहा खेल खो जाएगा। नया शुरू करें?", yes: "हाँ, शुरू करें", no: "नहीं",
     errorsShort: "गलतियाँ", empty: "—", offlineStore: "केवल इस ब्राउज़र में सहेजा गया (Offlined का स्टोरेज उपलब्ध नहीं है)।",
+    board: "बोर्ड", cellAria: "पंक्ति {r}, स्तंभ {c}: {v}", cellEmpty: "खाली", cellNotes: "नोट {n}", cellWrong: "गलत",
   },
   ar: {
     sound: "الصوت", soundOff: "مطفأ", soundSoft: "خافت", soundNormal: "عادية",
@@ -224,6 +232,7 @@ window.SUDOKU_I18N = {
     another: "واحد آخر من هذا المستوى", changeLevel: "تغيير المستوى",
     confirmNew: "ستضيع اللعبة الحالية. هل تبدأ لعبة أخرى؟", yes: "نعم، ابدأ", no: "لا",
     errorsShort: "أخطاء", empty: "—", offlineStore: "محفوظ في هذا المتصفح فقط (تخزين Offlined غير متاح).",
+    board: "اللوحة", cellAria: "الصف {r}، العمود {c}: {v}", cellEmpty: "فارغة", cellNotes: "ملاحظات {n}", cellWrong: "خاطئة",
   },
   ru: {
     sound: "Звук", soundOff: "Выкл.", soundSoft: "Тихо", soundNormal: "Обычно",
@@ -249,6 +258,7 @@ window.SUDOKU_I18N = {
     another: "Ещё одно того же уровня", changeLevel: "Сменить уровень",
     confirmNew: "Текущая игра будет потеряна. Начать новую?", yes: "Да, начать", no: "Нет",
     errorsShort: "ошибок", empty: "—", offlineStore: "Сохранено только в этом браузере (хранилище Offlined недоступно).",
+    board: "Поле", cellAria: "Строка {r}, столбец {c}: {v}", cellEmpty: "пусто", cellNotes: "заметки {n}", cellWrong: "ошибка",
   },
 };
 

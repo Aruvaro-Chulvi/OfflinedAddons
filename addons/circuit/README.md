@@ -44,7 +44,10 @@ exactly two lines. You win when the loop is closed and every number is satisfied
 
 ### Keyboard
 
-`X` ✕ mode · `H` hint · `P` or `Space` pause · `Ctrl+Z` / `Ctrl+Y` undo / redo · `Esc` closes.
+`Arrows` move the cursor between dots · `Shift+arrow` draws or erases the line on that side (the cursor follows
+it) · `Ctrl+arrow` puts or removes the cross on that side · `X` ✕ mode · `H` hint · `N` new game · `P` or `Space`
+pause · `Ctrl+Z` / `Ctrl+Y` undo / redo · `Esc` closes. Undo, redo and the hint already counted are saved with the
+game (up to 200 moves).
 
 ## Where your data is
 
