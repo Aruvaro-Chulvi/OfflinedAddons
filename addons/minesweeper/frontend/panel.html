@@ -98,8 +98,11 @@
       <button class="icon-btn" id="pauseBtn" data-tt="pause"><svg class="i"><use href="#i-pause"/></svg></button>
     </div>
 
-    <div class="board-wrap" id="boardWrap">
-      <div class="board" id="board" role="grid"></div>
+    <!-- las tapas van fuera de la caja que se desplaza para cubrir siempre todo lo visible del tablero -->
+    <div class="board-box">
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board" role="grid"></div>
+      </div>
       <div class="cover" id="pauseCover" hidden>
         <svg class="i big"><use href="#i-pause"/></svg><div data-t="paused"></div>
         <button class="btn cta" id="resumeBtn"><svg class="i"><use href="#i-play"/></svg><span data-t="resume"></span></button>

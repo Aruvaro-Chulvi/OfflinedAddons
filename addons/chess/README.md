@@ -11,8 +11,8 @@ Chess against the computer inside Offlined, fully offline, with a chess engine w
   | Level | How the computer plays |
   |---|---|
   | Beginner | Looks one move ahead and sometimes picks a weaker move on purpose |
-  | Amateur | Thinks 2–3 moves ahead, with small, occasional slips |
-  | Advanced | Searches 4–6 moves ahead (about 1 second) and knows common openings |
+  | Amateur | Sees 1–2 moves per side (3 half-moves), with small, occasional slips |
+  | Advanced | Searches 3 moves per side (6 half-moves, about 1 second) and knows common openings |
   | Master | Searches as deep as it can in 2–3 seconds, no deliberate mistakes |
 
 - Play **White, Black or random**. The board turns to your side; **Flip** turns it at any time.

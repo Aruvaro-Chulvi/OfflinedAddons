@@ -408,13 +408,17 @@
   }
   function generateSync(level, seed) { const it = generate(level, seed); let r; while (!(r = it.next()).done); return r.value; }
 
+  // Códigos XXXX-XXXX: cifra del nivel + 7 caracteres base 32 (35 bits). La semilla ocupa 32 y los 3 altos llevan
+  // la versión del motor (1–7, cíclica). 0 = código antiguo sin versión: se toma como de la versión actual, como antes.
   const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const CODE_TAG = ((ENGINE_VERSION - 1) % 7) + 1;
   function encodeCode(level, seed) {
-    let s = '', n = seed >>> 0;
+    let s = '', n = CODE_TAG * 4294967296 + (seed >>> 0);
     for (let k = 0; k < 7; k++) { s = B32[n % 32] + s; n = Math.floor(n / 32); }
     const raw = String(level) + s;
     return raw.slice(0, 4) + '-' + raw.slice(4);
   }
+  /** {level, seed, tag, current}: tag = versión del código (0 = antiguo); current = false si es de otro motor. */
   function decodeCode(code) {
     const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
     if (raw.length !== 8) return null;
@@ -422,8 +426,8 @@
     if (!(level >= 1 && level <= 6)) return null;
     let n = 0;
     for (const ch of raw.slice(1)) { const k = B32.indexOf(ch); if (k < 0) return null; n = n * 32 + k; }
-    if (n > 0xffffffff) return null;
-    return { level, seed: n >>> 0 };
+    const tag = Math.floor(n / 4294967296);
+    return { level, seed: n >>> 0, tag, current: tag === 0 || tag === CODE_TAG };
   }
 
   // Exact count of solutions (tests only).

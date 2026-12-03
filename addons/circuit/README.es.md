@@ -34,7 +34,7 @@ que pasa tiene exactamente dos líneas. Ganas cuando el circuito está cerrado y
 - **Cada tablero es nuevo.** El generador hace crecer al azar una región sin agujeros (su borde es el circuito),
   escribe todos los números y quita números mientras un solucionador «humano» pueda terminarlo usando solo las
   técnicas del nivel. Resolverlo con deducciones correctas demuestra además que la solución es única.
-- **Códigos de partida** (`XXXX-XXXX`): el mismo código da siempre el mismo tablero.
+- **Códigos de partida** (`XXXX-XXXX`): el mismo código da siempre el mismo tablero. Los códigos llevan la versión del motor: uno de otra versión se reconoce y se avisa, en vez de dar otro tablero.
 - **Pistas en tres escalones**: la zona, luego la técnica (explicada en una frase) y al final las líneas o cruces
   que da. Una pista cuenta una sola vez por posición del tablero: volver a pedirla o pulsar **Más ayuda** no suma más.
 - **Errores**: *Libre* (por defecto; el addon avisa si un circuito cerrado no cumple los números) o *Estricto*

@@ -124,16 +124,16 @@ export function createStats() {
     ready,
     get user() { return user; },
     /** Mejor partida del perfil activo en esa dificultad (o en todas) */
-    best(diff, mode = "survival") {
-      const l = pool().filter(r => sameRules(r) && r.uid === user.id && modeOf(r) === mode && (mode === "daily" ? r.day === today() : !diff || r.diff === diff));
+    best(diff, mode = "survival", day = today()) {   // day: el de la diaria (la partida empezada antes de medianoche, su día)
+      const l = pool().filter(r => sameRules(r) && r.uid === user.id && modeOf(r) === mode && (mode === "daily" ? r.day === day : !diff || r.diff === diff));
       return l.reduce((b, r) => (!b || r.score > b.score ? r : b), null);
     },
     totals() { return tot(user.id); },
     achievements() { return achOf(user.id); },
     rank() { return rankFor(tot(user.id).bestWave); },
     /** Ranking: las mejores 10 de una dificultad; mine = solo del perfil activo */
-    top(diff, mine = false, mode = "survival") {
-      let l = pool().filter(r => sameRules(r) && modeOf(r) === mode && (mode === "daily" ? r.day === today() : r.diff === diff) && (!mine || r.uid === user.id));
+    top(diff, mine = false, mode = "survival", day = today()) {
+      let l = pool().filter(r => sameRules(r) && modeOf(r) === mode && (mode === "daily" ? r.day === day : r.diff === diff) && (!mine || r.uid === user.id));
       l.sort((a, b) => b.score - a.score || b.wave - a.wave);
       if (mode === "daily" && !mine) { const seen = new Set(); l = l.filter(r => !seen.has(r.uid) && seen.add(r.uid)); }   // diaria: la mejor de cada uno
       return l.slice(0, 10);
@@ -146,7 +146,7 @@ export function createStats() {
       const { hpLog, waveTimes, ...keep } = stats;   // la gráfica de la torre no se guarda (solo para los resultados)
       const run = { uid: user.id, name: user.name, date: new Date().toISOString(), ...extra, ...keep, rules: RULES };
       run.mode = modeOf(run);
-      const prevBest = this.best(run.diff, run.mode);
+      const prevBest = this.best(run.diff, run.mode, run.day || today());
       const T = tot(user.id), rank0 = rankFor(T.bestWave);
       T.games++; T.kills += run.kills; T.kits += run.kits; T.time += run.time;
       T.dodged = (T.dodged || 0) + (run.dodged || 0);
@@ -158,7 +158,7 @@ export function createStats() {
       keepBest(run);
       data.runs.push(run); if (data.runs.length > MAX_RUNS) data.runs.splice(0, data.runs.length - MAX_RUNS);
       const newAch = this.checkAch(run);
-      const place = this.top(run.diff, false, run.mode).indexOf(run) + 1;
+      const place = this.top(run.diff, false, run.mode, run.day || today()).indexOf(run) + 1;
       save();
       const rank1 = rankFor(T.bestWave);
       return { run, record: !prevBest || run.score > prevBest.score, prevBest, place, newAch, rankUp: rank1.id !== rank0.id ? rank1 : null };

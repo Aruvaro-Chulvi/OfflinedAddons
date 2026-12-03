@@ -194,8 +194,8 @@
     return [chars.slice(0, i).join(''), chars.slice(i).join('')];
   }
   // → {lines, fs}: tamaño que cabe en el ancho W; si hace falta bajar de un mínimo legible, dos líneas.
-  function captionLayout(cap, W, scale) {
-    const base = W * 0.075 * (scale || 1), minFs = W * 0.05, avail = W * 0.9;
+  function captionLayout(cap, W) {
+    const base = W * 0.075, minFs = W * 0.05, avail = W * 0.9;
     const one = textEm(cap);
     if (one * base <= avail) return { lines: [cap], fs: base };
     if (avail / one >= minFs) return { lines: [cap], fs: avail / one };
@@ -230,7 +230,7 @@
     const n = qr.size, m = Math.max(MARGIN_MIN, Math.min(MARGIN_MAX, d.margin == null ? 4 : d.margin | 0));
     const W = n + 2 * m;
     const cap = String(d.caption || '').trim();
-    const capL = cap ? captionLayout(cap, W, d.captionSize) : null;
+    const capL = cap ? captionLayout(cap, W) : null;
     const capFs = capL ? capL.fs : 0, capLh = capFs * 1.2;
     // una línea: el mismo alto de antes (1,9·fs); cada línea más suma su interlineado
     const capH = cap ? capFs * 1.9 + (capL.lines.length - 1) * capLh + (m < 2 ? capFs * 0.4 : 0) : 0;
@@ -271,7 +271,8 @@
     }
 
     const eyes = [[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => eyePaths(x + m, y + m, d.eyes || 'square'));
-    let defs = '', fill = fg;
+    // fill va tal cual en atributos: el color se escapa ya aquí (el degradado es una url(#id) propia)
+    let defs = '', fill = esc(fg);
     if (d.gradient && d.fg2) {
       const dir = d.gradDir || 'diag';
       const g = dir === 'radial'
@@ -285,7 +286,7 @@
     let out = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + n3(W) + ' ' + n3(H) + '"' +
       (px ? ' width="' + px + '" height="' + Math.round((px * H) / W) + '"' : '') + (body === 'square' ? ' shape-rendering="crispEdges"' : '') + '>';
     if (defs) out += '<defs>' + defs + '</defs>';
-    if (!d.transparent) out += '<rect width="' + n3(W) + '" height="' + n3(H) + '" fill="' + esc(bg) + '"' + (d.bgRound ? ' rx="' + n3(W * 0.06) + '"' : '') + '/>';
+    if (!d.transparent) out += '<rect width="' + n3(W) + '" height="' + n3(H) + '" fill="' + esc(bg) + '"/>';
     out += '<path fill="' + fill + '" d="' + p + '"/>';
     out += '<path fill="' + eyeFill + '" fill-rule="evenodd" shape-rendering="geometricPrecision" d="' + eyes.map((e) => e.frame).join('') + '"/>';
     out += '<path fill="' + eyeFill + '" shape-rendering="geometricPrecision" d="' + eyes.map((e) => e.ball).join('') + '"/>';
@@ -311,7 +312,7 @@
     if (cap) {
       // centro del bloque de texto en el hueco del pie; la primera línea sube medio interlineado por línea extra
       const cy = W - (m < 2 ? 0 : m * 0.45) + capH / 2 + capFs * 0.35 - (capL.lines.length - 1) * capLh / 2;
-      out += '<text x="' + n3(W / 2) + '" y="' + n3(cy) + '" text-anchor="middle" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-weight="600" font-size="' + n3(capFs) + '" fill="' + esc(d.captionColor || fg) + '">' +
+      out += '<text x="' + n3(W / 2) + '" y="' + n3(cy) + '" text-anchor="middle" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif" font-weight="600" font-size="' + n3(capFs) + '" fill="' + esc(fg) + '">' +
         capL.lines.map((l, i) => '<tspan x="' + n3(W / 2) + '"' + (i ? ' dy="' + n3(capLh) + '"' : '') + '>' + esc(l) + '</tspan>').join('') + '</text>';
     }
     out += '</svg>';

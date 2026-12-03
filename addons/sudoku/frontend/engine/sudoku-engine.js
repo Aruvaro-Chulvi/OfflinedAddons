@@ -690,12 +690,15 @@
     const st = mkState(g);
     if (isBroken(st.v, st.c)) return { solved: false, level: 0, broken: true };
     let level = 0, hardest = null, rating = 0, steps = 0, hard = 0, top = 0, sol = opts.solution || null;
+    let hardR = 0; // nota de la técnica más difícil dentro de su nivel (rating es el máximo de todo el tablero)
     while (!isSolved(st)) {
       if (maxLevel >= 8 && !sol) sol = solve(g);
       const s = nextStep(st, maxLevel, sol);
       if (!s) return { solved: false, level: maxLevel + 1, hardest, rating, steps };
       const lv = LEVEL_OF[s.id], r = ratingOf(s);
-      if (lv > level || (lv === level && r > rating)) { hardest = s.id; }
+      // Se compara con la nota de la técnica guardada, no con la máxima: una técnica de nivel bajo con nota alta
+      // (p. ej. cuarteto oculto, 5.4) impedía que otra más difícil del nivel superior pasara a ser «la más difícil».
+      if (lv > level || (lv === level && r > hardR)) { hardest = s.id; hardR = r; }
       level = Math.max(level, lv); rating = Math.max(rating, r);
       if (lv >= 5) hard++;
       if (lv === 8) top++;
@@ -826,14 +829,18 @@
   }
   function generateSync(level, seed) { const it = generate(level, seed); let r; while (!(r = it.next()).done); return r.value; }
 
-  // ── Game codes: level digit + 7 base-32 chars of the seed, shown as XXXX-XXXX ─────────────────────────
+  // ── Game codes: level digit + 7 base-32 chars, shown as XXXX-XXXX ─────────────────────────────────────
+  // Los 7 caracteres son 35 bits: la semilla ocupa 32 y los 3 altos llevan la versión del motor (1–7, cíclica).
+  // 0 en esos bits = código antiguo sin versión: se toma como de la versión actual, como antes, y da el mismo tablero.
   const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const CODE_TAG = ((ENGINE_VERSION - 1) % 7) + 1;
   function encodeCode(level, seed) {
-    let s = '', n = seed >>> 0;
+    let s = '', n = CODE_TAG * 4294967296 + (seed >>> 0);
     for (let k = 0; k < 7; k++) { s = B32[n % 32] + s; n = Math.floor(n / 32); }
     const raw = String(level) + s;
     return raw.slice(0, 4) + '-' + raw.slice(4);
   }
+  /** {level, seed, tag, current}: tag = versión del código (0 = antiguo); current = false si es de otro motor. */
   function decodeCode(code) {
     const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
     if (raw.length !== 8) return null;
@@ -841,8 +848,8 @@
     if (!(level >= 1 && level <= 8)) return null;
     let n = 0;
     for (const ch of raw.slice(1)) { const k = B32.indexOf(ch); if (k < 0) return null; n = n * 32 + k; }
-    if (n > 0xffffffff) return null;
-    return { level, seed: n >>> 0 };
+    const tag = Math.floor(n / 4294967296);
+    return { level, seed: n >>> 0, tag, current: tag === 0 || tag === CODE_TAG };
   }
 
   const api = {

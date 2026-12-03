@@ -24,6 +24,9 @@
     { id: "web",   icon: "globe",      steps: ["web1", "login"] },
   ];
   const FOLDER_ICONS = { video: "clapperboard", music: "music", images: "image", books: "library" };
+  // Nombre del usuario de la casa en cada idioma (el mismo que _LIB_NAMES de Offlined);
+  // si ya está configurado, manda el de Offlined (s.user: el idioma con que se creó)
+  const HOME_NAMES = { es: "Casa", en: "Home", fr: "Maison", pt: "Casa", it: "Casa", de: "Zuhause", zh: "家庭", hi: "घर", ar: "المنزل", ru: "Дом" };
 
   const LANG = (() => {
     const l = (new URLSearchParams(location.search).get("lang") || "en").slice(0, 2).toLowerCase();
@@ -121,7 +124,7 @@
     const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
     const r = await fetch(`/api/lanshare/${path}`, opt);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
+    if (!r.ok) { const e = new Error(j.detail || `HTTP ${r.status}`); e.status = r.status; throw e; }
     return j;
   }
   function errText(e) {
@@ -138,7 +141,7 @@
   }
 
   // ── Estado de la vista ──
-  const ui = { timer: null, st: null, info: null, lastErr: null, sig: "", tab: "tv", openDetails: new Set() };
+  const ui = { timer: null, st: null, info: null, lastErr: null, sig: "", tab: "tv", openDetails: new Set(), openedAt: null, first: true };
   try { ui.tab = localStorage.getItem("lnsTab") || "tv"; } catch {}
 
   function qrSvg(text) {
@@ -201,7 +204,7 @@
   }
 
   function renderNotInstalled(s) {
-    const user = { es: "Casa", en: "Home", fr: "Maison", pt: "Casa", it: "Casa", de: "Zuhause", zh: "家庭", hi: "घर", ar: "المنزل", ru: "Дом" }[lang()] || "Home";
+    const user = HOME_NAMES[lang()] || HOME_NAMES.en;
     const hero = `<section class="lns-card lns-hero">
         <div class="lns-hero-icon">${icon("tv")}</div>
         <div class="lns-hero-main">
@@ -267,7 +270,7 @@
 
   function renderInstalled(s) {
     const job = s.job || {};
-    const user = s.user || "Casa";
+    const user = s.user || HOME_NAMES[lang()] || HOME_NAMES.en;
     const addrs = (s.addresses || []).filter(a => !/\/\/127\./.test(a));
     const main = addrs[0] || "";
 
@@ -354,6 +357,15 @@
         ${s.offline_mode ? `<p class="lns-note lns-warn">${icon("shield")} ${esc(T("netOffline"))}</p>` : ""}
         ${s.internet_meta ? `<p class="lns-note">${esc(T("netKept"))}</p>` : ""}
       </div>`;
+    // LAN-S11: permitir descargar los archivos originales desde las apps (Offlined 4 con el motor de la ronda 3)
+    const dlBlock = "allow_download" in s ? `<div class="lns-sub">
+        <div class="lns-net-head">
+          <h4 class="lns-sub-title">${icon("download")} ${esc(T("dlTitle"))}</h4>
+          <label class="lns-net-toggle"><span>${esc(s.allow_download ? T("netOn") : T("netOff"))}</span>
+            <input type="checkbox" class="lns-switch lns-switch--inline" data-lns-dl ${s.allow_download ? "checked" : ""} ${dis}></label>
+        </div>
+        <p class="lns-note">${esc(T(s.allow_download ? "dlDescOn" : "dlDescOff", { user }))}</p>
+      </div>` : "";
     const nets = s.trusted_nets || [];
     const curKey = s.net && s.net.key;
     const netsBlock = "trusted_nets" in s ? `<div class="lns-sub">
@@ -375,6 +387,7 @@
       ${netsBlock}
       ${mvBlock}
       ${netBlock}
+      ${dlBlock}
       <dl class="lns-dl">
         <dt>${esc(T("version"))}</dt><dd>Jellyfin ${esc(s.version || "")}</dd>
         <dt>${esc(T("used"))}</dt><dd>${esc(used)}</dd>
@@ -409,8 +422,14 @@
     const s = ui.st;
     if (!s) return;
     const job = s.job || {};
-    if (job.error && job.error !== ui.lastErr && job.error !== "cancelled") say(errText(job.error), 6000);
-    ui.lastErr = job.error;
+    // Un error de antes de abrir el panel (p. ej. de ayer) no se enseña (LAN-B10):
+    // Offlined apunta su hora (error_at); uno antiguo sin ella, se da por visto al abrir
+    const stale = job.error && ("error_at" in job ? job.error_at < ui.openedAt : ui.first);
+    // con la hora, el mismo error repetido en otro intento también se avisa
+    const errKey = job.error ? job.error + "@" + (job.error_at || "") : null;
+    if (job.error && !stale && errKey !== ui.lastErr && job.error !== "cancelled") say(errText(job.error), 6000);
+    ui.lastErr = errKey;
+    ui.first = false;
     if (ui.updating && !job.active) { ui.updating = false; if (!job.error) say(T("updated", { v: s.version }), 6000); ui.upd = null; }
     if (ui.fwing && !job.active) { ui.fwing = false; if (!job.error) say(T("fwDone"), 5000); }
     if (ui.repairing && !job.active) { ui.repairing = false; if (!job.error) say(T("repaired", { user: s.user || "" }), 5000); }
@@ -420,7 +439,7 @@
     const sig = JSON.stringify([s.installed, s.running, s.folders, s.addresses, s.version, s.partial_bytes,
       job.active, job.phase, !!job.bytes_total, job.can_cancel, s.crashed, ui.tab, ui.info && ui.info.t0,
       s.internet_meta, s.offline_mode, s.movies_dir, s.shows_dir, s.pin, s.pin_pending, s.enabled, s.held,
-      JSON.stringify(s.net), JSON.stringify(s.firewall), JSON.stringify(s.trusted_nets), JSON.stringify(ui.upd), ui.checking]);
+      JSON.stringify(s.net), JSON.stringify(s.firewall), JSON.stringify(s.trusted_nets), JSON.stringify(ui.upd), ui.checking, s.allow_download]);
     if (force || sig !== ui.sig) {
       ui.sig = sig;
       const body = $("lanShareBody");
@@ -437,9 +456,27 @@
 
   async function refresh() {
     clearTimeout(ui.timer);
-    try { ui.st = await api("status"); render(); } catch { /* Offlined reiniciándose */ }
+    ui.timer = null;
+    try {
+      const s = await api("status");
+      if (ui.openedAt == null) ui.openedAt = typeof s.now === "number" ? s.now : 0;
+      ui.st = s;
+      render();
+    } catch (e) {
+      // Offlined sin el motor (anterior a la 4): /status no existe y antes giraba para siempre
+      if (e && e.status === 404 && !ui.st) { noEngine(); return; }
+      /* si no, Offlined reiniciándose */
+    }
+    if (document.hidden) return;   // con el panel oculto no se pregunta; se sigue al volver
     ui.timer = setTimeout(refresh, ui.st && ui.st.job && ui.st.job.active ? 1000 : 4000);
   }
+  function noEngine() {
+    $("lanShareBody").innerHTML = `<div class="lns-wrap"><section class="lns-card"><p class="lns-note lns-warn">${icon("triangle-alert")} ${esc(T("e_no_engine"))}</p></section></div>`;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { clearTimeout(ui.timer); ui.timer = null; }
+    else if (!ui.timer) refresh();
+  });
 
   async function act(fn) {
     try {
@@ -510,7 +547,6 @@
       return act(async () => { const j = await api("pin", { pin: "" }); if (j.ok) say(T("pinRemoved")); return j; });
     }
     if (a === "repair") {
-      const user = (ui.st && ui.st.user) || "";
       return act(async () => { const j = await api("repair", { lang: lang() }); if (j.ok) ui.repairing = true; return j; });
     }
     if (a === "uninstall") {
@@ -544,6 +580,13 @@
         if (j.ok && on && ui.st && ui.st.running) say(T("netOnToast"), 5000);
         return j;
       });
+    }
+    // «Avanzado» → descargar los archivos originales (LAN-S11)
+    const dl = e.target.closest("[data-lns-dl]");
+    if (dl) {
+      const on = dl.checked;
+      if (guard()) { dl.checked = !on; return; }
+      return act(() => api("download-originals", { on }));
     }
     const cb = e.target.closest("[data-lns-folder]");
     if (!cb) return;

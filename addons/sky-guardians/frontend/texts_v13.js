@@ -14,6 +14,7 @@ export const V13 = {
     trCw: "Entre oleadas, {k} llama ya a la siguiente: ganas puntos por cada segundo de respiro que te ahorras. Pulsa {k} para probarlo.",
     trainingDesc: "Unos 3 minutos: volar, acelerar y frenar, las dos armas, la racha, fijar objetivos, bengalas, reparar la torre con un kit, las ventajas y llamar a la oleada. Los blancos no disparan.",
     rankRules: "Ranking desde la versión 1.4 (cambian la racha, las últimas oleadas, el jefe y el bonus de la torre): las partidas de antes siguen en el historial y en tus logros, pero no se comparan aquí.",
+    streakShot: "Racha perdida: te han derribado", streakCrash: "Racha perdida: te has estrellado",   // racha perdida al caer (comboLost es la del reloj)
   },
   en: {
     setCalm: "Reduce effects", calmNo: "No", calmYes: "Yes",
@@ -25,6 +26,7 @@ export const V13 = {
     trCw: "Between waves, {k} calls the next one now: you earn points for every second of break you skip. Press {k} to try it.",
     trainingDesc: "About 3 minutes: flying, speeding up and slowing down, both weapons, the streak, locking targets, flares, repairing the tower with a kit, upgrades and calling the wave. Targets don't shoot back.",
     rankRules: "Rankings since version 1.4 (new streak, final waves, boss and tower bonus): older games stay in your history and achievements, but are not compared here.",
+    streakShot: "Streak lost: you were shot down", streakCrash: "Streak lost: you crashed",   // racha perdida al caer (comboLost es la del reloj)
   },
   fr: {
     setCalm: "Réduire les effets", calmNo: "Non", calmYes: "Oui",
@@ -36,6 +38,7 @@ export const V13 = {
     trCw: "Entre les vagues, {k} appelle tout de suite la suivante : tu gagnes des points pour chaque seconde de pause économisée. Appuie sur {k} pour essayer.",
     trainingDesc: "Environ 3 minutes : voler, accélérer et freiner, les deux armes, la série, verrouiller des cibles, les leurres, réparer la tour avec un kit, les avantages et appeler la vague. Les cibles ne tirent pas.",
     rankRules: "Classement depuis la version 1.4 (nouvelles règles de série, dernières vagues, boss et bonus de la tour) : les parties d'avant restent dans l'historique et tes succès, mais ne sont pas comparées ici.",
+    streakShot: "Série perdue : tu as été abattu", streakCrash: "Série perdue : tu t'es écrasé",   // racha perdida al caer (comboLost es la del reloj)
   },
   pt: {
     setCalm: "Reduzir efeitos", calmNo: "Não", calmYes: "Sim",
@@ -47,6 +50,7 @@ export const V13 = {
     trCw: "Entre vagas, {k} chama já a seguinte: ganha pontos por cada segundo de intervalo que poupa. Prima {k} para experimentar.",
     trainingDesc: "Cerca de 3 minutos: voar, acelerar e travar, as duas armas, a sequência, fixar alvos, chamarizes, reparar a torre com um kit, as vantagens e chamar a vaga. Os alvos não disparam.",
     rankRules: "Ranking desde a versão 1.4 (novas regras de sequência, últimas vagas, chefe e bónus da torre): as partidas anteriores ficam no histórico e nas conquistas, mas não se comparam aqui.",
+    streakShot: "Série perdida: foi abatido", streakCrash: "Série perdida: despenhou-se",   // racha perdida al caer (comboLost es la del reloj)
   },
   it: {
     setCalm: "Riduci effetti", calmNo: "No", calmYes: "Sì",
@@ -58,6 +62,7 @@ export const V13 = {
     trCw: "Tra un'ondata e l'altra, {k} chiama subito la successiva: guadagni punti per ogni secondo di pausa risparmiato. Premi {k} per provare.",
     trainingDesc: "Circa 3 minuti: volare, accelerare e frenare, le due armi, la serie, agganciare bersagli, i flare, riparare la torre con un kit, i vantaggi e chiamare l'ondata. I bersagli non sparano.",
     rankRules: "Classifica dalla versione 1.4 (nuove regole per serie, ultime ondate, boss e bonus della torre): le partite precedenti restano nella cronologia e negli obiettivi, ma qui non si confrontano.",
+    streakShot: "Serie persa: sei stato abbattuto", streakCrash: "Serie persa: ti sei schiantato",   // racha perdida al caer (comboLost es la del reloj)
   },
   de: {
     setCalm: "Effekte reduzieren", calmNo: "Nein", calmYes: "Ja",
@@ -69,6 +74,7 @@ export const V13 = {
     trCw: "Zwischen den Wellen ruft {k} die nächste sofort: Du bekommst Punkte für jede gesparte Sekunde Pause. Drück {k}, um es zu probieren.",
     trainingDesc: "Etwa 3 Minuten: fliegen, beschleunigen und bremsen, beide Waffen, die Serie, Ziele erfassen, Täuschkörper, den Turm mit einem Kit reparieren, Vorteile und die Welle rufen. Die Ziele schießen nicht.",
     rankRules: "Rangliste seit Version 1.4 (neue Regeln für Serie, letzte Wellen, Boss und Turmbonus): ältere Spiele bleiben im Verlauf und in den Erfolgen, werden hier aber nicht verglichen.",
+    streakShot: "Serie verloren: Du wurdest abgeschossen", streakCrash: "Serie verloren: Du bist abgestürzt",   // racha perdida al caer (comboLost es la del reloj)
   },
   zh: {
     setCalm: "减弱特效", calmNo: "否", calmYes: "是",
@@ -80,6 +86,7 @@ export const V13 = {
     trCw: "两波之间，按 {k} 立即呼叫下一波：每省下一秒休整都能得分。按 {k} 试试。",
     trainingDesc: "约 3 分钟：飞行、加速与减速、两种武器、连击、锁定目标、干扰弹、用维修包修塔、强化以及呼叫下一波。靶机不会开火。",
     rankRules: "1.4 版起的排行榜（连击、最后几波、头目和塔奖励规则已更新）：之前的对局仍保留在历史记录和成就中，但不在此比较。",
+    streakShot: "连击中断：你被击落了", streakCrash: "连击中断：你坠毁了",   // racha perdida al caer (comboLost es la del reloj)
   },
   hi: {
     setCalm: "इफ़ेक्ट कम करें", calmNo: "नहीं", calmYes: "हाँ",
@@ -91,6 +98,7 @@ export const V13 = {
     trCw: "लहरों के बीच {k} अगली लहर तुरंत बुलाता है: बचाए गए हर सेकंड के अंक मिलते हैं। आज़माने के लिए {k} दबाएँ।",
     trainingDesc: "लगभग 3 मिनट: उड़ना, तेज़ और धीमा होना, दोनों हथियार, लगातार गिराना, निशाना लॉक करना, फ़्लेयर, किट से टावर की मरम्मत, बढ़त और लहर बुलाना। निशाने गोली नहीं चलाते।",
     rankRules: "संस्करण 1.4 से रैंकिंग (लगातार गिराने, आख़िरी लहरों, बॉस और टावर बोनस के नए नियम): पुराने खेल इतिहास और उपलब्धियों में रहते हैं, पर यहाँ उनकी तुलना नहीं होती।",
+    streakShot: "सिलसिला टूटा: आपको मार गिराया गया", streakCrash: "सिलसिला टूटा: आपका विमान दुर्घटनाग्रस्त हो गया",   // racha perdida al caer (comboLost es la del reloj)
   },
   ar: {
     setCalm: "تخفيف المؤثرات", calmNo: "لا", calmYes: "نعم",
@@ -102,6 +110,7 @@ export const V13 = {
     trCw: "بين الموجات، يستدعي {k} الموجة التالية فورًا: تكسب نقاطًا عن كل ثانية استراحة توفّرها. اضغط {k} لتجربته.",
     trainingDesc: "نحو 3 دقائق: الطيران، التسارع والإبطاء، السلاحان، السلسلة، تثبيت الأهداف، المشاعل، إصلاح البرج بعدّة، المزايا واستدعاء الموجة. الأهداف لا تطلق النار.",
     rankRules: "الترتيب منذ الإصدار 1.4 (قواعد جديدة للسلسلة والموجات الأخيرة والزعيم ومكافأة البرج): تبقى المباريات السابقة في السجل والإنجازات، لكنها لا تُقارن هنا.",
+    streakShot: "ضاعت السلسلة: أُسقطت طائرتك", streakCrash: "ضاعت السلسلة: تحطمت طائرتك",   // racha perdida al caer (comboLost es la del reloj)
   },
   ru: {
     setCalm: "Меньше эффектов", calmNo: "Нет", calmYes: "Да",
@@ -113,5 +122,6 @@ export const V13 = {
     trCw: "Между волнами {k} сразу вызывает следующую: очки за каждую сэкономленную секунду передышки. Нажми {k}, чтобы попробовать.",
     trainingDesc: "Около 3 минут: полёт, ускорение и торможение, оба оружия, серия, захват целей, ловушки, ремонт башни набором, улучшения и вызов волны. Мишени не стреляют.",
     rankRules: "Рейтинг с версии 1.4 (новые правила серии, последних волн, босса и бонуса башни): прежние игры остаются в истории и достижениях, но здесь не сравниваются.",
+    streakShot: "Серия прервана: тебя сбили", streakCrash: "Серия прервана: ты разбился",   // racha perdida al caer (comboLost es la del reloj)
   },
 };

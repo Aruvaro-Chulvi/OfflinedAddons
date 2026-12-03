@@ -42,7 +42,9 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
+    // solo Offlined (mismo origen) puede cambiar el tema; cualquier otra ventana se ignora
+    if (e.origin !== location.origin) return;
+    if (e.data && e.data.type === 'theme' &&(e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
 
@@ -412,7 +414,9 @@
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const max = 240, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      // 512 px: a 240 el logo se pixelaba en un PNG de 2048. El peso ya no se multiplica (biblioteca de
+      // logos: cada imagen se guarda una vez). Los logos guardados antes siguen igual, solo más pequeños.
+      const max = 512, k =Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -479,7 +483,8 @@
       lastInfo = null;
       box.hidden = true; emp.hidden = false;
       emp.classList.toggle('err', !!r.tooLong);
-      $('qrEmptyTxt').textContent = r.tooLong ? t('tooLong') : t('empty');
+      // con logo la corrección está fijada en H: proponer bajarla no serviría de nada
+      $('qrEmptyTxt').textContent = r.tooLong ? t(cur.design.logo ? 'tooLongLogo' : 'tooLong') : t('empty');
       $('qrInfo').textContent = '';
       exp.forEach((id) => { $(id).disabled = true; });
       updateCount();
@@ -497,8 +502,12 @@
     $('qrInfo').title = t('minPrint', { cm: cm.toLocaleString(lang) });
     const c = R.contrast(d);
     const warn = (txt) => { const w = document.createElement('div'); w.className = 'warn'; w.innerHTML = '<svg class="i"><use href="#i-alert"/></svg>'; const s = document.createElement('span'); s.textContent = txt; w.append(s); warns.append(w); };
-    if (c.inverted) warn(t('warnInverted'));
-    else if (c.ratio < 3.2) warn(t('warnContrast'));
+    // Fondo transparente: no hay fondo propio, así que el contraste depende de la superficie donde se ponga
+    // (se mide contra blanco solo para avisar de puntos demasiado claros). Con logo el código ya ha perdido
+    // módulos, así que se pide más contraste antes de darlo por bueno.
+    if (d.transparent) warn(t('warnTransparent'));
+    if (c.inverted && !d.transparent) warn(t('warnInverted'));
+    else if (c.ratio < (d.logo ? 4.5 : 3.2)) warn(t(d.logo ? 'warnContrastLogo' : 'warnContrast'));
     if ((d.margin == null ? 4 : d.margin) < 2) warn(t('warnMargin'));
     const tip = document.createElement('div'); tip.className = 'info'; tip.textContent = t('minPrint', { cm: cm.toLocaleString(lang) }); warns.append(tip);
     updateCount();
@@ -516,6 +525,9 @@
       const j = await r.json();
       toast(t('savedTo', { f: j.name || filename }));
     } catch (_) {
+      // Dentro de Offlined el iframe no tiene allow-downloads: el enlace de descarga no hace nada y decir
+      // «Descargado» sería mentira. Solo se intenta fuera de Offlined (panel abierto suelto en un navegador).
+      if (window.parent !== window) { toast(t('saveFail'), true); return; }
       try {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = filename;
@@ -609,11 +621,19 @@
   // ── Top bar & sidebar actions ───────────────────────────────────────────────────────────────────────
   $('nameIn').oninput = () => { cur.name = $('nameIn').value; touch(); };
   $('newBtn').onclick = () => open(newItem(cur ? cur.type : 'url'));
+  // «X» → «X (2)», y duplicar «X (2)» da «X (3)» (no «X (2) (2)»): el primer número libre entre los QR del usuario
+  function copyName(name) {
+    const base = name.replace(/\s*\((\d+)\)$/, '');
+    const used = new Set(me().items.map((it) => displayName(it)));
+    let n = 2;
+    while (used.has(base + ' (' + n + ')')) n++;
+    return base + ' (' + n + ')';
+  }
   $('dupBtn').onclick = () => {
     if (!cur || !inList(cur)) return;
     const c = JSON.parse(JSON.stringify(cur));
     c.id = newId(); c.created = c.updated = Date.now();
-    c.name = displayName(cur) + ' (2)';
+    c.name = copyName(displayName(cur));
     me().items.unshift(c);
     save(); open(c);
   };

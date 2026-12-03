@@ -38,18 +38,25 @@
   const ZS_LO = zr(), ZS_HI = zr();
 
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  // Capacidad inicial de la pila de jugadas (partida + búsqueda). Crece sola: una partida muy larga más la
+  // búsqueda (hasta ~130 medias jugadas más) no puede salirse de los arrays tipados (que fallarían en silencio).
   const MAXPLY = 1024;
 
   // ── Position ──────────────────────────────────────────────────────────────────────────────────────────
   function Position(fen) {
     this.board = new Int8Array(128);
     this.king = new Int32Array(2);
-    this.sMove = new Int32Array(MAXPLY); this.sCap = new Int8Array(MAXPLY); this.sCastle = new Int8Array(MAXPLY);
-    this.sEp = new Int16Array(MAXPLY); this.sHalf = new Int16Array(MAXPLY);
-    this.hLo = new Int32Array(MAXPLY + 1); this.hHi = new Int32Array(MAXPLY + 1);
+    this.allocStack(MAXPLY);
     this.setFen(fen || START_FEN);
   }
   const PP = Position.prototype;
+  /** Crea (o agranda, conservando lo guardado) las pilas indexadas por ply. */
+  PP.allocStack = function (n) {
+    const grow = (Ctor, old, len) => { const a = new Ctor(len); if (old) a.set(old); return a; };
+    this.sMove = grow(Int32Array, this.sMove, n); this.sCap = grow(Int8Array, this.sCap, n); this.sCastle = grow(Int8Array, this.sCastle, n);
+    this.sEp = grow(Int16Array, this.sEp, n); this.sHalf = grow(Int16Array, this.sHalf, n);
+    this.hLo = grow(Int32Array, this.hLo, n + 1); this.hHi = grow(Int32Array, this.hHi, n + 1);
+  };
 
   PP.setFen = function (fen) {
     const [bd, side, cas, ep, half, full] = fen.trim().split(/\s+/);
@@ -195,6 +202,7 @@
     const b = this.board, from = mFrom(m), to = mTo(m), promo = mPromo(m), fl = mFlag(m);
     const us = this.side, p = b[from];
     const ply = this.ply;
+    if (ply >= this.sMove.length) this.allocStack(this.sMove.length * 2); // sin hueco: se agranda antes de escribir
     this.sMove[ply] = m; this.sCastle[ply] = this.castle; this.sEp[ply] = this.ep; this.sHalf[ply] = this.half;
     let cap = 0, capSq = to;
     if (fl & FLAG_EP) { capSq = to + (us === WHITE ? -16 : 16); cap = b[capSq]; b[capSq] = 0; }
@@ -227,6 +235,7 @@
     return true;
   };
   PP.unmake = function () {
+    if (this.ply <= 0) return; // nada que deshacer: no leer fuera de la pila
     const ply = --this.ply;
     const m = this.sMove[ply], b = this.board, from = mFrom(m), to = mTo(m), promo = mPromo(m), fl = mFlag(m);
     this.side ^= 1;
@@ -248,6 +257,7 @@
   };
   PP.makeNull = function () {
     const ply = this.ply;
+    if (ply >= this.sMove.length) this.allocStack(this.sMove.length * 2);
     this.sMove[ply] = 0; this.sEp[ply] = this.ep; this.sHalf[ply] = this.half; this.sCastle[ply] = this.castle; this.sCap[ply] = 0;
     if (this.ep >= 0) { this.lo ^= ZE_LO[this.ep & 7]; this.hi ^= ZE_HI[this.ep & 7]; }
     this.ep = -1; this.half = 0;
@@ -255,6 +265,7 @@
     this.ply = ply + 1; this.hLo[this.ply] = this.lo; this.hHi[this.ply] = this.hi;
   };
   PP.unmakeNull = function () {
+    if (this.ply <= 0) return;
     const ply = --this.ply;
     this.side ^= 1; this.ep = this.sEp[ply]; this.half = this.sHalf[ply];
     this.lo = this.hLo[ply]; this.hi = this.hHi[ply];
@@ -767,7 +778,9 @@
     let txt = '';
     const sans = [];
     for (const u of uciList) { const m = pos.fromUci(u); if (!m) break; sans.push(pos.san(m)); pos.make(m); }
-    for (const k of ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result']) txt += `[${k} "${(tags && tags[k]) || (k === 'Result' ? '*' : '?')}"]\n`;
+    // valores de etiqueta: la norma PGN pide escapar \ y " (un nombre con comillas rompía el archivo)
+    const esc = (v) => String(v).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ');
+    for (const k of ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result']) txt += `[${k} "${esc((tags && tags[k]) || (k === 'Result' ? '*' : '?'))}"]\n`;
     txt += '\n';
     let line = '';
     sans.forEach((s, i) => { line += (i % 2 === 0 ? (i / 2 + 1) + '. ' : '') + s + ' '; });

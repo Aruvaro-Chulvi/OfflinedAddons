@@ -11,8 +11,15 @@
   const I18N = window.MINES_I18N;
   let lang = (params.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
   if (!I18N[lang]) lang = 'en';
+  const plural = (() => { try { return new Intl.PluralRules(lang); } catch (_) { return null; } })();
   const t = (k, vars) => {
     let s = I18N[lang][k] !== undefined ? I18N[lang][k] : I18N.en[k];
+    // textos con número: {one, few, many, other…} elegidos con las reglas de plural del idioma (árabe y ruso
+    // tienen varias formas); «zero» sirve también para el 0 en idiomas donde la regla lo junta con el 1
+    if (s && typeof s === 'object' && !Array.isArray(s)) {
+      const n = Number(vars && vars.n);
+      s = (n === 0 && s.zero) || s[plural ? plural.select(n) : n === 1 ? 'one' : 'other'] || s.other;
+    }
     if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]);
     return s;
   };
@@ -43,6 +50,7 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return;   // solo Offlined (mismo origen) puede cambiar el tema
     if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
@@ -66,11 +74,26 @@
     DB.users = DB.users && typeof DB.users === 'object' ? DB.users : {};
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
+  // Si un guardado falla se avisa una sola vez (hasta que vuelva a ir bien) y se reintenta más tarde
+  let saveWarned = false, saveRetryMs = 5000;
+  function saveFailed(retry) {
+    if (!saveWarned) { saveWarned = true; showToast(t('saveFailed')); }
+    if (!retry) return;
+    clearTimeout(saveTimer); saveTimer = setTimeout(doSave, saveRetryMs);
+    saveRetryMs = Math.min(60000, saveRetryMs * 2);
+  }
+  function saveOk() { saveWarned = false; saveRetryMs = 5000; }
   function doSave() {
     if (!DB) return;
-    if (storeMode === 'local') { try { localStorage.setItem('ofl_mines', JSON.stringify(DB)); } catch (_) {} return; }
+    if (storeMode === 'local') {
+      // sin reintento: el almacén del navegador lleno no se arregla solo; el siguiente guardado ya lo vuelve a probar
+      try { localStorage.setItem('ofl_mines', JSON.stringify(DB)); saveOk(); } catch (_) { saveFailed(false); }
+      return;
+    }
     const body = JSON.stringify({ data: DB });
-    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })
+      .then((r) => { if (!r.ok) throw new Error(r.status); saveOk(); })
+      .catch(() => saveFailed(true));
   }
   let UID = 'default', USER = { name: '', color: '', photo: false, id: null };
   async function loadUser() {
@@ -90,7 +113,14 @@
     return u;
   }
   const settings = () => (DB ? me().settings : DEFAULTS);
-  const statsOf = (l) => { const s = me().stats; return s[l] || (s[l] = { played: 0, won: 0, best: 0, cleanWon: 0, cleanTotal: 0 }); };
+  const statsOf = (l) => {
+    const st = me().stats, s = st[l] || (st[l] = { played: 0, won: 0, best: 0, cleanWon: 0, cleanTotal: 0 });
+    if (typeof s.cleanWon !== 'number') { s.cleanWon = 0; s.cleanTotal = 0; }   // datos dañados o muy antiguos: sin NaN
+    return s;
+  };
+  // El récord solo sale de victorias limpias, y cada victoria limpia lo fija o lo mejora: si hay alguna,
+  // best = 0 es un récord de verdad (ganar en menos de 1 s), no «sin récord». best > 0 cubre datos antiguos.
+  const hasBest = (s) => typeof s.best === 'number' && (s.best > 0 || s.cleanWon > 0);
 
   // ── Game state ──────────────────────────────────────────────────────────────────────────────────────
   // G: {level, R, C, total, mines:null|[...], open:[0/1], flags:[0/1], time, hints, helped, over:null|'win'|'lose', exploded}
@@ -292,10 +322,10 @@
     const s = statsOf(statLevel);
     $('stPlayed').textContent = s.played; $('stWon').textContent = s.won;
     $('stRate').textContent = s.played ? Math.round((s.won / s.played) * 100) + ' %' : t('empty');
-    $('stBest').textContent = s.best ? fmtTime(s.best) : t('empty');
+    $('stBest').textContent = hasBest(s) ? fmtTime(s.best) : t('empty');
     $('stAvg').textContent = s.cleanWon ? fmtTime(s.cleanTotal / s.cleanWon) : t('empty');
     let wins = 0; for (const l in me().stats) wins += me().stats[l].won || 0;
-    $('userSub').textContent = t('streakLine', { n: me().streak, w: wins });
+    $('userSub').textContent = t('streakLine', { n: me().streak, w: t('wonN', { n: wins }) });
   }
   function renderSettings() {
     const S = settings();
@@ -473,8 +503,9 @@
     s.won++;
     let record = false;
     if (!G.helped) {
+      // récord: la primera victoria limpia o una que mejore el mejor tiempo limpio (hasBest antes de contarla)
+      record = !hasBest(s) || G.time < s.best;
       s.cleanWon++; s.cleanTotal += G.time;
-      record = !s.best || G.time < s.best;
       if (record) s.best = G.time;
       u.streak++;
     } else u.streak = 0;
@@ -482,7 +513,7 @@
     hideToast(); clearHint();
     renderAll(); save(true);
     $('winLvl').textContent = lvName(G.level) + ' · ' + G.C + '×' + G.R + (G.helped ? ' · ' + t('withHelp') : '');
-    $('winRec').hidden = !(record && s.cleanWon > 1);
+    $('winRec').hidden = !record;
     $('winTime').textContent = fmtTime(G.time);
     $('winHints').textContent = G.hints;
     $('winRate').textContent = Math.round((s.won / s.played) * 100) + ' %';
@@ -701,6 +732,8 @@
     SFX.init({ level: settings().sound });
     applyTheme();
     renderUser();
+    // un nivel guardado fuera de 1–4 (datos dañados o de otra versión) rompía el arranque: se usa el de siempre
+    if (!E.LEVELS[settings().level]) settings().level = DEFAULTS.level;
     uiLevel = statLevel = settings().level;
     const saved = me().game;
     if (saved && !saved.over && Array.isArray(saved.open) && E.LEVELS[saved.level]) {

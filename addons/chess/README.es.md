@@ -12,8 +12,8 @@ addon.
   | Nivel | Cómo juega el ordenador |
   |---|---|
   | Principiante | Mira una jugada y a veces elige a propósito una peor |
-  | Aficionado | Piensa 2–3 jugadas, con algún despiste pequeño |
-  | Avanzado | Calcula 4–6 jugadas (alrededor de 1 segundo) y conoce las aperturas habituales |
+  | Aficionado | Ve 1–2 jugadas por bando (3 medias jugadas), con algún despiste pequeño |
+  | Avanzado | Calcula 3 jugadas por bando (6 medias jugadas, alrededor de 1 segundo) y conoce las aperturas habituales |
   | Maestro | Calcula todo lo que puede en 2–3 segundos, sin errores a propósito |
 
 - Juega con **blancas, negras o al azar**. El tablero se coloca de tu lado; **Girar** le da la vuelta cuando

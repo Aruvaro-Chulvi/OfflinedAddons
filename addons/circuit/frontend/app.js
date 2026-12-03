@@ -13,8 +13,15 @@
   const I18N = window.CIRCUIT_I18N;
   let lang = (params.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
   if (!I18N[lang]) lang = 'en';
+  const plural = (() => { try { return new Intl.PluralRules(lang); } catch (_) { return null; } })();
   const t = (k, vars) => {
     let s = I18N[lang][k] !== undefined ? I18N[lang][k] : I18N.en[k];
+    // textos con número: {one, few, many, other…} elegidos con las reglas de plural del idioma (árabe y ruso
+    // tienen varias formas); «zero» sirve también para el 0 en idiomas donde la regla lo junta con el 1
+    if (s && typeof s === 'object' && !Array.isArray(s)) {
+      const n = Number(vars && vars.n);
+      s = (n === 0 && s.zero) || s[plural ? plural.select(n) : n === 1 ? 'one' : 'other'] || s.other;
+    }
     if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]);
     return s;
   };
@@ -42,7 +49,15 @@
     const mm = String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
     return h ? h + ':' + mm : mm;
   };
-  const daysText = (n) => (n === 1 ? t('day1') : t('days', { n }));
+  const daysText = (n) => t('days', { n });
+  // técnicas de más difícil a más fácil dentro de un nivel; los ids son los del motor (TIERS)
+  const TECH_ORDER = ['basic', 'pattern', 'loop', 'pair', 'color', 'contradiction'];
+  const TIER_TECH = ['', 'basic', 'pattern', 'loop', 'color', 'contradiction'];
+  function hardestText() {
+    const ok = Array.isArray(G.techs) ? G.techs.filter((x) => TECH_ORDER.includes(x)) : [];
+    if (!ok.length) return techName(TIER_TECH[G.tier]);
+    return ok.sort((a, b) => TECH_ORDER.indexOf(a) - TECH_ORDER.indexOf(b)).map(techName).join(' · ');
+  }
 
   // ── Theme ───────────────────────────────────────────────────────────────────────────────────────────
   let DB = null, storeMode = 'offlined', saveTimer = null;
@@ -52,6 +67,7 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return;   // solo Offlined (mismo origen) puede cambiar el tema
     if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
@@ -80,12 +96,27 @@
     }
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
+  // Si un guardado falla se avisa una sola vez (hasta que vuelva a ir bien) y se reintenta más tarde
+  let saveWarned = false, saveRetryMs = 5000;
+  function saveFailed(retry) {
+    if (!saveWarned) { saveWarned = true; showToast(t('saveFailed')); }
+    if (!retry) return;
+    clearTimeout(saveTimer); saveTimer = setTimeout(doSave, saveRetryMs);
+    saveRetryMs = Math.min(60000, saveRetryMs * 2);
+  }
+  function saveOk() { saveWarned = false; saveRetryMs = 5000; }
   function doSave() {
     if (!DB) return;
     keepHistory();
-    if (storeMode === 'local') { try { localStorage.setItem('ofl_circuit', JSON.stringify(DB)); } catch (_) {} return; }
+    if (storeMode === 'local') {
+      // sin reintento: el almacén del navegador lleno no se arregla solo; el siguiente guardado ya lo vuelve a probar
+      try { localStorage.setItem('ofl_circuit', JSON.stringify(DB)); saveOk(); } catch (_) { saveFailed(false); }
+      return;
+    }
     const body = JSON.stringify({ data: DB });
-    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })
+      .then((r) => { if (!r.ok) throw new Error(r.status); saveOk(); })
+      .catch(() => saveFailed(true));
   }
   let UID = 'default', USER = { name: '', color: '', photo: false, id: null };
   async function loadUser() {
@@ -105,7 +136,13 @@
     return u;
   }
   const settings = () => (DB ? me().settings : DEFAULTS);
-  const statsOf = (l) => { const s = me().stats; return s[l] || (s[l] = { played: 0, won: 0, best: 0, total: 0 }); };
+  // total/won cuentan todas las victorias; cleanTotal/cleanWon solo las sin pistas (para el tiempo medio).
+  // Estadísticas de antes (sin cleanWon): no se sabe cuáles llevaron pistas, se toman todas como limpias.
+  const statsOf = (l) => {
+    const st = me().stats, s = st[l] || (st[l] = { played: 0, won: 0, best: 0, total: 0, cleanWon: 0, cleanTotal: 0 });
+    if (typeof s.cleanWon !== 'number') { s.cleanWon = s.won || 0; s.cleanTotal = s.total || 0; }
+    return s;
+  };
 
   // ── Game state ──────────────────────────────────────────────────────────────────────────────────────
   let G = null, geom = null, clues = null, sol = null, noClues = null;
@@ -140,10 +177,13 @@
     clues = E.parseClues(G.clues);
     sol = E.parseSol(G.solution);
     noClues = new Int8Array(geom.NC).fill(-1);
+    // partidas y reservas de antes no traen las técnicas: solo hace falta saberlas en el nivel 3 de técnicas
+    // («bucle» o «pares»); un tablero de ese nivel se gradúa enseguida
+    if (!Array.isArray(G.techs) && G.tier === 3) { try { G.techs = E.grade(geom, clues, { maxTier: 3 }).techs; } catch (_) {} }
     if (!(cur.r >= 0 && cur.r <= G.R && cur.c >= 0 && cur.c <= G.C)) centerCursor();
   }
   function startGame(p) {
-    G = { code: p.code, level: p.level, R: p.R, C: p.C, clues: p.clues, solution: p.solution, tier: p.tier, clueCount: p.clueCount,
+    G = { code: p.code, level: p.level, R: p.R, C: p.C, clues: p.clues, solution: p.solution, tier: p.tier, techs: p.techs, clueCount: p.clueCount,
       edges: new Array(E.geo(p.R, p.C).NE).fill(0), time: 0, counted: false, errors: 0, hints: 0, done: false };
     derive(); centerCursor();
     settings().level = p.level;
@@ -162,23 +202,54 @@
     const w = { onmessage: null, job: null };
     w.postMessage = (m) => {
       if (m.type === 'cancel') { w.job = null; return; }
-      const job = { id: m.id, it: E.generate(m.level, m.seed >>> 0), slice: Math.min(m.slice || 30, 30), rest: Math.max(m.rest || 0, 15) };
+      const job = { id: m.id, it: null, slice: Math.min(m.slice || 30, 30), rest: Math.max(m.rest || 0, 15) };
       w.job = job;
+      const send = (data) => { w.onmessage && w.onmessage({ data }); };
       const run = () => {
         if (w.job !== job) return;
         const t0 = Date.now(); let r = null;
-        while (Date.now() - t0 < job.slice) {
-          r = job.it.next();
-          if (r.done) { w.job = null; w.onmessage && w.onmessage({ data: { type: 'done', id: job.id, result: r.value } }); return; }
+        // un fallo del motor se avisa como en el worker ({type:'error'}): sin esto se quedaba «Generando…» fijo
+        try {
+          if (!job.it) job.it = E.generate(m.level, m.seed >>> 0);
+          while (Date.now() - t0 < job.slice) {
+            r = job.it.next();
+            if (r.done) { w.job = null; send({ type: 'done', id: job.id, result: r.value }); return; }
+          }
+        } catch (err) {
+          w.job = null; send({ type: 'error', id: job.id, message: String((err && err.message) || err) }); return;
         }
-        w.onmessage && w.onmessage({ data: { type: 'progress', id: job.id, info: r && r.value } });
+        send({ type: 'progress', id: job.id, info: r && r.value });
         setTimeout(run, job.rest);
       };
       setTimeout(run, 0);
     };
     return w;
   }
-  function makeWorker() { try { return new Worker('worker.js'); } catch (_) { return inlineWorker(); } }
+  // Generador con la misma forma que un Worker. Si worker.js no llega a cargar (evento «error»), pasa al modo
+  // en la página y repite el último encargo pendiente, en vez de quedarse «Generando…» para siempre.
+  function makeWorker() {
+    const w = { onmessage: null, impl: null, pending: null };
+    const deliver = (e) => {
+      const m = e.data || {};
+      if (w.pending && m.id === w.pending.id && m.type !== 'progress') w.pending = null;
+      if (w.onmessage) w.onmessage(e);
+    };
+    const goInline = () => { const iw = inlineWorker(); iw.onmessage = deliver; w.impl = iw; };
+    try {
+      const real = new Worker('worker.js');
+      real.onmessage = deliver;
+      real.onerror = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (w.impl !== real) return;
+        try { real.terminate(); } catch (_) {}
+        goInline();
+        if (w.pending) w.impl.postMessage(w.pending);
+      };
+      w.impl = real;
+    } catch (_) { goInline(); }
+    w.postMessage = (m) => { w.pending = m.type === 'generate' ? m : null; w.impl.postMessage(m); };
+    return w;
+  }
   const fg = makeWorker(), bg = makeWorker();
   let fgJob = 0, bgJob = 0, bgLevel = 0;
   const randomSeed = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (_) { return (Math.random() * 4294967296) >>> 0; } };
@@ -187,7 +258,7 @@
     if (m.id !== fgJob) return;
     if (m.type === 'progress') { $('genSub').textContent = t('attempt', { n: ((m.info && m.info.attempt) || 0) + 1 }); return; }
     fgJob = 0; showGen(false);
-    if (m.type === 'done') startGame(m.result); else showToast(String(m.message || 'error'));
+    if (m.type === 'done') startGame(m.result); else showToast(t('genError'));
   };
   bg.onmessage = (e) => {
     const m = e.data;
@@ -361,7 +432,7 @@
     $('errs').textContent = G.errors;
     $('infoLvl').textContent = lvName(G.level);
     $('infoSize').textContent = G.R + '×' + G.C;
-    $('infoTech').textContent = techName(['', 'basic', 'pattern', 'loop', 'color', 'contradiction'][G.tier]);
+    $('infoTech').textContent = hardestText();
     $('infoErr').textContent = G.errors;
     $('infoHints').textContent = G.hints;
     $('code').textContent = G.code;
@@ -390,9 +461,9 @@
     const s = statsOf(statLevel);
     $('stPlayed').textContent = s.played; $('stWon').textContent = s.won;
     $('stBest').textContent = s.best ? fmtTime(s.best) : t('empty');
-    $('stAvg').textContent = s.won ? fmtTime(s.total / s.won) : t('empty');
+    $('stAvg').textContent = s.cleanWon ? fmtTime(s.cleanTotal / s.cleanWon) : t('empty');   // como el récord: sin pistas
     let wins = 0; for (const l in me().stats) wins += me().stats[l].won || 0;
-    $('userSub').textContent = t('streakLine', { d: daysText(streakDays()), w: wins });
+    $('userSub').textContent = t('streakLine', { d: daysText(streakDays()), w: t('wonN', { n: wins }) });
   }
   function renderSettings() {
     const S = settings();
@@ -566,8 +637,9 @@
 
   // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────
   function clearHint() {
-    if (!hint && !hl.cells.length && !hl.edges.length) return;
-    hint = null; hl.cells = []; hl.edges = [];
+    // también las marcas rojas de «no encajan» (hl.wrong): al descartar la pista no deben quedarse
+    if (!hint && !hl.cells.length && !hl.edges.length && !hl.wrong.length) return;
+    hint = null; hl.cells = []; hl.edges = []; hl.wrong = [];
     if (toastKind === 'hint') hideToast();
     renderBoard();
   }
@@ -654,7 +726,9 @@
     const s = statsOf(G.level);
     if (G.counted === false) { G.counted = true; s.played++; }
     s.won++; s.total += G.time;
-    const record = G.hints === 0 && (!s.best || G.time < s.best); // records only without hints
+    if (G.hints === 0) { s.cleanWon++; s.cleanTotal += G.time; }
+    // récord solo sin pistas: la primera victoria limpia o una que mejore el mejor tiempo limpio
+    const record = G.hints === 0 && (!s.best || G.time < s.best);
     if (record) s.best = G.time;
     const st = me().streak;
     if (st.last !== today()) { st.days = st.last === today(1) ? st.days + 1 : 1; st.last = today(); }
@@ -663,7 +737,7 @@
     renderAll();
     save(true);
     $('winLvl').textContent = lvName(G.level) + ' · ' + G.R + '×' + G.C;
-    $('winRec').hidden = !(record && s.won > 1);
+    $('winRec').hidden = !record;
     $('winTime').textContent = fmtTime(G.time);
     $('winErrBox').hidden = settings().errMode !== 'strict';
     $('winErr').textContent = G.errors;
@@ -747,7 +821,9 @@
   $('codeForm').onsubmit = (e) => {
     e.preventDefault();
     const d = E.decodeCode($('codeInput').value);
-    if (!d) { $('codeErr').hidden = false; return; }
+    // un código de otra versión del motor daría otro tablero: se avisa en vez de jugarlo
+    const bad = !d ? 'codeInvalid' : d.version !== E.ENGINE_VERSION ? 'codeOtherVersion' : '';
+    if (bad) { $('codeErr').textContent = t(bad); $('codeErr').hidden = false; return; }
     $('codeErr').hidden = true; $('codeForm').hidden = true; $('codeInput').value = '';
     uiLevel = statLevel = d.level; renderLevels(); renderStats();
     requestNew(d.level, d.seed);
@@ -813,6 +889,7 @@
     SFX.init({ level: settings().sound });
     applyTheme();
     renderUser();
+    if (!E.LEVELS[settings().level]) settings().level = DEFAULTS.level;   // nivel guardado dañado: el de siempre
     uiLevel = statLevel = settings().level;
     const saved = me().game;
     if (saved && !saved.done && saved.clues && saved.solution && Array.isArray(saved.edges)) {

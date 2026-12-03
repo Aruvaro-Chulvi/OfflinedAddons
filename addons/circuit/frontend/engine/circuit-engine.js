@@ -8,7 +8,8 @@
  * - generate(): random single loop → clues → remove clues while the solution stays unique and the level
  *               fits. A JS generator function (yields between attempts) driven by a Web Worker.
  *
- * Changing the generator changes which puzzle a code gives: bump ENGINE_VERSION when you do.
+ * Changing the generator changes which puzzle a code gives: bump ENGINE_VERSION when you do (it goes into
+ * the game codes, up to version 8: see encodeCode).
  */
 (function (root) {
   'use strict';
@@ -501,23 +502,25 @@
     }
     return null;
   }
-  /** Grade: the hardest tier needed. {solved, tier, steps, hard}. */
+  /** Grade: the hardest tier needed. {solved, tier, steps, hard, techs} (techs: ids used at that tier). */
   function grade(g, clues, opts) {
     opts = opts || {};
     const maxTier = opts.maxTier || 5;
     const st = new Int8Array(g.NE);
-    let tier = 0, steps = 0, hard = 0;
+    let tier = 0, steps = 0, hard = 0, techs = [];
     for (let guard = 0; guard < 5000; guard++) {
       if (isSolution(g, clues, fillCross(st))) break;
       const s = nextStep(g, clues, st, maxTier, false);
       if (!s || s.contradiction) return { solved: false, tier: maxTier + 1, steps };
+      // técnicas usadas del nivel más alto: el nivel 3 junta dos («loop» y «pair») y el panel dice cuál fue
+      if (s.tier > tier) techs = [s.tech]; else if (s.tier === tier && !techs.includes(s.tech)) techs.push(s.tech);
       tier = Math.max(tier, s.tier); steps++;
       if (s.tier >= 4) hard++;
       applyAll(st, s.deductions);
       if (allKnown(st)) break;
     }
     // unknown edges left when the loop is complete become crosses
-    return { solved: isSolution(g, clues, fillCross(st)), tier, steps, hard };
+    return { solved: isSolution(g, clues, fillCross(st)), tier, steps, hard, techs };
   }
 
   /** Hint from the player's marks: wrong marks first, otherwise the next deduction. */
@@ -596,20 +599,27 @@
       const gr = grade(g, clues, { maxTier: cfg.tier });
       yield { attempt, phase: 'grade', tier: gr.tier };
       if (gr.solved && gr.tier === cfg.tier) {
-        return { R: cfg.R, C: cfg.C, level, clues: clueStr(clues), solution: solStr(sol), tier: gr.tier, clueCount: kept,
+        return { R: cfg.R, C: cfg.C, level, clues: clueStr(clues), solution: solStr(sol), tier: gr.tier, techs: gr.techs, clueCount: kept,
           seed, code: encodeCode(level, seed), engine: ENGINE_VERSION };
       }
     }
   }
   function generateSync(level, seed) { const it = generate(level, seed); let r; while (!(r = it.next()).done); return r.value; }
 
+  // Códigos de partida «NXXX-XXXX»: N = nivel (1–6) y 7 cifras en base 32 (35 bits) = semilla + (versión − 1) · 2³².
+  // La semilla ocupa 32 bits, así que en los códigos de la versión 1 la primera cifra tras el nivel es 0–3: son
+  // exactamente los códigos de siempre. Cada versión del motor usa su tramo (2 → 4–7, 3 → 8–B…, hasta la 8).
+  // Un código de otra versión se reconoce y el panel avisa en vez de dar en silencio otro tablero.
   const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  function encodeCode(level, seed) {
-    let s = '', n = seed >>> 0;
+  const SEEDS = 4294967296; // 2^32
+  function encodeCode(level, seed, version) {
+    const v = version || ENGINE_VERSION;
+    let s = '', n = (seed >>> 0) + (v - 1) * SEEDS;
     for (let k = 0; k < 7; k++) { s = B32[n % 32] + s; n = Math.floor(n / 32); }
     const raw = String(level) + s;
     return raw.slice(0, 4) + '-' + raw.slice(4);
   }
+  /** {level, seed, version} or null if it is not a code; compare version with ENGINE_VERSION before using it. */
   function decodeCode(code) {
     const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
     if (raw.length !== 8) return null;
@@ -617,8 +627,7 @@
     if (!(level >= 1 && level <= 6)) return null;
     let n = 0;
     for (const ch of raw.slice(1)) { const k = B32.indexOf(ch); if (k < 0) return null; n = n * 32 + k; }
-    if (n > 0xffffffff) return null;
-    return { level, seed: n >>> 0 };
+    return { level, seed: n % SEEDS, version: Math.floor(n / SEEDS) + 1 };
   }
 
   const api = {

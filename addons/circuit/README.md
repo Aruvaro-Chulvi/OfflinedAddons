@@ -32,7 +32,7 @@ exactly two lines. You win when the loop is closed and every number is satisfied
 - **Every puzzle is new.** The generator grows a random region without holes (its border is the loop), writes all
   the numbers, then removes numbers while a "human" solver can still finish the puzzle using only the techniques
   of the level. Solving it by sound deduction also proves that the solution is unique.
-- **Game codes** (`XXXX-XXXX`): the same code always gives the same puzzle.
+- **Game codes** (`XXXX-XXXX`): the same code always gives the same puzzle. Codes carry the engine version: one from another version is recognised and refused with a notice instead of giving a different board.
 - **Hints in three steps**: the area, then the technique (explained in one sentence), then the lines or crosses it
   gives. A hint counts once per board position: asking again or for **More help** on the same position adds nothing.
 - **Mistakes**: *Free* (default; the addon tells you when a closed loop does not satisfy the numbers) or

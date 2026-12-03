@@ -19,7 +19,7 @@ import { bindings as KB, ACTIONS, firstPad } from "./controls.js";
 import { createPerf } from "./perf.js";
 import { createArena, ARENA_LL, PALETTES, PALETTE_IDS } from "./arena.js";
 
-const VERSION = "1.4.2";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
+const VERSION = "1.4.3";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
 const PLANES = [{ key: "p_attack", id: SG_ATTACK }, { key: "p_fighter", id: SG_FIGHTER }];
 const SITE_MAX = 1200;                // la torre puede apartarse del punto elegido hasta esto para encontrar sitio
 const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (93 m)
@@ -234,6 +234,7 @@ export default function init(api) {
     applySettings: s => { if (s.gfx !== lastGfx) {   // solo si cambian los gráficos: reajustar la calidad automática a media partida la reinicia
         lastGfx = s.gfx; if (api.setResolutionCap) api.setResolutionCap(GFX_CAP[s.gfx] || 0); if (api.gameBudget) api.gameBudget(GFX_TERRAIN[s.gfx] || GFX_TERRAIN.bal); } S.invert = !!s.invert; arcade.setSens(s.sens); combat.setAssist(s.assist); combat.setHudScale({ s: 0.85, m: 1, l: 1.2 }[s.hud] || 1);
       if (combat.setCalm) combat.setCalm(!!s.calm);   // «Reducir efectos»: menos sacudidas, sin cámara lenta, destellos suaves
+      if (combat.setGfx) combat.setGfx(s.gfx);   // tope de enemigos si el motor no da su calidad automática
       settingsCache = s; },
     setLivery: id => { st.livery = id; save(); applyLivery(api.AIRCRAFT, id); },
     previewLivery: id => applyLivery(api.AIRCRAFT, id || st.livery),
@@ -410,13 +411,14 @@ export default function init(api) {
     // Choque contra una torre
     for (const o of towers) if (o.tw.hit(f.pos)) { $("sg-down-why").textContent = t("tower"); api.crash("building"); return; }
     // Zona de combate: aviso y, más allá, la nave vuelve sola hacia el centro
-    const d = Math.hypot(f.pos.x, f.pos.z);
+    const zo = towers[0], zx = zo ? zo.x : 0, zz = zo ? zo.z : 0;   // centro: la torre (puede estar a 1,2 km del punto elegido)
+    const d = Math.hypot(f.pos.x - zx, f.pos.z - zz);
     if (d > ZONE_WARN) {
       const back = d > ZONE_MAX;
       zone.textContent = back ? t("zoneBack") : t("zoneWarn"); zone.classList.remove("sg-hide"); zone.classList.toggle("blink", !back);
       if (back) {
         const { fwd } = f.axes();
-        const want = Math.atan2(-f.pos.x, -f.pos.z), cur = Math.atan2(fwd.x, fwd.z);   // ángulo φ de (x, z) = atan2(x, z): girar +θ sobre Y lo suma
+        const want = Math.atan2(zx - f.pos.x, zz - f.pos.z), cur = Math.atan2(fwd.x, fwd.z);   // ángulo φ de (x, z) = atan2(x, z): girar +θ sobre Y lo suma
         let da = want - cur; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
         const step = Math.sign(da) * Math.min(Math.abs(da), 0.9 * dt);
         _q.setFromAxisAngle(UP, step); f.q.premultiply(_q).normalize(); f.vel.applyQuaternion(_q);
@@ -481,6 +483,7 @@ export default function init(api) {
   // Otra partida en el mismo sitio, sin volver a cargar el mapa: torres nuevas y la nave en el centro
   function restart() {
     combat.stop();
+    turboT = 0;   // el turbo de una puerta Flow no pasa a la partida nueva
     const f = S.flight;
     if (f) { const r = respawnPose(); f.reset(r.pos, r.hdg, S.P.vmax * 0.6); S.crashT = 0; if (S.model) S.model.visible = true; }
     down.classList.add("sg-hide");

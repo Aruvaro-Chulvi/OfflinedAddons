@@ -103,6 +103,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
   let wrnd = Math.random;   // azar de las oleadas (composición, tema, lados); con semilla en la partida diaria
   const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
   const ZONE = 5500;
+  // Centro de la zona: la torre (o el monumento), no el punto elegido en el mapa
+  const zc = () => { const o = towers()[0]; return o ? o : { x: 0, z: 0 }; };
 
   // ── Efectos compartidos ──
   const fx = {
@@ -186,6 +188,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
   function pollPad() { padNow = firstPad(); }
   // «Reducir efectos» (ajustes): sin sacudidas ni cámara lenta en los derribos, sin parpadeos fuertes
   let calm = false;
+  let gfxLevel = "bal";   // gráficos elegidos en Ajustes (perf / bal / quality): tope de enemigos sin __fsDbg
   const blink = ms => calm || (performance.now() / ms | 0) % 2 === 0;   // en calma, siempre «encendido» (fijo)
   addEventListener("keydown", e => {
     if (RP.on) { replayKey(e.code); e.preventDefault(); return; }
@@ -245,8 +248,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
   const tH = o => o.H || 132 * TS, tR = o => o.R || 31 * TS;
   const towerAim = (o, out, y = 100) => out.set(o.x, o.tw.root.position.y + y / 132 * tH(o), o.z);   // y: altura en la torre sin escalar (0–132)
   function spawnPoint() {   // en el borde de la zona, por uno de los sectores de la oleada
-    const s = game.sectors[(rnd() * game.sectors.length) | 0] ?? rnd() * Math.PI * 2, a = s + (rnd() - 0.5) * 0.7, r = ZONE - 150;
-    return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
+    const s = game.sectors[(rnd() * game.sectors.length) | 0] ?? rnd() * Math.PI * 2, a = s + (rnd() - 0.5) * 0.7, r = ZONE - 150, c = zc();
+    return new THREE.Vector3(c.x + Math.cos(a) * r, 0, c.z + Math.sin(a) * r);
   }
   function spawn(kind, at = null, opts = {}) {
     const K0 = KIND[kind], lv = game.lv;
@@ -329,10 +332,10 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     }
     pl.locks = pl.locks.filter(l => l !== e); if (pl.lockTarget === e) pl.lockTarget = null;
   }
-  function damageEnemy(e, dmg, at, mine = true, src = "a") {
+  function damageEnemy(e, dmg, at, mine = true, src = "a", countHit = true) {
     const other = () => { if (src === "w") { game.wingKills = (game.wingKills || 0) + 1; if (rnd() < 0.5) game.feed.push({ txt: t("wingKill"), t: 1.8, col: "#8fd0ff" }); } else game.aaKills = (game.aaKills || 0) + 1; };
     if (!e.alive) return;
-    if (mine) { pl.hitT = 0.15; game.hits++; }
+    if (mine) { pl.hitT = 0.15; if (countHit) game.hits++; }
     if (at) sparkBurst(at, 5, 12);
     if (e.shield > 0) {   // élite: el escudo se come el daño hasta que se agota
       const a = Math.min(e.shield, dmg); e.shield -= a; dmg -= a;
@@ -360,7 +363,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     if (pl.shield > 0 && pl.shield <= d) snd("shieldDown");
     const s = Math.min(pl.shield, d); pl.shield -= s; d -= s;
     pl.hull -= d;
-    if (pl.hull <= 0) { pl.hull = 0; pl.alive = false; pl.kit = false; streakReset(); api.crash("shot"); }
+    if (pl.hull <= 0) { pl.hull = 0; pl.alive = false; pl.kit = false; streakReset("streakShot"); api.crash("shot"); }
     else streakHit(false);
   }
   // Racha: un escalón menos (×n → ×n-1, nunca por debajo de ×1), como mucho uno cada STREAK_GRACE s; el reloj sigue igual
@@ -370,13 +373,13 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     if (!game.training) game.feed.push({ txt: (tower ? "🗼 " : "") + t("streak", { n: pl.streak }), t: 1.6, col: "#ff6a50" });
   }
   // Derribado o estrellado: la racha, a cero
-  function streakReset() {
-    if (pl.streak > 1 && !game.training) game.feed.push({ txt: t("comboLost"), t: 1.6, col: "#ff9a6a" });
+  function streakReset(why) {
+    if (pl.streak > 1 && !game.training) game.feed.push({ txt: t(why), t: 1.6, col: "#ff9a6a" });
     pl.streak = 0; pl.comboT = 0;
   }
   function resetPlayer() {
     Object.assign(pl, { hull: maxHull(), shield: maxShield(), sinceHit: 99, heat: 0, over: false, gunCD: 0, ammo: ammoMax(), reloadT: 0, salvoLeft: 0, locks: [], lockT: 0, alive: true, pw: {},
-      flares: flaresMax(), flareT: 0 });
+      flares: flaresMax(), flareT: 0, kit: false });   // el kit se pierde igual al estrellarse que al ser derribado
     for (const m of emissiles) m.target = null;   // los misiles que te perseguían se pierden
   }
 
@@ -612,7 +615,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     const agl = e.pos.y - api.groundAt(e.pos.x, e.pos.z);
     if (agl < minAgl) desired.y += (minAgl - agl) / 80;
     if (agl > 2500) desired.y -= 0.5;
-    const r = Math.hypot(e.pos.x, e.pos.z); if (r > ZONE) desired.addScaledVector(_a.set(-e.pos.x, 0, -e.pos.z).normalize(), (r - ZONE) / 300);
+    const c = zc(), r = Math.hypot(e.pos.x - c.x, e.pos.z - c.z); if (r > ZONE) desired.addScaledVector(_a.set(c.x - e.pos.x, 0, c.z - e.pos.z).normalize(), (r - ZONE) / 300);
     if (towersToo) for (const o of towers()) {
       if (o === skip) continue;
       const dx = e.pos.x - o.x, dz = e.pos.z - o.z, hd = Math.hypot(dx, dz) || 1, top = o.tw.root.position.y + tH(o) * 1.14 + 30, rr = Math.max(160, tR(o) * 3.66);
@@ -891,9 +894,10 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
   }
   function explodeAt(p, sec) {
     boom(p, sec.kind === "missiles" ? 0.8 : 0.6);
+    let counted = false;   // un disparo = como mucho un acierto (antes cada enemigo de la explosión inflaba la precisión)
     for (const e of enemies) if (e.alive) {
       const d = e.pos.distanceTo(p), r = (sec.splash || 14) + e.R * 0.5;
-      if (d < r) damageEnemy(e, sec.dmg * (1 - d / r * 0.6), p);
+      if (d < r) { damageEnemy(e, sec.dmg * (1 - d / r * 0.6), p, true, "a", !counted); counted = true; }
     }
   }
   function updateShots(dt) {
@@ -1356,7 +1360,9 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     }
     let alive = 0; for (const e of enemies) if (e.alive) alive++;
     // tope de vivos: 16 (como antes) y, en las oleadas muy altas, hasta 22 si el motor no ha bajado la calidad
-    const aq = window.__fsDbg && window.__fsDbg.AQ, cap = aq && aq.lvl >= 3 ? ALIVE_MAX : ALIVE_MAX_HI;
+    // window.__fsDbg es de depuración del motor: si no está, manda la calidad elegida (solo «Calidad» llega a 22)
+    const aq = window.__fsDbg && window.__fsDbg.AQ;
+    const cap = aq ? (aq.lvl >= 3 ? ALIVE_MAX : ALIVE_MAX_HI) : gfxLevel === "quality" ? ALIVE_MAX_HI : ALIVE_MAX;
     if (game.queue.length && (game.spawnT -= dt) <= 0 && alive < Math.min(cap, 6 + game.lv / 2)) {
       const q = game.queue.shift(), elite = q.endsWith("*"), k = elite ? q.slice(0, -1) : q;
       game.spawnT = Math.max(0.6, 2.2 - game.lv * 0.06) * (0.7 + rnd() * 0.6);
@@ -1427,11 +1433,11 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     g2.strokeStyle = "rgba(160,200,220,.25)"; g2.lineWidth = 1;
     for (const k of [0.33, 0.66]) { g2.beginPath(); g2.arc(cx, cy, R * k, 0, 7); g2.stroke(); }
     g2.beginPath(); g2.moveTo(cx - R, cy); g2.lineTo(cx + R, cy); g2.moveTo(cx, cy - R); g2.lineTo(cx, cy + R); g2.stroke();
-    // borde de la zona (6 km) como círculo alrededor del centro del mapa
-    const [zx, zy] = P(0, 0); g2.strokeStyle = "rgba(255,176,32,.45)"; g2.beginPath(); g2.arc(zx, zy, 6000 / range * R, 0, 7); g2.save(); g2.beginPath(); g2.arc(cx, cy, R, 0, 7); g2.clip(); g2.beginPath(); g2.arc(zx, zy, 6000 / range * R, 0, 7); g2.stroke(); g2.restore();
+    // borde de la zona (6 km) como círculo alrededor de la torre
+    const zc0 = zc(), [zx, zy] = P(zc0.x, zc0.z); g2.strokeStyle = "rgba(255,176,32,.45)"; g2.beginPath(); g2.arc(zx, zy, 6000 / range * R, 0, 7); g2.save(); g2.beginPath(); g2.arc(cx, cy, R, 0, 7); g2.clip(); g2.beginPath(); g2.arc(zx, zy, 6000 / range * R, 0, 7); g2.stroke(); g2.restore();
     for (const o of towers()) { const [x, y] = P(o.x, o.z); g2.fillStyle = o.hp <= 0 ? "#6b7078" : o.attackedT > 0 && !blink(250) ? "#ff5040" : o.hp > 60 ? "#7ee08a" : o.hp > 30 ? "#ffb020" : "#ff5040"; g2.fillRect(x - 4, y - 4, 8, 8); }
     if (game.phase === "rest" && game.next && !game.over) for (const a of game.next.sectors) {   // por dónde llega la siguiente oleada
-      const [x, y] = P(Math.cos(a) * ZONE, Math.sin(a) * ZONE), ang = Math.atan2(y - cy, x - cx);
+      const [x, y] = P(zc0.x + Math.cos(a) * ZONE, zc0.z + Math.sin(a) * ZONE), ang = Math.atan2(y - cy, x - cx);
       g2.save(); g2.translate(x, y); g2.rotate(ang + Math.PI); g2.fillStyle = blink(400) ? "#ffb020" : "#b77a10";
       g2.beginPath(); g2.moveTo(7, 0); g2.lineTo(-5, -6); g2.lineTo(-5, 6); g2.closePath(); g2.fill(); g2.restore();
     }
@@ -1582,7 +1588,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     const resting = game.phase === "rest" && game.wave > 0 && !game.over;
     // Respiro: flechas en el mundo por donde llega la siguiente oleada (el texto va en la columna central)
     if (game.phase === "rest" && game.next && !game.over && !game.training)
-      for (const a of game.next.sectors) { const p = _e2.set(Math.cos(a) * ZONE, 0, Math.sin(a) * ZONE); p.y = api.groundAt(p.x, p.z) + 400; marker(p, "#ffb020", t("dir_" + dirOf(a)).toUpperCase(), W2, H2, "diamond"); }
+      for (const a of game.next.sectors) { const c = zc(), p = _e2.set(c.x + Math.cos(a) * ZONE, 0, c.z + Math.sin(a) * ZONE); p.y = api.groundAt(p.x, p.z) + 400; marker(p, "#ffb020", t("dir_" + dirOf(a)).toUpperCase(), W2, H2, "diamond"); }
     // Puntos ganados (suben y se desvanecen)
     let fy = aim.y - 40;
     for (const it of game.feed) { it.t -= dt; g2.globalAlpha = Math.max(0, Math.min(1, it.t)); g2.fillStyle = it.col || "#ffd23a"; g2.font = "800 16px system-ui"; g2.fillText(it.txt, aim.x + 60, fy - (1.6 - it.t) * 30); fy -= 20; }
@@ -1907,7 +1913,8 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     }
     game.time += dt;
     // derribado o estrellado (contra el suelo, un edificio…): la racha se pierde entera
-    if (pl.streak > 0 && (!pl.alive || S.crashT > 0)) streakReset();
+    if (pl.streak > 0 && (!pl.alive || S.crashT > 0)) streakReset(pl.alive ? "streakCrash" : "streakShot");
+    if (pl.kit && S.crashT > 0) pl.kit = false;   // estrellado: el kit se pierde ya (como al ser derribado)
     // Racha: el reloj solo corre en combate (en el respiro no hay a quién derribar)
     if (pl.streak > 0 && game.phase === "fight" && !game.over && !game.training && (pl.comboT -= dt) <= 0) {
       if (pl.streak > 1) game.feed.push({ txt: t("comboLost"), t: 1.6, col: "#ff9a6a" });
@@ -1999,6 +2006,7 @@ export function createCombat(api, { t, towers, onGameOver, sound, onWeather }) {
     setHudScale(k) { hudScale = k || 1; },   // la elegida en ajustes; drawHud la reduce sola si la ventana es pequeña (hudK)
     /** «Reducir efectos»: sin sacudidas ni cámara lenta en los derribos; viñeta de daño suave y fija; sin parpadeos fuertes */
     setCalm(on) { calm = !!on; if (calm && api.rig) api.rig.shake = 0; },
+    setGfx(g) { gfxLevel = g || "bal"; },
     setMouseHint(on) { mouseHint = !!on; },
     setAssist(level) { [ASSIST_CONE, ASSIST_K] = { low: [0.07, 0.55], mid: [0.12, 0.8], high: [0.2, 1] }[level] || [0.12, 0.8]; },
     setBest(score, wave) { game.best = score || 0; game.bestWave = wave || 0; game.recordShown = false; },

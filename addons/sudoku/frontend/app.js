@@ -4,7 +4,10 @@
 
   const ID = 'sudoku';
   const E = window.SudokuEngine;
-  const POOL_TARGET = 2;           // ready-made sudokus kept per level
+  // Sudokus ya hechos que se guardan por nivel. El 4 (Difícil) es el que más tarda en salir (hasta ~3 s, el
+  // generador descarta muchos intentos): se guardan 4 para que casi nunca haya que esperarlo.
+  const POOL_SIZE = { 4: 4 };
+  const poolTarget = (l) => POOL_SIZE[l] || 2;
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
 
@@ -12,10 +15,16 @@
   const I18N = window.SUDOKU_I18N, TECH = window.SUDOKU_TECH, TECH_DESC = window.SUDOKU_TECH_DESC || {};
   let lang = (params.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
   if (!I18N[lang]) lang = 'en';
-  const t = (k, vars) => {
-    let s = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.en[k];
-    if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]);
-    return s;
+  const raw = (k) => ((I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.en[k]);
+  const fill = (s, vars) => { if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
+  const isPlural = (s) => !!s && typeof s === 'object' && !Array.isArray(s);
+  const t = (k, vars) => { const s = raw(k); return fill(isPlural(s) ? s.other : s, vars); };
+  // Textos con número: Intl.PluralRules elige la forma del idioma (one, two, few, many, other…); si falta, «other»
+  const PLURAL = (() => { try { return new Intl.PluralRules(lang); } catch (_) { return null; } })();
+  const tn = (k, n, vars) => {
+    let s = raw(k);
+    if (isPlural(s)) s = s[PLURAL ? PLURAL.select(n) : (n === 1 ? 'one' : 'other')] || s.other;
+    return fill(s, Object.assign({ n }, vars));
   };
   const lvName = (l) => t('lv')[l - 1] || String(l);
   const techName = (id) => (TECH[lang] && TECH[lang][id]) || TECH.en[id] || id || '—';
@@ -25,6 +34,7 @@
   document.documentElement.lang = lang;
   if (lang === 'ar') document.documentElement.dir = 'rtl';
   function applyTexts() {
+    document.title = t('appName');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     document.querySelectorAll('[data-tt]').forEach((el) => { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); });
     // tools keep a name when their label is hidden in narrow windows: tooltip + screen readers
@@ -39,7 +49,7 @@
     const mm = String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
     return h ? h + ':' + mm : mm;
   };
-  const daysText = (n) => (n === 1 ? t('day1') : t('days', { n }));
+  const daysText = (n) => tn('days', n);
 
   // ── Theme: Offlined's, unless the user picked one here ──────────────────────────────────────────────
   let DB = null, storeMode = 'offlined', saveTimer = null;
@@ -49,6 +59,7 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return; // solo Offlined (mismo origen) puede cambiar el tema
     if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
@@ -77,12 +88,25 @@
     }
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
+  // Si un guardado falla: aviso discreto una sola vez (hasta que vuelva a guardarse bien) y otro intento más tarde
+  let saveWarned = false, saveRetry = null;
+  function saveOk() { saveWarned = false; clearTimeout(saveRetry); saveRetry = null; }
+  function saveFailed(err) {
+    console.warn('[' + ID + '] no se pudo guardar', err);
+    if (!saveRetry) saveRetry = setTimeout(() => { saveRetry = null; save(true); }, 15000);
+    // no tapa una pista ni otro aviso con botón: se intentará avisar en el siguiente fallo
+    if (saveWarned || ($('toast').classList.contains('show') && toastKind)) return;
+    saveWarned = true;
+    showToast(t('saveFail'));
+  }
   function doSave() {
     if (!DB) return;
     syncHistory();
-    if (storeMode === 'local') { try { localStorage.setItem('ofl_sudoku', JSON.stringify(DB)); } catch (_) {} return; }
+    if (storeMode === 'local') { try { localStorage.setItem('ofl_sudoku', JSON.stringify(DB)); saveOk(); } catch (e) { saveFailed(e); } return; }
     const body = JSON.stringify({ data: DB });
-    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); saveOk(); })
+      .catch(saveFailed);
   }
 
   // ── Who is playing ──────────────────────────────────────────────────────────────────────────────────
@@ -161,9 +185,13 @@
       const run = () => {
         if (w.job !== job) return;
         const t0 = Date.now(); let r = null;
-        while (Date.now() - t0 < job.slice) {
-          r = job.it.next();
-          if (r.done) { w.job = null; w.onmessage && w.onmessage({ data: { type: 'done', id: job.id, result: r.value } }); return; }
+        try {
+          while (Date.now() - t0 < job.slice) {
+            r = job.it.next();
+            if (r.done) { w.job = null; w.onmessage && w.onmessage({ data: { type: 'done', id: job.id, result: r.value } }); return; }
+          }
+        } catch (err) { // como en worker.js: un fallo del generador llega como mensaje, no deja «Generando…» colgado
+          w.job = null; w.onmessage && w.onmessage({ data: { type: 'error', id: job.id, message: String((err && err.message) || err) } }); return;
         }
         w.onmessage && w.onmessage({ data: { type: 'progress', id: job.id, info: r && r.value } });
         setTimeout(run, job.rest);
@@ -172,7 +200,28 @@
     };
     return w;
   }
-  function makeWorker() { try { return new Worker('worker.js'); } catch (_) { return inlineWorker(); } }
+  // Si worker.js no llega a cargar (falta el archivo, lo bloquea el navegador…) el Worker solo avisa con un evento
+  // error: entonces se pasa al modo en la página y se repite el trabajo en marcha, en vez de quedarse «Generando…».
+  function makeWorker() {
+    let impl;
+    try { impl = new Worker('worker.js'); } catch (_) { return inlineWorker(); }
+    const w = { onmessage: null, pending: null };
+    const relay = (e) => {
+      const m = e.data;
+      if (w.pending && m && m.id === w.pending.id && m.type !== 'progress') w.pending = null;
+      if (w.onmessage) w.onmessage(e);
+    };
+    impl.onmessage = relay;
+    impl.onerror = (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      console.warn('[' + ID + '] worker.js no disponible, se genera en la página', (ev && ev.message) || '');
+      try { impl.terminate(); } catch (_) {}
+      impl = inlineWorker(); impl.onmessage = relay;
+      if (w.pending) impl.postMessage(w.pending);
+    };
+    w.postMessage = (m) => { w.pending = m.type === 'generate' ? m : null; impl.postMessage(m); };
+    return w;
+  }
   const fg = makeWorker(), bg = makeWorker();
   let fgJob = 0, bgJob = 0, bgLevel = 0;
   const randomSeed = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (_) { return (Math.random() * 4294967296) >>> 0; } };
@@ -183,19 +232,19 @@
     if (m.type === 'progress') { $('genSub').textContent = t('attempt', { n: ((m.info && m.info.attempt) || 0) + 1 }); return; }
     fgJob = 0; showGen(false);
     if (m.type === 'done') startGame(m.result);
-    else showToast(String(m.message || 'error'));
+    else { console.error('[' + ID + '] error del generador:', m.message); showToast(t('genError'), null, null, 'alert'); }
   };
   bg.onmessage = (e) => {
     const m = e.data;
     if (m.id !== bgJob || m.type === 'progress') return;
     bgJob = 0;
-    if (m.type === 'done' && DB) { DB.pool[bgLevel] = (DB.pool[bgLevel] || []).concat([m.result]).slice(-POOL_TARGET); save(); }
+    if (m.type === 'done' && DB) { DB.pool[bgLevel] = (DB.pool[bgLevel] || []).concat([m.result]).slice(-poolTarget(bgLevel)); save(); }
     setTimeout(refill, 800);
   };
   function refill() {
     if (!DB || bgJob || document.visibilityState === 'hidden') return;
     const order = [uiLevel, 1, 2, 3, 4, 5, 6, 7, 8];
-    const l = order.find((x) => (DB.pool[x] || []).length < POOL_TARGET);
+    const l = order.find((x) => (DB.pool[x] || []).length < poolTarget(x));
     if (!l) return;
     bgLevel = l; bgJob = Date.now() + Math.random();
     bg.postMessage({ type: 'generate', id: bgJob, level: l, seed: randomSeed(), slice: 40, rest: 60 });
@@ -325,6 +374,7 @@
     $('errPill').hidden = !strict;
     $('infoErrRow').hidden = !strict;
     $('timerPill').style.visibility = settings().timer ? 'visible' : 'hidden';
+    $('errsLbl').textContent = tn('errorsShort', G ? G.errors : 0);
     if (!G) return;
     $('stLvl').textContent = lvName(G.level);
     $('time').textContent = fmtTime(G.time);
@@ -363,7 +413,7 @@
     const u = me();
     let wins = 0; for (const l in u.stats) wins += u.stats[l].won || 0;
     const days = streakDays();
-    $('userSub').textContent = t('streakLine', { d: daysText(days), w: wins });
+    $('userSub').textContent = t('streakLine', { d: daysText(days), w: tn('wonN', wins) });
   }
   function renderSettings() {
     const S = settings();
@@ -372,7 +422,7 @@
     seg('#errMode button', S.errMode); seg('#themeSeg button', S.theme); seg('#soundSeg button', S.sound);
   }
   function renderUser() {
-    const name = USER.name || 'Sudoku';
+    const name = USER.name || t('appName');
     $('userName').textContent = name;
     const av = $('avatar');
     av.style.background = USER.color || '';
@@ -505,7 +555,7 @@
     snd('hint');
     if (d.wrong) {
       hl.wrong = d.wrong.slice();
-      showToast(t('hintWrong', { n: d.wrong.length }), t('removeThem'), () => {
+      showToast(tn('hintWrong', d.wrong.length), t('removeThem'), () => {
         const patch = []; for (const i of d.wrong) change(patch, i, 0, 0);
         hint = null; commit(patch); hideToast();
       }, 'hint');
@@ -576,7 +626,7 @@
     renderAll();
     save(true);
     $('winLvl').textContent = lvName(G.level) + ' · ' + techName(G.tech);
-    $('winRec').hidden = !(record && s.won > 1);
+    $('winRec').hidden = !record; // record ya exige 0 pistas: la primera victoria limpia también lo anuncia
     $('winTime').textContent = fmtTime(G.time);
     $('winErrBox').hidden = settings().errMode !== 'strict';
     $('winErr').textContent = G.errors;
@@ -613,7 +663,8 @@
   $('codeForm').onsubmit = (e) => {
     e.preventDefault();
     const d = E.decodeCode($('codeInput').value);
-    if (!d) { $('codeErr').hidden = false; return; }
+    // un código de otra versión del motor daría otro tablero: se avisa en vez de jugarlo
+    if (!d || !d.current) { $('codeErr').textContent = t(d ? 'codeOld' : 'codeInvalid'); $('codeErr').hidden = false; return; }
     $('codeErr').hidden = true; $('codeForm').hidden = true; $('codeInput').value = '';
     uiLevel = statLevel = d.level; renderLevels(); renderStats();
     requestNew(d.level, d.seed);

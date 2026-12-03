@@ -8,7 +8,6 @@
   const params = new URLSearchParams(location.search);
   const W = C.WHITE, Bk = C.BLACK;
   const TYPE = ['', 'p', 'n', 'b', 'r', 'q', 'k'];
-  const LEVEL_TIME = { 1: 0, 2: 0, 3: 900, 4: 2500 };
 
   // ── Language ────────────────────────────────────────────────────────────────────────────────────────
   const I18N = window.CHESS_I18N;
@@ -18,6 +17,13 @@
     let s = I18N[lang][k] !== undefined ? I18N[lang][k] : I18N.en[k];
     if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]);
     return s;
+  };
+  // plurales: la clave puede ser {one, few, many, other…} (formas de Intl.PluralRules); pt es el de Portugal (0 va en plural)
+  const plural = new Intl.PluralRules(lang === 'pt' ? 'pt-PT' : lang);
+  const tn = (k, n, vars) => {
+    const v = I18N[lang][k] !== undefined ? I18N[lang][k] : I18N.en[k];
+    const s = typeof v === 'string' ? v : (v[plural.select(n)] || v.other);
+    return s.split('{n}').join(n).replace(/\{(\w+)\}/g, (m, x) => (vars && x in vars ? vars[x] : m));
   };
   const lvName = (l) => t('lv')[l - 1];
   document.documentElement.lang = lang;
@@ -44,6 +50,7 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return; // solo Offlined (mismo origen) cambia el tema
     if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
@@ -147,6 +154,7 @@
   // G (saved): {moves:[uci], level, me:0|1, clock:{base, t:[msWhite, msBlack]}|null, helped, result:{result, reason}|null}
   let G = null, pos = null, legal = [], sel = -1, userFlip = false, thinking = false, endShown = false;
   let worker = null, jobId = 0, turnStart = 0, hintArrow = null, drag = null;
+  let clockPaused = document.visibilityState === 'hidden'; // ventana oculta: los relojes no corren
 
   function rebuild() {
     // replay only the legal prefix: a saved game with a bad move (older versions) is cut there instead of freezing
@@ -289,11 +297,8 @@
     if (!G || G.result) return;
     thinking = true; renderStatus(); renderTools();
     const started = performance.now();
-    let timeMs = LEVEL_TIME[G.level] || undefined;
-    if (G.clock) {
-      const left = G.clock.t[pos.side];
-      timeMs = Math.max(150, Math.min(timeMs || 1e9, left / 30));
-    }
+    // el tiempo de cada nivel lo pone el motor (LEVELS); aquí solo se recorta con reloj, a 1/30 de lo que le quede
+    const timeMs = G.clock ? Math.max(150, G.clock.t[pos.side] / 30) : undefined;
     const forGame = G;
     ask({ type: 'think', moves: G.moves.slice(), level: G.level, timeMs }).then((m) => {
       if (G !== forGame || !thinking) return;
@@ -315,7 +320,9 @@
   function spendClock() {
     if (!G.clock || G.result) return;
     const now = performance.now();
-    G.clock.t[pos.side] = Math.max(0, G.clock.t[pos.side] - (now - turnStart));
+    // con la ventana oculta el reloj está parado (al ocultarse ya se cobró hasta ese momento): si el motor
+    // termina de pensar estando oculta, ese rato no se le descuenta
+    if (!clockPaused) G.clock.t[pos.side] = Math.max(0, G.clock.t[pos.side] - (now - turnStart));
     turnStart = now;
   }
   /** Apply a move. noSlide: the piece is already there (dropped by drag), so it does not glide. */
@@ -399,7 +406,7 @@
     $('endBadge').classList.toggle('lose', out !== 'win');
     $('endBadge').innerHTML = PZ(out === 'draw' ? 'p' : 'k', undefined);
     const moves = Math.ceil(G.moves.length / 2);
-    $('endSub').textContent = t('endSub', { reason: t('r_' + G.result.reason), moves, lv: lvName(G.level) }) + (G.helped ? ' · ' + t('withHelp') : '');
+    $('endSub').textContent = t('endSub', { reason: t('r_' + G.result.reason), moves: tn('movesN', moves), lv: lvName(G.level) }) + (G.helped ? ' · ' + t('withHelp') : '');
     $('endW').textContent = s.won; $('endD').textContent = s.draw; $('endL').textContent = s.lost;
     snd(out === 'win' ? 'win' : out === 'loss' ? 'lose' : 'draw');
     renderAll();
@@ -605,15 +612,24 @@
   }
 
   // Captured pieces and material balance.
-  const START_COUNT = [0, 8, 2, 2, 2, 1, 0], VAL = [0, 1, 3, 3, 5, 9, 0];
+  // Las capturas salen de las jugadas (lo que de verdad se comió), no de restar al material inicial:
+  // así un peón coronado no figura como peón capturado y la dama comida tras coronar sí aparece.
+  const VAL = [0, 1, 3, 3, 5, 9, 0];
   function renderCaps() {
     if (!pos) return;
-    const cnt = [new Array(7).fill(0), new Array(7).fill(0)];
+    const cnt = [new Array(7).fill(0), new Array(7).fill(0)], taken = [new Array(7).fill(0), new Array(7).fill(0)];
     for (let s = 0; s < 120; s++) { if (s & 0x88) { s += 7; continue; } const p = pos.board[s]; if (p) cnt[p >> 3][p & 7]++; }
+    const rp = new C.Position();
+    for (const u of G.moves) {
+      const m = rp.fromUci(u); if (!m) break;
+      const to = C.mTo(m), victim = C.mFlag(m) & C.FLAG_EP ? rp.board[to + (rp.side === W ? -16 : 16)] : rp.board[to];
+      if (victim) taken[victim >> 3][victim & 7]++;
+      rp.make(m);
+    }
     let mat = [0, 0];
     const html = (byColor) => { // pieces of the other colour taken by `byColor`
       const victim = byColor ^ 1; let h = '';
-      for (const ty of [5, 4, 3, 2, 1]) { const lost = Math.max(0, START_COUNT[ty] - cnt[victim][ty]); for (let i = 0; i < lost; i++) h += PZ(TYPE[ty], victim); }
+      for (const ty of [5, 4, 3, 2, 1]) for (let i = 0; i < taken[victim][ty]; i++) h += PZ(TYPE[ty], victim);
       return h;
     };
     for (let c = 0; c < 2; c++) for (let ty = 1; ty <= 5; ty++) mat[c] += cnt[c][ty] * VAL[ty];
@@ -659,10 +675,10 @@
   }
   function timeout(c) {
     G.clock.t[c] = 0;
-    // The side with time left wins, unless it cannot mate at all.
-    const p = new C.Position(pos.fen());
-    let winnerCanMate = false;
-    for (let s = 0; s < 120; s++) { if (s & 0x88) { s += 7; continue; } const q = p.board[s]; if (q && (q >> 3) !== c && (q & 7) !== C.K) { winnerCanMate = true; break; } }
+    // Gana quien tiene tiempo, salvo que no pueda dar mate: rey solo o rey + un caballo o un alfil son tablas (FIDE 6.9)
+    const extra = [];
+    for (let s = 0; s < 120; s++) { if (s & 0x88) { s += 7; continue; } const q = pos.board[s]; if (q && (q >> 3) !== c && (q & 7) !== C.K) extra.push(q & 7); }
+    const winnerCanMate = extra.length > 1 || (extra.length === 1 && extra[0] !== C.N && extra[0] !== C.B);
     finish(winnerCanMate ? (c === W ? '0-1' : '1-0') : '1/2-1/2', 'timeout');
     renderAll();
   }
@@ -697,10 +713,10 @@
     pressed('#statTabs button', (b, k) => k + 1 === statLevel);
     const s = statsOf(statLevel);
     $('stW').textContent = s.won; $('stD').textContent = s.draw; $('stL').textContent = s.lost;
-    $('stHelp').textContent = s.wonHelped ? t('wonHelped', { n: s.wonHelped }) : '';
+    $('stHelp').textContent = s.wonHelped ? tn('wonHelped', s.wonHelped) : '';
     let wins = 0; for (const l in me().stats) wins += me().stats[l].won || 0;
     const n = me().streak;
-    $('userSub').textContent = t('streakLine', { s: n === 0 ? t('streak0') : n === 1 ? t('streak1') : t('streakN', { n }), w: wins });
+    $('userSub').textContent = t('streakLine', { s: n === 0 ? t('streak0') : n === 1 ? t('streak1') : tn('streakN', n), w: tn('wonN', wins) });
   }
   function renderSettings() {
     const S = settings();
@@ -726,6 +742,9 @@
   const wrap = $('boardWrap');
   wrap.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !G) return;
+    // un segundo puntero (otro dedo, ratón + táctil) mientras se arrastra no cuenta: si no, el primer arrastre
+    // perdía su fantasma, que se quedaba pintado sobre el tablero
+    if (drag) return;
     // the promotion choice sits on top of the board: its clicks must not reach the squares underneath
     if (e.target.closest('#promo')) { if (!e.target.closest('.box')) cancelPromo(); return; }
     const s = sqAtPoint(e.clientX, e.clientY);
@@ -734,7 +753,7 @@
     const p = pos.board[s];
     if (myTurn() && p && (p >> 3) === G.me) {
       sel = sel === s ? -1 : s;
-      drag = { sq: s, x0: e.clientX, y0: e.clientY, moved: false, wasSel: sel === -1 };
+      drag = { sq: s, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
       if (sel === -1) { sel = s; drag.toggleOff = true; }
       wrap.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -742,7 +761,7 @@
     renderBoard();
   });
   wrap.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
     if (!drag.moved) {
       drag.moved = true;
@@ -756,7 +775,7 @@
     drag.ghost.style.top = (e.clientY - rc.top) + 'px';
   });
   function endDrag(e, cancel) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return; // solo lo termina el puntero que lo empezó
     const d = drag; drag = null;
     if (d.ghost) d.ghost.remove();
     if (d.moved && !cancel) {
@@ -770,6 +789,8 @@
   }
   wrap.addEventListener('pointerup', (e) => endDrag(e, false));
   wrap.addEventListener('pointercancel', (e) => endDrag(e, true));
+  // si el navegador le quita la captura sin pointerup, el arrastre se cancela (y no bloquea los siguientes)
+  wrap.addEventListener('lostpointercapture', (e) => endDrag(e, true));
 
   // ── Tools ───────────────────────────────────────────────────────────────────────────────────────────
   let toastTimer = null;
@@ -855,7 +876,7 @@
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
       try { ok = document.execCommand('copy'); } catch (__) {} ta.remove();
     }
-    if (ok) toast(t('copied'));
+    toast(t(ok ? 'copied' : 'copyFailed'));
   }
   $('pgnBtn').onclick = copyPgn;
 
@@ -914,9 +935,10 @@
   // Clocks tick; they stop while the addon is hidden.
   setInterval(() => { if (G && G.clock && !G.result) renderClocks(); }, 200);
   document.addEventListener('visibilitychange', () => {
-    if (!G || !G.clock || G.result) { if (document.visibilityState === 'hidden') save(true); return; }
-    if (document.visibilityState === 'hidden') { spendClock(); save(true); }
-    else turnStart = performance.now();
+    const hidden = document.visibilityState === 'hidden';
+    if (!G || !G.clock || G.result) { clockPaused = hidden; if (hidden) save(true); return; }
+    if (hidden) { spendClock(); clockPaused = true; save(true); }
+    else { clockPaused = false; turnStart = performance.now(); }
   });
   window.addEventListener('pagehide', () => { if (G && G.clock && !G.result) spendClock(); doSave(); });
 

@@ -4,7 +4,7 @@
 
   const ID = 'calcudoku';
   const E = window.CalcEngine;
-  const POOL_TARGET = 2;           // ready-made sudokus kept per level
+  const POOL_TARGET = 2;           // ready-made puzzles kept per level
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
 
@@ -12,10 +12,16 @@
   const I18N = window.CALC_I18N, TECH = window.CALC_TECH, TECH_DESC = window.CALC_TECH_DESC || {};
   let lang = (params.get('lang') || navigator.language || 'en').slice(0, 2).toLowerCase();
   if (!I18N[lang]) lang = 'en';
-  const t = (k, vars) => {
-    let s = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.en[k];
-    if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]);
-    return s;
+  const raw = (k) => ((I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.en[k]);
+  const fill = (s, vars) => { if (vars && typeof s === 'string') for (const v in vars) s = s.split('{' + v + '}').join(vars[v]); return s; };
+  const isPlural = (s) => !!s && typeof s === 'object' && !Array.isArray(s);
+  const t = (k, vars) => { const s = raw(k); return fill(isPlural(s) ? s.other : s, vars); };
+  // Textos con número: Intl.PluralRules elige la forma del idioma (one, two, few, many, other…); si falta, «other»
+  const PLURAL = (() => { try { return new Intl.PluralRules(lang); } catch (_) { return null; } })();
+  const tn = (k, n, vars) => {
+    let s = raw(k);
+    if (isPlural(s)) s = s[PLURAL ? PLURAL.select(n) : (n === 1 ? 'one' : 'other')] || s.other;
+    return fill(s, Object.assign({ n }, vars));
   };
   const lvName = (l) => t('lv')[l - 1] || String(l);
   const techName = (id) => (TECH[lang] && TECH[lang][id]) || TECH.en[id] || id || '—';
@@ -40,7 +46,7 @@
     const mm = String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0');
     return h ? h + ':' + mm : mm;
   };
-  const daysText = (n) => (n === 1 ? t('day1') : t('days', { n }));
+  const daysText = (n) => tn('days', n);
 
   // ── Theme: Offlined's, unless the user picked one here ──────────────────────────────────────────────
   let DB = null, storeMode = 'offlined', saveTimer = null;
@@ -50,6 +56,7 @@
     document.documentElement.dataset.theme = pref === 'auto' ? offlinedTheme : pref;
   }
   window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return; // solo Offlined (mismo origen) puede cambiar el tema
     if (e.data && e.data.type === 'theme' && (e.data.value === 'light' || e.data.value === 'dark')) { offlinedTheme = e.data.value; applyTheme(); }
   });
   applyTheme();
@@ -78,12 +85,25 @@
     }
   }
   function save(now) { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, now ? 0 : 700); }
+  // Si un guardado falla: aviso discreto una sola vez (hasta que vuelva a guardarse bien) y otro intento más tarde
+  let saveWarned = false, saveRetry = null;
+  function saveOk() { saveWarned = false; clearTimeout(saveRetry); saveRetry = null; }
+  function saveFailed(err) {
+    console.warn('[' + ID + '] no se pudo guardar', err);
+    if (!saveRetry) saveRetry = setTimeout(() => { saveRetry = null; save(true); }, 15000);
+    // no tapa una pista ni otro aviso con botón: se intentará avisar en el siguiente fallo
+    if (saveWarned || ($('toast').classList.contains('show') && toastKind)) return;
+    saveWarned = true;
+    showToast(t('saveFail'));
+  }
   function doSave() {
     if (!DB) return;
     syncHistory();
-    if (storeMode === 'local') { try { localStorage.setItem('ofl_calcudoku', JSON.stringify(DB)); } catch (_) {} return; }
+    if (storeMode === 'local') { try { localStorage.setItem('ofl_calcudoku', JSON.stringify(DB)); saveOk(); } catch (e) { saveFailed(e); } return; }
     const body = JSON.stringify({ data: DB });
-    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 }).catch(() => {});
+    fetch(`/api/addons/${ID}/storage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); saveOk(); })
+      .catch(saveFailed);
   }
 
   // ── Who is playing ──────────────────────────────────────────────────────────────────────────────────
@@ -109,7 +129,7 @@
 
   // ── Game state ──────────────────────────────────────────────────────────────────────────────────────
   let G = null;                    // the game (saved)
-  let given = [], sol = [], N = 4, cageOf = [], labelCell = [];
+  let sol = [], N = 4, cageOf = [], labelCell = [];
   let sel = 0, notesMode = false, paused = false, showErrors = false, busy = false;
   let undoStack = [], redoStack = [], hint = null, hl = { region: [], cells: [], target: -1, wrong: [] };
   let hintSeen = null;             // { key, step, data } of the last position whose hint was counted
@@ -119,7 +139,6 @@
 
   function derive() {
     N = G.N;
-    given = new Array(N * N).fill(false);
     sol = [...G.solution].map(Number);
     cageOf = new Array(N * N).fill(0);
     labelCell = [];
@@ -157,7 +176,7 @@
     const hs = G.hintSeen;
     hintSeen = hs && typeof hs.key === 'string' && Number.isInteger(hs.step) && hs.data && typeof hs.data === 'object' ? hs : null;
   }
-  const hasProgress = () => G && !G.done && (G.time > 20 || G.values.some((v, i) => v && !given[i]));
+  const hasProgress = () => G && !G.done && (G.time > 20 || G.values.some((v) => v));
 
   // ── Generators (Web Workers, with an in-page fallback) ──────────────────────────────────────────────
   function inlineWorker() {
@@ -169,9 +188,13 @@
       const run = () => {
         if (w.job !== job) return;
         const t0 = Date.now(); let r = null;
-        while (Date.now() - t0 < job.slice) {
-          r = job.it.next();
-          if (r.done) { w.job = null; w.onmessage && w.onmessage({ data: { type: 'done', id: job.id, result: r.value } }); return; }
+        try {
+          while (Date.now() - t0 < job.slice) {
+            r = job.it.next();
+            if (r.done) { w.job = null; w.onmessage && w.onmessage({ data: { type: 'done', id: job.id, result: r.value } }); return; }
+          }
+        } catch (err) { // como en worker.js: un fallo del generador llega como mensaje, no deja «Generando…» colgado
+          w.job = null; w.onmessage && w.onmessage({ data: { type: 'error', id: job.id, message: String((err && err.message) || err) } }); return;
         }
         w.onmessage && w.onmessage({ data: { type: 'progress', id: job.id, info: r && r.value } });
         setTimeout(run, job.rest);
@@ -180,7 +203,28 @@
     };
     return w;
   }
-  function makeWorker() { try { return new Worker('worker.js'); } catch (_) { return inlineWorker(); } }
+  // Si worker.js no llega a cargar (falta el archivo, lo bloquea el navegador…) el Worker solo avisa con un evento
+  // error: entonces se pasa al modo en la página y se repite el trabajo en marcha, en vez de quedarse «Generando…».
+  function makeWorker() {
+    let impl;
+    try { impl = new Worker('worker.js'); } catch (_) { return inlineWorker(); }
+    const w = { onmessage: null, pending: null };
+    const relay = (e) => {
+      const m = e.data;
+      if (w.pending && m && m.id === w.pending.id && m.type !== 'progress') w.pending = null;
+      if (w.onmessage) w.onmessage(e);
+    };
+    impl.onmessage = relay;
+    impl.onerror = (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      console.warn('[' + ID + '] worker.js no disponible, se genera en la página', (ev && ev.message) || '');
+      try { impl.terminate(); } catch (_) {}
+      impl = inlineWorker(); impl.onmessage = relay;
+      if (w.pending) impl.postMessage(w.pending);
+    };
+    w.postMessage = (m) => { w.pending = m.type === 'generate' ? m : null; impl.postMessage(m); };
+    return w;
+  }
   const fg = makeWorker(), bg = makeWorker();
   let fgJob = 0, bgJob = 0, bgLevel = 0;
   const randomSeed = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (_) { return (Math.random() * 4294967296) >>> 0; } };
@@ -191,7 +235,7 @@
     if (m.type === 'progress') { $('genSub').textContent = t('attempt', { n: ((m.info && m.info.attempt) || 0) + 1 }); return; }
     fgJob = 0; showGen(false);
     if (m.type === 'done') startGame(m.result);
-    else showToast(String(m.message || 'error'));
+    else { console.error('[' + ID + '] error del generador:', m.message); showToast(t('genError'), null, null, 'alert'); }
   };
   bg.onmessage = (e) => {
     const m = e.data;
@@ -284,7 +328,7 @@
   }
 
   function isBad(i) {
-    if (!G || given[i] || !G.values[i]) return false;
+    if (!G || !G.values[i]) return false;
     if (hl.wrong.includes(i)) return true;
     if (settings().errMode === 'strict' || showErrors) return G.values[i] !== sol[i];
     return false;
@@ -298,7 +342,7 @@
       const r = (i / N) | 0, c = i % N;
       let cls = 'cell' + cageEdges(i);
       {
-        if (given[i]) cls += ' given'; else if (v[i]) cls += ' user';
+        if (v[i]) cls += ' user';
         if (S.peers && i !== sel && (((sel / N) | 0) === r || sel % N === c)) cls += ' peer';
         if (S.same && selV && v[i] === selV && i !== sel) cls += ' same';
         if (hl.region.includes(i) || hl.cells.includes(i)) cls += ' hint';
@@ -309,16 +353,15 @@
       }
       const el = cells[i];
       if (el.className !== cls) el.className = cls;
-      // lector de pantalla: fila, columna, valor o «vacía», jaula, notas; dadas = solo lectura
+      // lector de pantalla: fila, columna, valor o «vacía», jaula, notas (no hay casillas fijas)
       let al = t('cellAria', { r: r + 1, c: c + 1, v: v[i] ? String(v[i]) : t('cellEmpty') });
       al += ', ' + t('cellCage', { t: G.cages[cageOf[i]].target + OPS[G.cages[cageOf[i]].op] });
       const ns = []; if (G && !v[i]) for (let n = 1; n <= 9; n++) if (G.notes[i] & bit(n)) ns.push(n);
       if (ns.length) al += ', ' + t('cellNotes', { n: ns.join(' ') });
       if (cls.includes(' bad')) al += ', ' + t('cellWrong');
       if (el._al !== al) { el.setAttribute('aria-label', al); el._al = al; }
-      const isSel = i === sel, ro = !!given[i];
+      const isSel = i === sel;
       if (el._as !== isSel) { el.setAttribute('aria-selected', String(isSel)); el._as = isSel; }
-      if (el._ro !== ro) { el.setAttribute('aria-readonly', String(ro)); el._ro = ro; }
       let html = '';
       const k = cageOf[i];
       if (labelCell[k] === i) { const cg = G.cages[k], lb = cg.target + OPS[cg.op]; html += `<span class="cage-l${lb.length >= 5 ? ' long' : ''}" aria-hidden="true">${lb}</span>`; }
@@ -349,18 +392,19 @@
     $('errPill').hidden = !strict;
     $('infoErrRow').hidden = !strict;
     $('timerPill').style.visibility = settings().timer ? 'visible' : 'hidden';
+    $('errsLbl').textContent = tn('errorsShort', G ? G.errors : 0);
     if (!G) return;
     $('stLvl').textContent = lvName(G.level);
     $('time').textContent = fmtTime(G.time);
     $('errs').textContent = G.errors;
     $('infoLvl').textContent = lvName(G.level);
-    $('infoGiven').textContent = N + '×' + N;
+    $('infoSize').textContent = N + '×' + N;
     $('infoTech').textContent = techName(G.tech);
     $('infoErr').textContent = G.errors;
     $('infoHints').textContent = G.hints;
     $('code').textContent = G.code;
     let ok = 0, empty = 0;
-    for (let i = 0; i < N * N; i++) if (!given[i]) { empty++; if (G.values[i] === sol[i]) ok++; }
+    for (let i = 0; i < N * N; i++) { empty++; if (G.values[i] === sol[i]) ok++; }
     const pct = empty ? Math.round((ok / empty) * 100) : 0;
     $('infoPct').textContent = pct + ' %';
     $('pctBar').style.width = pct + '%';
@@ -387,7 +431,7 @@
     const u = me();
     let wins = 0; for (const l in u.stats) wins += u.stats[l].won || 0;
     const days = streakDays();
-    $('userSub').textContent = t('streakLine', { d: daysText(days), w: wins });
+    $('userSub').textContent = t('streakLine', { d: daysText(days), w: tn('wonN', wins) });
   }
   function renderSettings() {
     const S = settings();
@@ -427,7 +471,7 @@
     if (n && settings().autoclean) for (const p of peersOf(i)) if (G.notes[p] & bit(n)) change(patch, p, G.values[p], G.notes[p] & ~bit(n));
   }
   function input(n, forceNote) {
-    if (!canEdit() || given[sel] || n > N) return;
+    if (!canEdit() || n > N) return;
     clearHint();
     const patch = [];
     if (forceNote || notesMode) {
@@ -477,7 +521,7 @@
     return true;
   }
   function erase() {
-    if (!canEdit() || given[sel]) return;
+    if (!canEdit()) return;
     clearHint();
     const patch = []; change(patch, sel, 0, 0); if (commit(patch)) snd('erase');
   }
@@ -545,7 +589,7 @@
     snd('hint');
     if (d.wrong) {
       hl.wrong = d.wrong.slice();
-      showToast(t('hintWrong', { n: d.wrong.length }), t('removeThem'), () => {
+      showToast(tn('hintWrong', d.wrong.length), t('removeThem'), () => {
         const patch = []; for (const i of d.wrong) change(patch, i, 0, 0);
         hint = null; commit(patch); hideToast();
       }, 'hint');
@@ -616,7 +660,7 @@
     renderAll();
     save(true);
     $('winLvl').textContent = lvName(G.level) + ' · ' + N + '×' + N;
-    $('winRec').hidden = !(record && s.won > 1);
+    $('winRec').hidden = !record; // record ya exige 0 pistas: la primera victoria limpia también lo anuncia
     $('winTime').textContent = fmtTime(G.time);
     $('winErrBox').hidden = settings().errMode !== 'strict';
     $('winErr').textContent = G.errors;
@@ -655,7 +699,8 @@
   $('codeForm').onsubmit = (e) => {
     e.preventDefault();
     const d = E.decodeCode($('codeInput').value);
-    if (!d) { $('codeErr').hidden = false; return; }
+    // un código de otra versión del motor daría otro tablero: se avisa en vez de jugarlo
+    if (!d || !d.current) { $('codeErr').textContent = t(d ? 'codeOld' : 'codeInvalid'); $('codeErr').hidden = false; return; }
     $('codeErr').hidden = true; $('codeForm').hidden = true; $('codeInput').value = '';
     uiLevel = statLevel = d.level; renderLevels(); renderStats();
     requestNew(d.level, d.seed);
