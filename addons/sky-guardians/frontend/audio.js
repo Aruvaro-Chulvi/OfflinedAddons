@@ -17,7 +17,9 @@ import { firstPad } from "./controls.js";
 const UM = import("/games-common/user-music.js?v=1.1.0").catch(() => null);
 
 export function createAudio() {
-  let ctx = null, master, sfx, mus, syn, trk, comp, noiseBuf, orig, usr;
+  let ctx = null, master, sfx, mus, syn, trk, comp, noiseBuf, orig, usr, duck;
+  // Pausa: la música baja a PAUSE_K con un fundido de PAUSE_FADE s (nodo aparte: el volumen y el silencio no se tocan)
+  const PAUSE_K = 0.3, PAUSE_FADE = 0.4; let paused = false;
   let choice = null, uplayer = null, um = null;      // tu música: la elección, lo que suena y el módulo
   const vol = { sfx: 0.15, music: 0.85 };   // por defecto: música al 85 %, efectos al 15 % (como Wiki Flight)
   // una sola vez (27-11-2026): el volumen guardado pasa a los nuevos valores por defecto; luego se respeta lo que elijas
@@ -34,7 +36,8 @@ export function createAudio() {
     comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
     master = ctx.createGain(); master.gain.value = gain(); master.connect(comp);
     sfx = ctx.createGain(); sfx.gain.value = vol.sfx; sfx.connect(master);
-    mus = ctx.createGain(); mus.gain.value = vol.music * 0.55; mus.connect(master);
+    duck = ctx.createGain(); duck.gain.value = paused ? PAUSE_K : 1; duck.connect(master);
+    mus = ctx.createGain(); mus.gain.value = vol.music * 0.55; mus.connect(duck);
     orig = ctx.createGain(); orig.gain.value = 1; orig.connect(mus);       // la música del juego (se calla con la tuya)
     usr = ctx.createGain(); usr.gain.value = 1; usr.connect(mus);          // tu música
     syn = ctx.createGain(); syn.gain.value = 1; syn.connect(orig);         // música generada
@@ -226,6 +229,12 @@ export function createAudio() {
     intensity(level) { M.want = level; syncTrack(); },
     setVolume(kind, v) { vol[kind] = v; try { localStorage.setItem("sg_vol", JSON.stringify(vol)); } catch { } if (ctx) { sfx.gain.value = vol.sfx; mus.gain.value = vol.music * 0.55; } },
     get volume() { return { ...vol }; },
+    /** Pausa del juego: música al 30 % (fundido de 0,4 s) y, al seguir, otra vez entera */
+    setPaused(on) {
+      on = !!on; if (on === paused) return; paused = on; if (!ctx) return;
+      const t = ctx.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(duck.gain.value, t);
+      duck.gain.linearRampToValueAtTime(on ? PAUSE_K : 1, t + PAUSE_FADE);
+    },
     setMuted(m) { muted = !!m; if (master) master.gain.setTargetAtTime(gain(), ctx.currentTime, 0.05); },
   };
 }

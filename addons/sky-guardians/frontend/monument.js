@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🏛️ Sky Guardians — defender un monumento 3D (v1.1)
+   🏛️ Arcade Flow Sky Defender — defender un monumento 3D (v1.1)
    En vez de la torre, uno de los monumentos de Offlined Landmarks 3D que el jugador tenga descargados (los pone
    Wiki Flight en su sitio real: S.lm). Aquí solo se envuelve con lo mismo que da la torre (tower.js): nivel de
    daño 10…0, choques, actualizar y quitar. El modelo no se rompe: con el daño le salen fuegos y humo y se va

@@ -25,6 +25,8 @@ Sudoku clásico de 9×9 dentro de Offlined, totalmente sin conexión y con su pr
 - **Códigos de partida**: cada sudoku tiene un código (`XXXX-XXXX`). El mismo código da siempre el mismo sudoku,
   para compartirlo o repetirlo.
 - Notas a lápiz, autonotas, deshacer/rehacer, resaltado de fila, columna, caja y del mismo número.
+- **Mantén pulsado un número** del teclado en pantalla (medio segundo, con el dedo o el ratón) para ponerlo o quitarlo
+  como nota sin pasar al modo notas; un toque corto sigue poniendo el número.
 - **Pistas en tres escalones**: primero la zona, luego la técnica (explicada en una frase) y al final el número.
   Una pista cuenta una sola vez por posición del tablero: volver a pedirla o pulsar **Más ayuda** no suma más.
 - **Errores**: *Libre* (por defecto: los encuentras tú; el addon avisa si el tablero lleno tiene errores) o

@@ -5,7 +5,109 @@
   // ── Payloads: what each kind of QR code contains ──────────────────────────────────────────────────
   const escWifi = (s) => String(s || '').replace(/([\\;,:"])/g, '\\$1');
   const escV = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([;,])/g, '\\$1');
+  // MeCard (DoCoMo): «\ ; : ,» van con barra invertida; no admite saltos de línea, pasan a espacio
+  const escM = (s) => String(s || '').replace(/\s*\r?\n\s*/g, ' ').replace(/([\\;:,])/g, '\\$1');
   const digits = (s) => String(s || '').replace(/[^\d+]/g, '');
+
+  // ── Zona horaria del evento ──────────────────────────────────────────────────────────────────────
+  // Las horas se pasan a UTC («Z») en vez de poner TZID: un TZID sin su bloque VTIMEZONE no es iCalendar
+  // válido y el lector de Android (ZXing / Google Calendar) lo trata como hora flotante, y el de iOS a veces
+  // también; la hora en UTC la entienden los dos y el móvil la enseña en su propia zona. Meter un
+  // VTIMEZONE completo engordaría el código sin ganar nada.
+  const tzFmt = new Map();
+  function tzOffsetMin(tz, ms) {   // minutos que la zona va por delante de UTC en ese instante
+    let f = tzFmt.get(tz);
+    if (!f) {
+      f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+      tzFmt.set(tz, f);
+    }
+    const p = {};
+    for (const x of f.formatToParts(new Date(ms))) p[x.type] = +x.value;
+    return (Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 60000;
+  }
+  // «AAAAMMDDTHHMMSS» de reloj en esa zona → «AAAAMMDDTHHMMSSZ»; si la zona no existe se deja flotante
+  function icsUtc(local, tz) {
+    const m = local.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})$/);
+    if (!m || !tz) return local;
+    try {
+      const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+      let t = wall - tzOffsetMin(tz, wall) * 60000;
+      t = wall - tzOffsetMin(tz, t) * 60000;   // segunda vuelta: el desfase en la hora ya corregida (cambio de hora)
+      return new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    } catch (_) { return local; }
+  }
+
+  // ── Pago SEPA (EPC069-12, «GiroCode») ────────────────────────────────────────────────────────────
+  // Longitud del IBAN de cada país del esquema SEPA; un país que no está aquí se avisa pero no se bloquea
+  const SEPA_LEN = { AD: 24, AL: 28, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24, FI: 18, FR: 27,
+    GB: 22, GI: 23, GR: 27, HR: 21, HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MD: 24, ME: 22, MK: 19,
+    MT: 31, NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24, SM: 27, VA: 22 };
+  const EPC_MAX_BYTES = 331;
+  // resto módulo 97 con las letras como 10..35 (ISO 13616 para el IBAN, ISO 11649 para la referencia RF)
+  function mod97(s) {
+    let r = 0;
+    for (const ch of s) {
+      const d = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
+      for (const c of d) r = (r * 10 + (c.charCodeAt(0) - 48)) % 97;
+    }
+    return r;
+  }
+  const cleanIban = (s) => String(s || '').replace(/[\s-]/g, '').toUpperCase();
+  function ibanError(raw) {
+    const s = cleanIban(raw);
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) return 'e_iban';
+    const len = SEPA_LEN[s.slice(0, 2)];
+    if (len && s.length !== len) return 'e_ibanLen';
+    return mod97(s.slice(4) + s.slice(0, 4)) === 1 ? '' : 'e_iban';
+  }
+  const cleanRef = (s) => String(s || '').replace(/\s+/g, '').toUpperCase();
+  // referencia estructurada: RF + 2 dígitos de control + hasta 21 caracteres (ISO 11649)
+  const refOk = (s) => /^RF\d{2}[A-Z0-9]{1,21}$/.test(s) && mod97(s.slice(4) + s.slice(0, 4)) === 1;
+  // importe: hasta 9 enteros y 2 decimales, con punto o coma → «EUR12.50»; '' sin importe, null si no vale
+  function epcAmount(raw) {
+    const s = String(raw == null ? '' : raw).trim().replace(/\s/g, '');
+    if (!s) return '';
+    const m = s.match(/^(\d{1,9})(?:[.,](\d{1,2}))?$/);
+    if (!m) return null;
+    const cents = +m[1] * 100 + +((m[2] || '0') + '0').slice(0, 2);
+    if (cents < 1) return null;
+    return 'EUR' + Math.floor(cents / 100) + '.' + String(cents % 100).padStart(2, '0');
+  }
+  // El texto del código; versión 002 (el BIC es opcional), juego de caracteres 1 = UTF-8, SCT. Las líneas
+  // vacías del final se quitan (lo permite el estándar) y van separadas por LF.
+  function epcText(f) {
+    const v = (k) => String(f[k] == null ? '' : f[k]).trim();
+    const ref = cleanRef(v('ref'));
+    const L = ['BCD', '002', '1', 'SCT', v('bic').replace(/\s/g, '').toUpperCase(), v('payee'), cleanIban(v('iban')),
+      epcAmount(v('amount')) || '', '', ref, ref ? '' : v('remit')];
+    while (L.length && L[L.length - 1] === '') L.pop();
+    return L.join('\n');
+  }
+  const utf8Len = (s) => { let n = 0; for (const ch of s) { const c = ch.codePointAt(0); n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; } return n; };
+  const hasPrefix = (s) => /^(\+|00)/.test(String(s || '').replace(/[\s().-]/g, ''));
+
+  // Errores (claves de texto) que impiden hacer el código y avisos que no lo impiden
+  function check(type, f) {
+    f = f || {};
+    const v = (k) => String(f[k] == null ? '' : f[k]).trim();
+    const errors = [], warns = [];
+    if (type === 'wifi' && f.security === 'WPA2-EAP' && v('ssid') && !v('identity')) errors.push('e_identity');
+    if (type === 'whatsapp' && v('number') && !hasPrefix(v('number'))) warns.push('w_waPrefix');
+    if (type === 'sepa') {
+      if (!v('payee') || !v('iban')) return { errors, warns };   // aún vacío: no es un error
+      if (v('payee').length > 70) errors.push('e_payee');
+      const ie = ibanError(v('iban'));
+      if (ie) errors.push(ie);
+      else if (!SEPA_LEN[cleanIban(v('iban')).slice(0, 2)]) warns.push('w_ibanNonSepa');
+      if (v('bic') && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(v('bic').replace(/\s/g, '').toUpperCase())) errors.push('e_bic');
+      if (epcAmount(v('amount')) === null) errors.push('e_amount');
+      if (v('ref') && v('remit')) errors.push('e_refBoth');
+      else if (v('ref') && !refOk(cleanRef(v('ref')))) errors.push('e_ref');
+      if (v('remit').length > 140) errors.push('e_remit');
+      if (!errors.length && utf8Len(epcText(f)) > EPC_MAX_BYTES) errors.push('e_epcLong');
+    }
+    return { errors, warns };
+  }
   // plusDay: an all-day DTEND is exclusive in iCalendar (the event ends *before* that day), so the last day
   // the person picked must become the next day or a one-day event would last nothing.
   const icsDate = (v, allDay, plusDay) => {
@@ -24,14 +126,15 @@
   const TYPES = {
     text:  { icon: 'type',     fields: ['text'] },
     url:   { icon: 'link',     fields: ['url'] },
-    wifi:  { icon: 'wifi',     fields: ['ssid', 'security', 'password', 'hidden'] },
-    vcard: { icon: 'contact',  fields: ['first', 'last', 'org', 'title', 'mobile', 'phone', 'email', 'web', 'street', 'zip', 'city', 'region', 'country', 'note'] },
+    wifi:  { icon: 'wifi',     fields: ['ssid', 'security', 'eap', 'phase2', 'identity', 'anon', 'password', 'hidden'] },
+    vcard: { icon: 'contact',  fields: ['format', 'first', 'last', 'org', 'title', 'mobile', 'phone', 'email', 'web', 'street', 'zip', 'city', 'region', 'country', 'note'] },
     email: { icon: 'mail',     fields: ['to', 'subject', 'body'] },
     phone: { icon: 'phone',    fields: ['number'] },
     sms:   { icon: 'sms',      fields: ['number', 'message'] },
     whatsapp: { icon: 'chat',  fields: ['number', 'message'] },
-    geo:   { icon: 'pin',      fields: ['lat', 'lon'] },
-    event: { icon: 'calendar', fields: ['summary', 'location', 'allDay', 'start', 'end', 'description'] },
+    geo:   { icon: 'pin',      fields: ['lat', 'lon', 'label'] },
+    event: { icon: 'calendar', fields: ['summary', 'location', 'allDay', 'start', 'end', 'tz', 'description'] },
+    sepa:  { icon: 'euro',     fields: ['payee', 'iban', 'bic', 'amount', 'remit', 'ref'] },
   };
 
   function payload(type, f) {
@@ -45,17 +148,47 @@
         return /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u;
       }
       case 'wifi': {
+        // Formato de facto de ZXing («WIFI:T:…;S:…;P:…;H:…;;»). Quién lo entiende:
+        // · WPA / WEP / nopass: cámara de Android 10+ y de iOS 11+, y cualquier lector basado en ZXing.
+        //   «WPA» también vale para redes WPA2 y WPA3 en modo de transición (WPA2+WPA3).
+        // · SAE (WPA3 solo): cámara y ajustes de Android 10+ (AOSP WifiQrCode); en iOS no está garantizado.
+        // · WPA2-EAP (Enterprise): solo lectores ZXing de Android (Barcode Scanner y derivados), con los
+        //   campos E: (método EAP), PH2: (fase 2), I: (identidad) y A: (identidad anónima). La cámara de
+        //   Android y la de iOS no configuran redes Enterprise desde un QR; los certificados no caben.
         if (!v('ssid')) return '';
         const sec = f.security || 'WPA';
-        let s = 'WIFI:T:' + (sec === 'nopass' ? 'nopass' : sec) + ';S:' + escWifi(f.ssid) + ';';
+        let s = 'WIFI:T:' + sec + ';S:' + escWifi(f.ssid) + ';';
+        if (sec === 'WPA2-EAP') {
+          if (!v('identity')) return '';
+          const eap = f.eap || 'PEAP';
+          s += 'E:' + eap + ';';
+          if (eap !== 'PWD' && f.phase2) s += 'PH2:' + f.phase2 + ';';
+          s += 'I:' + escWifi(v('identity')) + ';';
+          if (v('anon') && eap !== 'PWD') s += 'A:' + escWifi(v('anon')) + ';';
+        }
         if (sec !== 'nopass') s += 'P:' + escWifi(f.password) + ';';
         if (f.hidden) s += 'H:true;';
         return s + ';';
       }
       case 'vcard': {
-        const L = ['BEGIN:VCARD', 'VERSION:3.0'];
         const first = v('first'), last = v('last');
         if (!first && !last && !v('org') && !v('mobile') && !v('phone') && !v('email')) return '';
+        if (f.format === 'mecard') {
+          // MeCard: menos campos (sin cargo ni tipo de teléfono) pero un QR bastante más pequeño. La
+          // dirección va en un solo texto legible, como la pone el generador de ZXing: los lectores la
+          // guardan tal cual, y las 7 partes con comas del DoCoMo salían como «,,Calle…».
+          let s = 'MECARD:N:' + (first || last ? escM(last) + ',' + escM(first) : escM(v('org'))) + ';';
+          if (v('org') && (first || last)) s += 'ORG:' + escM(v('org')) + ';';
+          if (v('mobile')) s += 'TEL:' + digits(v('mobile')) + ';';
+          if (v('phone')) s += 'TEL:' + digits(v('phone')) + ';';
+          if (v('email')) s += 'EMAIL:' + escM(v('email')) + ';';
+          if (v('web')) s += 'URL:' + escM(v('web')) + ';';
+          const adr = [v('street'), [v('zip'), v('city')].filter(Boolean).join(' '), v('region'), v('country')].filter(Boolean).join(', ');
+          if (adr) s += 'ADR:' + escM(adr) + ';';
+          if (v('note')) s += 'NOTE:' + escM(v('note')) + ';';
+          return s + ';';
+        }
+        const L = ['BEGIN:VCARD', 'VERSION:3.0'];
         L.push('N:' + escV(last) + ';' + escV(first) + ';;;');
         L.push('FN:' + escV([first, last].filter(Boolean).join(' ') || v('org')));
         if (v('org')) L.push('ORG:' + escV(v('org')));
@@ -71,11 +204,14 @@
         return L.join('\r\n');
       }
       case 'email': {
-        if (!v('to')) return '';
+        // RFC 6068: cada destinatario codificado (una «?», «&» o «%» en la dirección rompía el enlace; la
+        // @ se deja tal cual), varios separados por comas, y los saltos de línea del cuerpo como CRLF
+        const to = v('to').split(/[,;]/).map((a) => a.trim()).filter(Boolean).map((a) => encodeURIComponent(a).replace(/%40/g, '@')).join(',');
+        if (!to) return '';
         const q = [];
         if (v('subject')) q.push('subject=' + encodeURIComponent(v('subject')));
-        if (String(f.body || '').trim()) q.push('body=' + encodeURIComponent(String(f.body)));
-        return 'mailto:' + v('to') + (q.length ? '?' + q.join('&') : '');
+        if (String(f.body || '').trim()) q.push('body=' + encodeURIComponent(String(f.body).replace(/\r\n|\r|\n/g, '\r\n')));
+        return 'mailto:' + to + (q.length ? '?' + q.join('&') : '');
       }
       case 'phone': return v('number') ? 'tel:' + digits(v('number')) : '';
       case 'sms': return v('number') ? 'SMSTO:' + digits(v('number')) + ':' + String(f.message || '') : '';
@@ -87,14 +223,20 @@
       case 'geo': {
         const lat = parseFloat(String(f.lat).replace(',', '.')), lon = parseFloat(String(f.lon).replace(',', '.'));
         if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return '';
-        return 'geo:' + +lat.toFixed(6) + ',' + +lon.toFixed(6);
+        const ll = +lat.toFixed(6) + ',' + +lon.toFixed(6);
+        // etiqueta: «?q=lat,lon(Nombre)», la forma que entienden Google Maps y los lectores de Android;
+        // los paréntesis del nombre se codifican para no cerrar la etiqueta antes de tiempo
+        const label = v('label') ? encodeURIComponent(v('label')).replace(/[()!'*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) : '';
+        return 'geo:' + ll + (label ? '?q=' + ll + '(' + label + ')' : '');
       }
       case 'event': {
         if (!v('summary') || !v('start')) return '';
         const ad = !!f.allDay;
-        const start = icsDate(v('start'), ad);
+        // con zona, las horas van en UTC; «floating» (o sin zona) = hora local del móvil que lo escanee
+        const tz = !ad && f.tz && f.tz !== 'floating' ? String(f.tz) : '';
+        const start = tz ? icsUtc(icsDate(v('start'), ad), tz) : icsDate(v('start'), ad);
         if (!start) return '';
-        const end = v('end') ? icsDate(v('end'), ad, ad) : '';
+        const end = v('end') ? (tz ? icsUtc(icsDate(v('end'), ad, ad), tz) : icsDate(v('end'), ad, ad)) : '';
         // UID and DTSTAMP are required by RFC 5545; both come from the event itself so the code stays the same
         let h = 2166136261;
         for (const ch of v('summary') + '|' + start) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -106,6 +248,10 @@
         if (v('description')) L.push('DESCRIPTION:' + escV(v('description')));
         L.push('END:VEVENT', 'END:VCALENDAR');
         return L.join('\r\n');
+      }
+      case 'sepa': {
+        if (!v('payee') || !v('iban') || check(type, f).errors.length) return '';
+        return epcText(f);
       }
     }
     return '';
@@ -341,5 +487,5 @@
   // (y en la 1 llega al sincronismo).
   const LOGO_MIN_VERSION = 4;
 
-  window.QRRender = { TYPES, payload, svg, png, contrast, logoHole, captionLayout, textEm, MARGIN_MIN, MARGIN_MAX, LOGO_MIN_VERSION };
+  window.QRRender = { TYPES, payload, check, ibanError, epcAmount, EPC_MAX_BYTES, svg, png, contrast, logoHole, captionLayout, textEm, MARGIN_MIN, MARGIN_MAX, LOGO_MIN_VERSION };
 })();

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🎛️ Sky Guardians — asignación de controles (teclado y mando), reasignable desde el menú
+   🎛️ Arcade Flow Sky Defender — asignación de controles (teclado y mando), reasignable desde el menú
    Se guarda en este equipo (localStorage). Los mandos arcade (arcade.js) y el combate (combat.js) leen de aquí.
    El ratón (apuntar, clic izquierdo/derecho) no se reasigna.
    ═══════════════════════════════════════════════════════════════════════════ */

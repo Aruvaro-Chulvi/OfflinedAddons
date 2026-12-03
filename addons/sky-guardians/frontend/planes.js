@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ✈️ Sky Guardians — las dos naves del jugador
+   ✈️ Arcade Flow Sky Defender — las dos naves del jugador
    Se añaden a la lista de naves del motor (AIRCRAFT) en modo complemento:
    · Avioneta de combate: turbohélice de ataque ligero, cabina en tándem, hélice de 4 palas, cohetes bajo las alas.
      Modelo propio (P.build) hecho con las mismas piezas que las naves de Wiki Flight (PARTS).

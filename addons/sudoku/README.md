@@ -25,6 +25,8 @@ Classic 9×9 sudoku inside Offlined, fully offline, with its own puzzle generato
 - **Game codes**: each sudoku has a code (`XXXX-XXXX`). The same code always gives the same sudoku, so you can share
   it or play it again.
 - Notes (pencil marks), auto notes, undo/redo, highlighting of the row, column, box and same number.
+- **Hold a number** on the on-screen pad (about half a second, finger or mouse) to add or remove it as a note without
+  switching to notes mode; a short tap still places the digit.
 - **Hints in three steps**: first the area to look at, then the technique (explained in one sentence), then the
   digit. A hint counts once per board position: asking again or for **More help** on the same position adds nothing.
 - **Mistakes**: *Free* (default — you find them yourself; the addon tells you when a full board has mistakes) or

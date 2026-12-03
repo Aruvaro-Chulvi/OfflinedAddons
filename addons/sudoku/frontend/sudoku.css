@@ -138,6 +138,12 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .num:hover { background: var(--soft); }
 .num.done { opacity: .35; }
 .notes-mode .num b { font-size: 15px; font-weight: 500; }
+/* pulsación larga = nota: sin menú ni lupa del sistema al mantener el dedo; aviso breve al reconocerla */
+.num { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.num.lp { background: var(--soft); border-color: var(--sel-line); }
+.num.lp b { animation: lpNote .28s ease-out; }
+@keyframes lpNote { 50% { transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .num.lp b { animation: none; } }
 .tools { display: flex; gap: 6px; width: var(--board); max-width: 100%; }
 .tool { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1px solid var(--muted); background: var(--panel);
   border-radius: 8px; padding: 7px 0; font-size: 12px; position: relative; min-width: 0; }

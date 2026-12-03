@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🗼 Sky Guardians — torre de control y comunicaciones (por código, sin modelos externos)
+   🗼 Arcade Flow Sky Defender — torre de control y comunicaciones (por código, sin modelos externos)
    132 m en total:
      0–66 m    base de hormigón armado escalonada, con contrafuertes, entrada, ventanas y focos
      66–104 m  celosía de acero roja y blanca con núcleo de ascensor y parábolas

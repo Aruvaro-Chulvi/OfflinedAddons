@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🛡️ Sky Guardians — módulo del juego
+   🛡️ Arcade Flow Sky Defender — módulo del juego
    Wiki Flight lo carga con ?plugin= y llama a init(api). Aquí se junta todo:
    menús (menu.js), torres (tower.js), naves (planes.js), mandos arcade (arcade.js), combate y oleadas
    (combat.js), partidas/ranking/logros (stats.js), entrenamiento (training.js) y textos (texts.js).
@@ -19,7 +19,7 @@ import { bindings as KB, ACTIONS, firstPad } from "./controls.js";
 import { createPerf } from "./perf.js";
 import { createArena, ARENA_LL, PALETTES, PALETTE_IDS } from "./arena.js";
 
-const VERSION = "1.4.3";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
+const VERSION = "1.5.0";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
 const PLANES = [{ key: "p_attack", id: SG_ATTACK }, { key: "p_fighter", id: SG_FIGHTER }];
 const SITE_MAX = 1200;                // la torre puede apartarse del punto elegido hasta esto para encontrar sitio
 const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (93 m)
@@ -113,7 +113,7 @@ export default function init(api) {
   document.body.appendChild(zone);
   const $ = id => document.getElementById(id);
 
-  // Dibujo sobre el mapa al elegir el punto: el pentágono de torres y el borde de la zona de combate
+  // Dibujo sobre el mapa al elegir el punto: la torre y el borde de la zona de combate
   function battleOverlay(lat, lon) {
     const k = 111320, ll = (x, z) => [lon + x / (k * Math.cos(lat * Math.PI / 180)), lat - z / k];
     const ring = [];   // la torre en el punto y el borde de la zona de combate alrededor
@@ -123,7 +123,7 @@ export default function init(api) {
       { type: "Feature", properties: { fill: "#e0403a" }, geometry: { type: "Point", coordinates: ll(0, 0) } }] };
   }
 
-  // ── Sitio de cada torre: suelo despejado (sin edificios ni agua, poca pendiente) cerca de su vértice ──
+  // ── Sitio de la torre: suelo despejado (sin edificios ni agua, poca pendiente) cerca del punto elegido ──
   const H = PLAZA + 10;
   const FOOT = []; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) FOOT.push([i * H / 3, j * H / 3]);
   function siteScore(x, z) {   // null = no vale; si no, cuanto menos mejor
@@ -153,7 +153,7 @@ export default function init(api) {
     return best || [vx, vz];
   }
 
-  // ── Las 5 torres ──
+  // ── La torre (o el monumento): una lista de uno, que es lo que espera el combate (towers()) ──
   let towers = null;
   function baseY(x, z) {   // la losa se apoya en lo más bajo de su planta (en ladera, se hunde en lo alto)
     let m = Infinity;
@@ -179,15 +179,13 @@ export default function init(api) {
       }
       api.flash(t("lmMissing"), 5000);
     }
-    for (let i = 0; i < 1; i++) {   // una sola torre, en el punto elegido (o lo más cerca con sitio)
-      const vx = 0, vz = 0;
-      const tw = createTower(THREE, { seed: 1000, scale: TOWER_SCALE, style: inArena() ? "neon" : null });   // en la arena, con piel de neón
-      tw.root.rotation.y = Math.random() * Math.PI * 2;
-      api.scene.add(tw.root);
-      const o = { tw, vx, vz, x: vx, z: vz, H: TOWER_H * TOWER_SCALE, R: PLAZA };
-      placeTower(o);
-      towers.push(o);
-    }
+    // La torre, en el punto elegido (o lo más cerca con sitio); en la arena, con piel de neón
+    const tw = createTower(THREE, { seed: 1000, scale: TOWER_SCALE, style: inArena() ? "neon" : null });
+    tw.root.rotation.y = Math.random() * Math.PI * 2;
+    api.scene.add(tw.root);
+    const o = { tw, vx: 0, vz: 0, x: 0, z: 0, H: TOWER_H * TOWER_SCALE, R: PLAZA };
+    placeTower(o);
+    towers.push(o);
     window.__sgTowers = towers;   // pruebas desde la consola
   }
   function clearTowers() { if (towers) for (const o of towers) o.tw.dispose(); towers = null; }
@@ -208,7 +206,7 @@ export default function init(api) {
   } });
   window.__sgCombat = combat;
   // Registro de rendimiento de cada partida (se guarda al acabar o al abandonar; ver perf.js)
-  const perf = createPerf(api, () => { const s = combat.state; let en = 0; for (const e of s.enemies) if (e.alive) en++; return { kills: s.game.kills, wave: s.game.wave, phase: s.game.phase, enemies: en }; },
+  const perf = createPerf(api, () => { const s = combat.state; let en = 0; for (const e of s.enemies) if (e.alive) en++; return { kills: s.game.kills, wave: s.game.wave, phase: s.game.phase, enemies: en, hud: combat.hudCost() }; },
     { full: PERF_DEBUG, fpsOn: () => !!settingsCache.fps });   // el registro completo, solo depurando; si no, solo el contador de fps
   window.__sgPerf = perf;
   const savePerf = () => { if (!perf.on) return; perf.stop(); if (PERF_DEBUG) stats.savePerf(perf.report({ mode: st.mode, diff: st.diff, weather: st.weather, target: st.target, gfx: settingsCache.gfx, plane: S.P && S.P.id })); };
@@ -216,7 +214,7 @@ export default function init(api) {
   const fpsEl = document.createElement("div"); fpsEl.id = "sg-fps";
   Object.assign(fpsEl.style, { position: "fixed", left: "10px", top: "8px", zIndex: 45, font: "600 12px system-ui, sans-serif", color: "#cfd6dd", background: "rgba(10,13,18,.6)", padding: "3px 8px", borderRadius: "7px", pointerEvents: "none", display: "none" });
   document.body.appendChild(fpsEl);
-  setInterval(() => { const on = !!settingsCache.fps && perf.on; fpsEl.style.display = on ? "" : "none"; const l = perf.lastSec; if (on && l) fpsEl.textContent = `${l.fps} fps · ${t("fpsWorst")} ${l.worst} ms`; }, 1000);
+  setInterval(() => { const on = !!settingsCache.fps && perf.on; fpsEl.style.display = on ? "" : "none"; const l = perf.lastSec; if (on && l) fpsEl.textContent = `${l.fps} fps · ${t("fpsWorst")} ${l.worst} ms${PERF_DEBUG && combat.hudCost() != null ? ` · HUD ${combat.hudCost()} ms` : ""}`; }, 1000);   // HUD: solo depurando
   const arcade = createArcade(api, combat);
   HOOK.input = arcade.input;
   const training = createTraining(api, { t, combat, towers: () => towers || [], camOnTarget: () => arcade.camOnTarget,
@@ -394,7 +392,7 @@ export default function init(api) {
     combat.setMouseHint(!S.paused && !(S.crashT > 0) && !arcade.mouseOn && !firstPad());
     { const G = combat.state.game; api.clock.speed = wxMode !== "night" && G.phase === "rest" && G.wave > 0 && !G.over && !G.training ? 40 : 1; }
     if (frozen && !combat.replaying) dt = 0;   // en la repetición la torre sí se mueve (se ve caer)
-    // Al empezar llegan teselas con más detalle: durante 30 s se revisa que ninguna torre haya quedado sobre un
+    // Al empezar llegan teselas con más detalle: durante 30 s se revisa que la torre no haya quedado sobre un
     // edificio o en el agua (si pasa, se busca otro sitio)
     if (tm < 30 && (siteT += dt) > 2) {
       siteT = 0;
@@ -441,6 +439,7 @@ export default function init(api) {
   };
   HOOK.pause = paused => {
     if (pausedByUs) { pausedByUs = false; return; }   // pausa puesta por los resultados: su propia ventana
+    sound.setPaused(paused);   // en pausa, la música más baja
     if (paused && document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     menu.showPause(paused);
     // Al seguir (botón, Esc o Start) se vuelve a capturar el ratón; con mando, recapture() no hace nada
@@ -469,6 +468,7 @@ export default function init(api) {
   }
   function quit() {
     savePerf();   // también la partida abandonada: el registro sirve igual
+    sound.setPaused(false);   // si se sale desde la pausa, la música vuelve entera en el menú
     monName = null;
     down.classList.add("sg-hide"); zone.classList.add("sg-hide");
     training.stop(); combat.stop(); arcade.stop(); menu.closeOverlay();
@@ -482,7 +482,7 @@ export default function init(api) {
   }
   // Otra partida en el mismo sitio, sin volver a cargar el mapa: torres nuevas y la nave en el centro
   function restart() {
-    combat.stop();
+    combat.stop(); sound.setPaused(false);
     turboT = 0;   // el turbo de una puerta Flow no pasa a la partida nueva
     const f = S.flight;
     if (f) { const r = respawnPose(); f.reset(r.pos, r.hdg, S.P.vmax * 0.6); S.crashT = 0; if (S.model) S.model.visible = true; }

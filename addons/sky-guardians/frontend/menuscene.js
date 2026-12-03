@@ -13,12 +13,16 @@ const TRAIL_N = 150;                          // puntos de la estela
 
 // La portada se dibuja a 30 fps como mucho: es un fondo, y a 60 fps (o más) gastaba GPU y batería
 // mientras solo se leen los menús. Con «Rendimiento» (opts.lite), además a resolución 1×.
+// Tiene su propio contexto WebGL: menu.js la crea al enseñar el menú y la libera entera (dispose) al empezar la
+// partida, para que no ocupe memoria de la gráfica durante el combate. Un lienzo con el contexto perdido no se puede
+// reutilizar: cada escena nueva va en un lienzo nuevo.
 const MENU_FRAME_MS = 1000 / 30;
+const pixelRatio = lite => (lite ? 1 : Math.min(devicePixelRatio, 2));
 export function createMenuScene(api, canvas, opts = {}) {
   const { THREE } = api;
-  const dummy = { start() { }, stop() { }, plane() { }, view() { } };
+  const dummy = { start() { }, stop() { }, plane() { }, view() { }, setLite() { }, dispose() { } };
   let r = null; try { r = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { return dummy; }
-  r.setPixelRatio(opts.lite ? 1 : Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.setPixelRatio(pixelRatio(opts.lite)); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const sunDir = V(Math.cos(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), Math.sin(SUN_AZ) * Math.cos(SUN_EL)).normalize();
 
@@ -367,10 +371,32 @@ export function createMenuScene(api, canvas, opts = {}) {
     r.render(sc, cam);
   }
   camPos.set(Math.cos(ang) * 820, 60, Math.sin(ang) * 820); camLook.set(0, 62 * TS, 0);
+  // Liberarlo todo: lo propio de la escena, la torre, las naves y el contexto WebGL
+  let dead = false;
+  function dispose() {
+    if (dead) return; dead = true; run = false;
+    if (plane) { disposeModel(plane); plane = null; }
+    tower.dispose();
+    // los enemigos son clones de una caché propia de esta escena (enemyModels): sus piezas se liberan juntas
+    for (const f of foes) disposeModel(f);
+    const geos = new Set(), mats = new Set(), texs = new Set();
+    sc.traverse(o => {
+      if (o.geometry) geos.add(o.geometry);
+      for (const m of o.material ? [].concat(o.material) : []) { mats.add(m); for (const v of Object.values(m)) if (v && v.isTexture) texs.add(v); }
+    });
+    for (const g of geos) g.dispose();
+    for (const m of mats) m.dispose();
+    for (const x of texs) x.dispose();
+    sc.clear(); hist.length = 0;
+    r.dispose(); r.forceContextLoss();   // el contexto, fuera ya (sin esperar al recolector)
+  }
   return {
-    start() { if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); } },
+    start() { if (!run && !dead) { run = true; last = performance.now(); requestAnimationFrame(frame); } },
     stop() { run = false; },
     plane: setPlane,
     view(m) { mode = m; },
+    /** «Rendimiento» cambiado en Ajustes con la portada a la vista */
+    setLite(on) { if (!dead) r.setPixelRatio(pixelRatio(on)); },   // frame() ajusta el tamaño al ver el cambio
+    dispose,
   };
 }

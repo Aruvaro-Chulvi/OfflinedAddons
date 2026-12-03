@@ -308,8 +308,35 @@
   for (let n = 1; n <= 9; n++) {
     const b = document.createElement('button');
     b.className = 'num'; b.innerHTML = `<b>${n}</b><small></small>`;
-    b.onclick = () => input(n, false);
+    b.onclick = () => { if (b._lp) { b._lp = false; return; } input(n, false); };   // tras una pulsación larga, sin clic
+    holdForNote(b, n);
     pad.appendChild(b); padBtns.push(b);
+  }
+  // Pulsación larga (~450 ms, dedo o ratón) en un número del teclado = poner/quitar esa nota sin pasar al modo
+  // notas. Se avisa al reconocerla (destello + vibración corta si la hay) y el clic que llega al soltar se ignora.
+  const HOLD_MS = 450, HOLD_SLOP = 10;
+  function holdForNote(b, n) {
+    let timer = 0, x0 = 0, y0 = 0, pid = null;
+    const stop = () => { clearTimeout(timer); timer = 0; pid = null; };
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      b._lp = false; stop();
+      pid = e.pointerId; x0 = e.clientX; y0 = e.clientY;
+      timer = setTimeout(() => {
+        timer = 0;
+        b._lp = true;
+        b.classList.remove('lp'); void b.offsetWidth; b.classList.add('lp');
+        setTimeout(() => b.classList.remove('lp'), 320);
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {}
+        input(n, true);
+      }, HOLD_MS);
+    });
+    // si el dedo se desliza (o sale del botón) no es una pulsación larga
+    b.addEventListener('pointermove', (e) => { if (timer && e.pointerId === pid && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_SLOP) stop(); });
+    b.addEventListener('pointerup', () => { stop(); if (b._lp) setTimeout(() => { b._lp = false; }, 400); });   // el clic llega antes
+    b.addEventListener('pointercancel', () => { stop(); b._lp = false; });
+    b.addEventListener('pointerleave', () => { if (timer) stop(); if (b._lp) setTimeout(() => { b._lp = false; }, 400); });
+    b.addEventListener('contextmenu', (e) => e.preventDefault());   // sin menú del sistema al mantener pulsado
   }
 
   function isBad(i) {

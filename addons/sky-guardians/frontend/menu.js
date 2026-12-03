@@ -26,7 +26,7 @@ export function createMenu(api, o) {
   const integrated = (() => { try { const gl = api.renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); const n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : "";
     return /Intel|UHD|Iris|Custom GPU|Radeon\(TM\) Graphics|Radeon Graphics|Vega \d+ Graphics|Apple|Mali|Adreno|PowerVR|llvmpipe|SwiftShader/i.test(n) && !/RTX|GTX|RX \d{3,4}|Arc A/i.test(n); } catch { return false; } })();
   const settings = Object.assign({ invert: false, sens: 1, assist: "mid", cam: "chase", hud: "m", calm: false, gfx: integrated ? "perf" : "bal" }, (() => { try { return JSON.parse(localStorage.getItem(LS_SET) || "{}"); } catch { return {}; } })());
-  const saveSettings = () => { try { localStorage.setItem(LS_SET, JSON.stringify(settings)); } catch { } o.applySettings(settings); };
+  const saveSettings = () => { try { localStorage.setItem(LS_SET, JSON.stringify(settings)); } catch { } o.applySettings(settings); if (scene3) scene3.setLite(settings.gfx === "perf"); };
 
   // ── Estilos ──
   const css = document.createElement("style");
@@ -131,7 +131,24 @@ export function createMenu(api, o) {
   const side = $("sgm-side");
 
   // ══ Escena 3D de la portada (menuscene.js): atardecer, torre, reflectores y la nave dejando su estela ══
-  const scene3 = createMenuScene(api, root.querySelector("canvas.bg"), { lite: settings.gfx === "perf" });
+  // Tiene su propio contexto WebGL: se crea al enseñar el menú, con los gráficos de ese momento, y se libera entera al
+  // empezar la partida (antes seguía viva todo el combate). sc3 recuerda la vista y la nave para la próxima.
+  // (Dibujarla con el renderer del motor sería un solo contexto, pero el motor no está en marcha en los menús y
+  // cambiaría su estado: tamaño, resolución automática, tono, niebla… Liberar y recrear es más seguro.)
+  let scene3 = null, sceneView = "home", scenePlane = null;
+  const sc3 = {
+    start() {
+      if (!scene3) {
+        const cv = document.createElement("canvas"); cv.className = "bg"; root.querySelector("canvas.bg").replaceWith(cv);   // el lienzo de antes perdió su contexto
+        scene3 = createMenuScene(api, cv, { lite: settings.gfx === "perf" }); scene3.view(sceneView); if (scenePlane) scene3.plane(scenePlane);
+      }
+      scene3.start();
+    },
+    stop() { if (scene3) scene3.stop(); },
+    dispose() { if (scene3) { scene3.dispose(); scene3 = null; } },
+    view(m) { sceneView = m; if (scene3) scene3.view(m); },
+    plane(id) { scenePlane = id; if (scene3) scene3.plane(id); },
+  };
 
   // ══ Pantallas ══
   const PLANES = o.PLANES;
@@ -144,7 +161,7 @@ export function createMenu(api, o) {
   }
   const screens = {
     home() {
-      scene3.view("home"); scene3.plane(PLANES[st.plane].id);
+      sc3.view("home"); sc3.plane(PLANES[st.plane].id);
       side.innerHTML = `<div class="brand2">${logoSvg(76)}<h1 class="wordmark" aria-label="${esc(o.title)}"><span class="w-main">Arcade</span><span class="w-main">Flow</span><span class="w-sub">Sky Defender</span></h1></div><div class="tagline">${t("tag")}</div>${pilotCard()}
         <div class="nav">${canQuick() ? `<button class="main quick" data-go="quick">${t("quickPlay")}<small>${esc(placeName())} · ${esc(t("m_" + (st.mode || "short")))} · ${st.mode === "daily" ? "" : esc(t("d_" + st.diff)) + " · "}${esc(t((PLANES[st.plane] || PLANES[0]).key))}</small></button>` : ""}<button class="${canQuick() ? "" : "main"}" data-go="play">${canQuick() ? t("prepare") : t("play")}</button><button data-go="hangar">${t("hangar")}</button><button data-go="training">${t("training")}</button>
         <button data-go="ranking">${t("ranking")}</button><button data-go="ach">${t("achievements")}</button>
@@ -152,7 +169,7 @@ export function createMenu(api, o) {
     },
     play() {
       const md = st.mode || "survival", daily = md === "daily", dp = daySeed() % PLANES.length, city = !arenaOK || (!daily && st.place === "city");
-      scene3.view("hangar"); scene3.plane(PLANES[daily ? dp : st.plane].id);
+      sc3.view("hangar"); sc3.plane(PLANES[daily ? dp : st.plane].id);
       const dTop = daily ? stats.top(null, false, "daily") : [], dMine = daily ? stats.best(null, "daily") : null;
       const rkI = Math.max(0, RANKS.findIndex(r => r.id === stats.rank().id));
       let liv = st.livery || "std"; if ((LIVERIES.find(L => L.id === liv) || LIVERIES[0]).rank > rkI) { liv = "std"; o.setLivery(liv); }
@@ -199,7 +216,7 @@ export function createMenu(api, o) {
       const pi = screens._hp ?? st.plane, p = PLANES[pi], P = api.AIRCRAFT.find(a => a.id === p.id) || {}, Wp = WEAPONS[p.id], I = PLANE_INFO[p.id];
       const rkI = Math.max(0, RANKS.findIndex(r => r.id === stats.rank().id)), prev = screens._lp || null;
       o.previewLivery(prev);
-      scene3.view("hangar"); scene3.plane(p.id);
+      sc3.view("hangar"); sc3.plane(p.id);
       const n = (v, d = 0) => v.toLocaleString(api.LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
       const row = (k, v) => `<tr><td>${t(k)}</td><td>${v}</td></tr>`;
       const G = Wp.gun, Sx = Wp.sec;
@@ -227,7 +244,7 @@ export function createMenu(api, o) {
       };
     },
     training() {
-      scene3.view("home");
+      sc3.view("home");
       side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("training")}</h2>
         <p class="muted">${t("trainingDesc")}</p>${arenaOK ? `<h3>${t("placeH")}</h3><div class="muted">${t("trainArena")}</div>`
           : `<h3>${t("map")}</h3><select id="sgm-map"></select><h3>${t("point")}</h3>${pointHtml()}<div class="warn sgm-hide" id="sgm-nomap">${t("noMap")}</div>`}
@@ -236,7 +253,7 @@ export function createMenu(api, o) {
       $("sgm-go").onclick = () => { if (!$("sgm-go").disabled) { hide(); o.onTraining(); } };
     },
     ranking() {
-      scene3.view("home");
+      sc3.view("home");
       const d = screens._rd || st.diff, mine = !!screens._rm, rmo = screens._rmo || st.mode || "survival";
       const rows = stats.top(d, mine, rmo), me = stats.user.id;
       const pn = id => t((PLANES.find(p => p.id === id) || {}).key || "");
@@ -254,15 +271,15 @@ export function createMenu(api, o) {
       $("sgm-rm").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { screens._rm = b.dataset.m === "1"; show("ranking"); } };
     },
     ach() {
-      scene3.view("home");
+      sc3.view("home");
       const A = stats.achievements(), n = ACHIEVEMENTS.filter(a => A[a.id]).length;
       side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("achievements")} <span class="muted">${n}/${ACHIEVEMENTS.length}</span></h2>
         <div class="ach">${ACHIEVEMENTS.map(a => `<div class="${A[a.id] ? "" : "off"}"><i>${A[a.id] ? a.icon : "🔒"}</i><span><b>${t("a_" + a.id)}</b><small>${t("ad_" + a.id)}${A[a.id] ? " · " + new Date(A[a.id]).toLocaleDateString(api.LOCALE) : ""}</small></span></div>`).join("")}</div>
         <h3>${t("ranks")}</h3><table>${RANKS.map(r => `<tr><td>${t("rank_" + r.id)}</td><td class="num muted">${t("fromWave", { n: r.wave })}</td></tr>`).join("")}</table>`;
     },
-    controls() { scene3.view("home"); side.innerHTML = `<button class="back" data-go="${screens._back || "home"}">← ${t("back")}</button><div id="sgm-ctl"></div>`; controlsEditor($("sgm-ctl")); },
+    controls() { sc3.view("home"); side.innerHTML = `<button class="back" data-go="${screens._back || "home"}">← ${t("back")}</button><div id="sgm-ctl"></div>`; controlsEditor($("sgm-ctl")); },
     settings() {
-      scene3.view("home");
+      sc3.view("home");
       side.innerHTML = `<button class="back" data-go="${screens._back || "home"}">← ${t("back")}</button><h2>${t("settings")}</h2><div id="sgm-setbox"></div>`;
       settingsPanel($("sgm-setbox"));
     },
@@ -411,9 +428,9 @@ export function createMenu(api, o) {
     if ($("sgm-pt")) $("sgm-pt").textContent = ok ? p.name : t("noPoint");
   }
   async function pick() {
-    root.classList.add("hide"); scene3.stop();
+    root.classList.add("hide"); sc3.stop();
     const p = await api.pickPoint(st.map, o.overlay, { title: t("pickTitle"), ok: t("pickOk") });
-    root.classList.remove("hide"); scene3.start();
+    root.classList.remove("hide"); sc3.start();
     if (p) { st.point = { lat: p.lat, lon: p.lon, name: p.name }; o.save(); }
     show(cur);
   }
@@ -423,10 +440,10 @@ export function createMenu(api, o) {
   function show(name) {
     if (cur === "hangar" && name !== "hangar") { screens._lp = null; screens._hp = null; o.previewLivery(null); }
     const fresh = name !== cur || root.classList.contains("hide");   // otra pantalla (no la misma redibujada)
-    cur = name; root.classList.remove("hide"); scene3.start(); screens[name]();
+    cur = name; root.classList.remove("hide"); sc3.start(); screens[name]();
     navScreen(fresh);
   }
-  function hide() { root.classList.add("hide"); scene3.stop(); }
+  function hide() { root.classList.add("hide"); sc3.dispose(); }   // a jugar: la portada, liberada
   side.addEventListener("click", e => {
     if (e.target.closest("button")) o.sound && o.sound.play("click");
     const b = e.target.closest("[data-go]"); if (!b) return;
@@ -507,7 +524,7 @@ export function createMenu(api, o) {
       <div class="muted">${res.prevBest && !res.record ? t("yourBestWas", { s: res.prevBest.score.toLocaleString(api.LOCALE) }) : ""}</div>
       <table><tr><td>${t("overWave")}</td><td>${r.wave}</td></tr><tr><td>${t("overKills")}</td><td>${r.kills}</td></tr><tr><td>${t("overTime")}</td><td>${fmt(r.time)}</td></tr>
       <tr><td>${t("overAcc")}</td><td>${Math.round(r.accuracy * 100)} %</td></tr><tr><td>${t("overStreak")}</td><td>×${Math.max(1, r.bestStreak)}</td></tr><tr><td>${t("overKits")}</td><td>${r.kits}</td></tr><tr><td>${t("overSaves")}</td><td>${r.saves || 0}</td></tr><tr><td>${t("overAA")}</td><td>${r.aaKills || 0}</td></tr>${r.wing ? `<tr><td>${t("overWing")}</td><td>${r.wingKills || 0}</td></tr>` : ""}${r.dodged ? `<tr><td>${t("overDodged")}</td><td>${r.dodged}</td></tr>` : ""}${r.perks && r.perks.length ? `<tr><td>${t("overPerks")}</td><td>${r.perks.map(k => `<span title="${esc(t("perk_" + k))}">${PERK_ICON[k] || ""}</span>`).join(" ")}</td></tr>` : ""}
-      ${r.towerLost.length > 1 ? `<tr><td>${t("towersFell")}</td><td>${r.towerLost.map(x => `T${x.n} (${t("waveN", { n: x.wave })})`).join(", ")}</td></tr>` : ""}</table>
+      </table>
       <div class="muted" style="margin-bottom:10px">${kinds}</div>
       ${r.hpLog && r.hpLog.length > 2 ? `<div class="muted">${t("graphTitle")}</div><canvas id="sgo-graph" width="820" height="200" style="width:100%;height:100px;margin:4px 0 10px"></canvas>` : ""}
       ${res.prevBest && !res.record ? `<div class="muted" style="margin-bottom:8px">${t("bestCmp", { w: res.prevBest.wave, s: res.prevBest.score.toLocaleString(api.LOCALE), d: fmt(res.prevBest.time || 0) })}</div>` : ""}

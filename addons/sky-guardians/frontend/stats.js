@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🏆 Sky Guardians — partidas, ranking, logros y rangos
+   🏆 Arcade Flow Sky Defender — partidas, ranking, logros y rangos
    Todo en el almacenamiento del addon (/api/addons/sky-guardians/storage, en los datos de Offlined).
    Cada partida guarda el perfil de Offlined que la jugó (id y nombre): el ranking puede verse de todos
    (ranking familiar) o solo del perfil activo.

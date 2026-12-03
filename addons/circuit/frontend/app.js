@@ -198,30 +198,38 @@
   const hasProgress = () => G && !G.done && (G.time > 20 || G.edges.some((v) => v));
 
   // ── Generators ──────────────────────────────────────────────────────────────────────────────────────
+  // Generador en la página (si worker.js no carga): mismos mensajes que el worker, pausa y ritmo incluidos
   function inlineWorker() {
     const w = { onmessage: null, job: null };
-    w.postMessage = (m) => {
-      if (m.type === 'cancel') { w.job = null; return; }
-      const job = { id: m.id, it: null, slice: Math.min(m.slice || 30, 30), rest: Math.max(m.rest || 0, 15) };
-      w.job = job;
-      const send = (data) => { w.onmessage && w.onmessage({ data }); };
-      const run = () => {
-        if (w.job !== job) return;
-        const t0 = Date.now(); let r = null;
-        // un fallo del motor se avisa como en el worker ({type:'error'}): sin esto se quedaba «Generando…» fijo
-        try {
-          if (!job.it) job.it = E.generate(m.level, m.seed >>> 0);
-          while (Date.now() - t0 < job.slice) {
-            r = job.it.next();
-            if (r.done) { w.job = null; send({ type: 'done', id: job.id, result: r.value }); return; }
-          }
-        } catch (err) {
-          w.job = null; send({ type: 'error', id: job.id, message: String((err && err.message) || err) }); return;
+    const send = (data) => { w.onmessage && w.onmessage({ data }); };
+    const sched = (job, ms) => { clearTimeout(job.timer); job.timer = setTimeout(() => run(job), ms); };
+    const run = (job) => {
+      if (w.job !== job || job.paused) return;
+      const t0 = Date.now(); let r = null;
+      // un fallo del motor se avisa como en el worker ({type:'error'}): sin esto se quedaba «Generando…» fijo
+      try {
+        if (!job.it) job.it = E.generate(job.level, job.seed >>> 0);
+        while (Date.now() - t0 < job.slice) {
+          r = job.it.next();
+          if (r.done) { w.job = null; send({ type: 'done', id: job.id, result: r.value }); return; }
         }
-        send({ type: 'progress', id: job.id, info: r && r.value });
-        setTimeout(run, job.rest);
-      };
-      setTimeout(run, 0);
+      } catch (err) {
+        w.job = null; send({ type: 'error', id: job.id, message: String((err && err.message) || err) }); return;
+      }
+      send({ type: 'progress', id: job.id, info: r && r.value });
+      if (!job.paused) sched(job, job.rest);
+    };
+    // en la página nunca más de 30 ms seguidos ni menos de 15 ms de respiro: la interfaz debe seguir viva
+    const pace = (job, m) => { job.slice = Math.min(m.slice || 30, 30); job.rest = Math.max(m.rest || 0, 15); };
+    w.postMessage = (m) => {
+      const job = w.job;
+      if (m.type === 'cancel') { if (job) clearTimeout(job.timer); w.job = null; return; }
+      if (m.type === 'pause') { if (job) { job.paused = true; clearTimeout(job.timer); } return; }
+      if (m.type === 'resume') { if (job && job.paused) { job.paused = false; sched(job, 0); } return; }
+      if (m.type === 'speed') { if (job) { pace(job, m); if (!job.paused) sched(job, 0); } return; }
+      if (job) clearTimeout(job.timer);
+      const nj = { id: m.id, level: m.level, seed: m.seed, it: null, paused: false, timer: 0 };
+      pace(nj, m); w.job = nj; sched(nj, 0);
     };
     return w;
   }
@@ -243,52 +251,102 @@
         if (w.impl !== real) return;
         try { real.terminate(); } catch (_) {}
         goInline();
-        if (w.pending) w.impl.postMessage(w.pending);
+        if (w.pending) { w.impl.postMessage(w.pending); if (w.pending.paused) w.impl.postMessage({ type: 'pause' }); }
       };
       w.impl = real;
     } catch (_) { goInline(); }
-    w.postMessage = (m) => { w.pending = m.type === 'generate' ? m : null; w.impl.postMessage(m); };
+    w.postMessage = (m) => {
+      // el encargo pendiente se recuerda con su ritmo y su pausa, para repetirlo igual si hay que pasar a la página
+      if (m.type === 'generate') w.pending = Object.assign({}, m);
+      else if (m.type === 'cancel') w.pending = null;
+      else if (w.pending) {
+        if (m.type === 'pause') w.pending.paused = true;
+        else if (m.type === 'resume') w.pending.paused = false;
+        else if (m.type === 'speed') { w.pending.slice = m.slice; w.pending.rest = m.rest; }
+      }
+      w.impl.postMessage(m);
+    };
     return w;
   }
   const fg = makeWorker(), bg = makeWorker();
-  let fgJob = 0, bgJob = 0, bgLevel = 0;
+  // Reserva: 2 tableros por nivel y 3 de Maestro, que es el que más tarda en salir (CIR-M1)
+  const poolTarget = (l) => (l === LEVEL_COUNT ? 3 : POOL_TARGET);
+  // Ritmos: la reserva va despacio para no notarse; si el jugador espera ese mismo tablero, a toda máquina
+  const BG_PACE = { slice: 40, rest: 60 }, FG_PACE = { slice: 60, rest: 0 };
+  let fgJob = 0, bgJob = 0, bgLevel = 0, bgPaused = false, adopted = false, genLevel = 0, genPct = 0;
   const randomSeed = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (_) { return (Math.random() * 4294967296) >>> 0; } };
+  // Progreso real del intento en curso, a partir de lo que cuenta el motor (fase y parte recorrida). En Maestro
+  // la segunda pasada (contradicción) cuesta tanto como la primera, así que cada una es media barra.
+  function showProgress(info, level) {
+    if (!info) return;
+    const deep = E.LEVELS[level] && E.LEVELS[level].tier === 5, d = Math.min(1, Math.max(0, +info.done || 0));
+    let p = info.phase === 'carve' ? d * (deep ? 0.45 : 0.95) : info.phase === 'deep' ? 0.45 + d * 0.5 : info.phase === 'grade' ? 0.97 : 0;
+    p = Math.min(99, Math.round(p * 100));
+    // dentro de un intento la barra no retrocede; un intento nuevo empieza de cero y lo dice
+    genPct = info.attempt > 0 && info.phase === 'loop' ? 0 : Math.max(genPct, p);
+    const pct = t('genProgress', { n: genPct });
+    $('genSub').textContent = info.attempt > 0 ? t('attempt', { n: info.attempt + 1 }) + ' · ' + pct : pct;
+  }
+  function pauseBg() { if (bgJob && !bgPaused) { bgPaused = true; bg.postMessage({ type: 'pause' }); } }
+  function resumeBg() {
+    if (bgJob && bgPaused) { bgPaused = false; bg.postMessage({ type: 'resume' }); }
+    else setTimeout(refill, 800);
+  }
+  function stopFg() { fgJob = 0; showGen(false); resumeBg(); }
   fg.onmessage = (e) => {
     const m = e.data;
     if (m.id !== fgJob) return;
-    if (m.type === 'progress') { $('genSub').textContent = t('attempt', { n: ((m.info && m.info.attempt) || 0) + 1 }); return; }
-    fgJob = 0; showGen(false);
+    if (m.type === 'progress') { showProgress(m.info, genLevel); return; }
+    stopFg();
     if (m.type === 'done') startGame(m.result); else showToast(t('genError'));
   };
   bg.onmessage = (e) => {
     const m = e.data;
-    if (m.id !== bgJob || m.type === 'progress') return;
-    bgJob = 0;
-    if (m.type === 'done' && DB) { DB.pool[bgLevel] = (DB.pool[bgLevel] || []).concat([m.result]).slice(-POOL_TARGET); save(); }
+    if (m.id !== bgJob) return;
+    if (m.type === 'progress') { if (adopted) showProgress(m.info, bgLevel); return; }
+    bgJob = 0; bgPaused = false;
+    if (adopted) {
+      // el jugador estaba esperando justo este tablero de la reserva: se juega directamente
+      adopted = false; showGen(false);
+      if (m.type === 'done') startGame(m.result); else showToast(t('genError'));
+    } else if (m.type === 'done' && DB) { DB.pool[bgLevel] = (DB.pool[bgLevel] || []).concat([m.result]).slice(-poolTarget(bgLevel)); save(); }
     setTimeout(refill, 800);
   };
   function refill() {
-    if (!DB || bgJob || document.visibilityState === 'hidden') return;
-    const order = [uiLevel, 1, 2, 3, 4, 5, 6];
-    const l = order.find((x) => (DB.pool[x] || []).length < POOL_TARGET);
+    // nunca a la vez que una generación en primer plano: le quitaría CPU (CIR-M1)
+    if (!DB || bgJob || fgJob || adopted || document.visibilityState === 'hidden') return;
+    // primero el nivel elegido y luego el Maestro, que es el que más hace esperar; después el resto
+    const order = [uiLevel, LEVEL_COUNT, 1, 2, 3, 4, 5];
+    const l = order.find((x) => (DB.pool[x] || []).length < poolTarget(x));
     if (!l) return;
-    bgLevel = l; bgJob = Date.now() + Math.random();
-    bg.postMessage({ type: 'generate', id: bgJob, level: l, seed: randomSeed(), slice: 40, rest: 60 });
+    bgLevel = l; bgJob = Date.now() + Math.random(); bgPaused = false;
+    bg.postMessage(Object.assign({ type: 'generate', id: bgJob, level: l, seed: randomSeed() }, BG_PACE));
   }
   function showGen(on, level) {
     busy = on;
     $('genCover').hidden = !on;
-    if (on) { $('genTitle').textContent = t('searching', { lv: lvName(level) }); $('genSub').textContent = ''; }
+    if (on) { genLevel = level; genPct = 0; $('genTitle').textContent = t('searching', { lv: lvName(level) }); $('genSub').textContent = t('genProgress', { n: 0 }); }
     renderTools();
   }
   function go(level, seed) {
     closeDrawer();
+    // se pide otro tablero mientras se esperaba uno de la reserva: ese vuelve a ser solo para la reserva
+    if (adopted) { adopted = false; bg.postMessage(Object.assign({ type: 'speed' }, BG_PACE)); }
+    if (fgJob) { fg.postMessage({ type: 'cancel' }); fgJob = 0; }
     if (seed === undefined && DB.pool[level] && DB.pool[level].length) {
       const p = DB.pool[level].shift(); save(); startGame(p); refill(); return;
     }
-    fgJob = Date.now() + Math.random();
     showGen(true, level);
-    fg.postMessage({ type: 'generate', id: fgJob, level, seed: seed === undefined ? randomSeed() : seed, slice: 60, rest: 0 });
+    // la reserva ya está haciendo un tablero de este nivel: se espera ese a toda velocidad en vez de empezar otro
+    if (seed === undefined && bgJob && bgLevel === level) {
+      adopted = true;
+      if (bgPaused) { bgPaused = false; bg.postMessage({ type: 'resume' }); }
+      bg.postMessage(Object.assign({ type: 'speed' }, FG_PACE));
+      return;
+    }
+    pauseBg();
+    fgJob = Date.now() + Math.random();
+    fg.postMessage(Object.assign({ type: 'generate', id: fgJob, level, seed: seed === undefined ? randomSeed() : seed }, FG_PACE));
   }
   let pendingConfirm = null;
   function confirmBox(text, yes, fn) { $('confirmText').textContent = text; $('confirmYes').textContent = yes; pendingConfirm = fn; openDlg('confirmDlg'); }
@@ -328,7 +386,11 @@
     if (hasProgress()) confirmBox(t('confirmNew'), t('yes'), () => go(level, seed));
     else go(level, seed);
   }
-  $('genCancel').onclick = () => { fg.postMessage({ type: 'cancel' }); fgJob = 0; showGen(false); };
+  $('genCancel').onclick = () => {
+    // si se esperaba un tablero de la reserva, sigue haciéndose despacio para la reserva en vez de tirarlo
+    if (adopted) { adopted = false; bg.postMessage(Object.assign({ type: 'speed' }, BG_PACE)); showGen(false); return; }
+    fg.postMessage({ type: 'cancel' }); stopFg();
+  };
 
   // ── Board (SVG) ─────────────────────────────────────────────────────────────────────────────────────
   const board = $('board');
@@ -808,7 +870,7 @@
       b.querySelector('.n').textContent = lvName(l);
       b.querySelector('.sz').textContent = sizeOf(l);
       b.title = lvName(l) + ' · ' + sizeOf(l);
-      b.onclick = () => { uiLevel = statLevel = l; settings().level = l; renderLevels(); renderStats(); save(); };
+      b.onclick = () => { uiLevel = statLevel = l; settings().level = l; renderLevels(); renderStats(); save(); refill(); };
       $('levels').appendChild(b);
       const tb = document.createElement('button');
       tb.textContent = lvName(l);

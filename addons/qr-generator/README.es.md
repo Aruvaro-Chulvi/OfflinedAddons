@@ -7,8 +7,16 @@ escribes va dentro del propio código, así que nunca caducan ni dependen de nin
 
 ## Qué hace
 
-- **10 tipos de QR**: Texto, Enlace, Wi‑Fi (el móvil se conecta sin escribir la contraseña), Contacto (vCard),
-  Correo, Teléfono, SMS, WhatsApp, Ubicación (`geo:`) y Evento de calendario.
+- **11 tipos de QR**: Texto, Enlace, Wi‑Fi (el móvil se conecta sin escribir la contraseña), Contacto, Correo,
+  Teléfono, SMS, WhatsApp, Ubicación (`geo:`), Evento de calendario y Pago SEPA.
+  - **Wi‑Fi**: WPA/WPA2, solo WPA3 (SAE), WPA2/WPA3 Empresarial (método EAP, identidad; solo lo leen los lectores
+    de Android basados en ZXing), WEP y redes abiertas.
+  - **Contacto**: vCard o MeCard (menos campos, código más pequeño). Se puede rellenar desde los Contactos de
+    Offlined, igual que los tipos Teléfono, SMS, WhatsApp y Correo.
+  - **Ubicación** con nombre del lugar opcional; **Evento** con zona horaria (las horas se escriben en UTC).
+  - **Pago SEPA** (GiroCode / EPC QR, EPC069-12 versión 002): beneficiario, IBAN comprobado con su dígito de
+    control mod 97, BIC e importe opcionales, concepto o referencia RF. No es un pago: solo rellena la
+    transferencia en la app del banco. Siempre corrección M y sin logo, como exige el estándar.
 - **Diseño**: 6 estilos rápidos, color de los puntos y del fondo, degradado (diagonal, vertical, horizontal o
   radial), fondo transparente, color propio para las esquinas, 5 formas de punto (cuadrados, redondeados, puntos,
   finos, rombos) y 4 de esquina (cuadradas, redondeadas, círculo, hoja).
@@ -40,6 +48,10 @@ Offlined 3.0 o posterior. El addon usa:
 - `/api/users/session` y `/api/users/<id>/avatar`: solo para saber qué usuario de Offlined lo usa, su nombre y su
   avatar.
 - `POST /api/exports/save-file`: para guardar el PNG o SVG que pides en *Offlined Exports*.
+- `GET /api/contacts`: **datos personales, solo lectura**. Solo cuando pulsas «Elegir de mis contactos», para
+  listar tus contactos de Offlined y copiar al formulario el que elijas (al abrir, una sola petición con
+  `?limit=1` mira si hay alguno; si el endpoint no existe o falla, el botón no aparece). No se modifica nada y
+  nada sale del equipo; las notas nunca se copian.
 
 Nada más, y nada de internet.
 

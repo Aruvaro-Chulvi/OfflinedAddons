@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ✈️ Sky Guardians — modelos de los enemigos (bando ficticio: gris oscuro y ámbar, sin insignias reales)
+   ✈️ Arcade Flow Sky Defender — modelos de los enemigos (bando ficticio: gris oscuro y ámbar, sin insignias reales)
    Se hacen una vez con las piezas de Wiki Flight (P.build + PARTS) y cada enemigo usa un clon.
    Cabinas tintadas, sin pilotos. Diseños genéricos, sin modelos ni marcas reales.
    ═══════════════════════════════════════════════════════════════════════════ */

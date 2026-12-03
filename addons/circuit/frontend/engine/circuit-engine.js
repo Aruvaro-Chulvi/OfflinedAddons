@@ -297,7 +297,51 @@
 
   // Enumerate every way to fill a set of edges that respects the clues of `cells` and the 0-or-2 rule at
   // `points`; edges set in all of them are forced.
+  // Versión rápida (mismo resultado exacto que windowForceRef, que se queda como referencia y reserva): cada
+  // celda y cada punto se convierte en «líneas ya puestas + máscara de bits de sus aristas desconocidas», y cada
+  // combinación se comprueba con una tabla de bits. Era el ~85 % del tiempo de generar un Maestro (Map por arista).
+  const POP = new Uint8Array(1 << 13);
+  for (let i = 1; i < POP.length; i++) POP[i] = POP[i >> 1] + (i & 1);
   function windowForce(g, clues, st, edges, cells, points) {
+    const unk = edges.filter((e) => e >= 0 && !st[e]);
+    if (!unk.length || unk.length > 13) return [];
+    const bit = g.wfBit || (g.wfBit = new Int8Array(g.NE).fill(-1));
+    for (let k = 0; k < unk.length; k++) bit[unk[k]] = k;
+    const nc = cells.length + points.length, base = new Int8Array(nc), cm = new Int32Array(nc), want = new Int8Array(nc);
+    let odd = false, n = 0;
+    const add = (list, w) => {
+      let b = 0, m = 0;
+      for (let k = 0; k < list.length; k++) {
+        const e = list[k], s = st[e];
+        if (s === LINE) b++;
+        else if (!s) { const x = bit[e]; if (x < 0 || (m >> x) & 1) odd = true; else m |= 1 << x; }
+      }
+      base[n] = b; cm[n] = m; want[n] = w; n++;
+    };
+    for (const i of cells) add(g.cellEdges[i], clues[i] >= 0 ? clues[i] : 100);   // sin número: nunca encaja, como en la referencia
+    for (const p of points) add(g.pointEdges[p], -1);   // -1 = punto: 0 o 2 líneas
+    for (let k = 0; k < unk.length; k++) bit[unk[k]] = -1;
+    // una arista desconocida fuera de la ventana (no pasa con las ventanas de este motor): la versión de referencia
+    if (odd) return windowForceRef(g, clues, st, edges, cells, points);
+    let andLine = (1 << unk.length) - 1, orLine = 0, any = false;
+    const total = 1 << unk.length;
+    for (let mask = 0; mask < total; mask++) {
+      let ok = true;
+      for (let c = 0; c < nc; c++) {
+        const L = base[c] + POP[mask & cm[c]];
+        if (want[c] >= 0 ? L !== want[c] : L !== 0 && L !== 2) { ok = false; break; }
+      }
+      if (!ok) continue;
+      any = true; andLine &= mask; orLine |= mask;
+      // ya no puede quedar nada forzado (cada arista ha salido de las dos formas): el resto no cambia nada
+      if (andLine === 0 && orLine === total - 1) return [];
+    }
+    if (!any) return null; // contradiction
+    const out = [];
+    unk.forEach((e, k) => { if ((andLine >> k) & 1) out.push([e, LINE]); else if (!((orLine >> k) & 1)) out.push([e, CROSS]); });
+    return out;
+  }
+  function windowForceRef(g, clues, st, edges, cells, points) {
     const unk = edges.filter((e) => e >= 0 && !st[e]);
     if (!unk.length || unk.length > 13) return [];
     const idx = new Map(); unk.forEach((e, k) => idx.set(e, k));
@@ -323,7 +367,12 @@
     unk.forEach((e, k) => { if ((andLine >> k) & 1) out.push([e, LINE]); else if (!((orLine >> k) & 1)) out.push([e, CROSS]); });
     return out;
   }
+  // la ventana de una celda solo depende del tamaño: se guarda en la geometría (mismo contenido y orden)
   function cellWindow(g, i) {
+    const cache = g.cwin || (g.cwin = []);
+    return cache[i] || (cache[i] = cellWindowRaw(g, i));
+  }
+  function cellWindowRaw(g, i) {
     const edges = new Set(g.cellEdges[i]), points = [];
     for (const [p, a, b, o1, o2] of g.cellCorners[i]) { points.push(p); if (o1 >= 0) edges.add(o1); if (o2 >= 0) edges.add(o2); }
     return { edges: [...edges], points };
@@ -348,9 +397,15 @@
       const r = (i / C) | 0, c = i % C;
       for (const j of [c < C - 1 ? i + 1 : -1, r < R - 1 ? i + C : -1, r < R - 1 && c < C - 1 ? i + C + 1 : -1, r < R - 1 && c > 0 ? i + C - 1 : -1]) {
         if (j < 0 || clues[j] < 0) continue;
-        const a = cellWindow(g, i), b = cellWindow(g, j);
-        const edges = [...new Set(a.edges.concat(b.edges))], points = [...new Set(a.points.concat(b.points))];
-        const f = windowForce(g, clues, st, edges, [i, j], points);
+        // la ventana del par también solo depende del tamaño: se guarda (mismo contenido y orden)
+        const pc = g.pwin || (g.pwin = new Map()), key = i * g.NC + j;
+        let w = pc.get(key);
+        if (!w) {
+          const a = cellWindow(g, i), b = cellWindow(g, j);
+          w = { edges: [...new Set(a.edges.concat(b.edges))], points: [...new Set(a.points.concat(b.points))], cells: [i, j] };
+          pc.set(key, w);
+        }
+        const f = windowForce(g, clues, st, w.edges, w.cells, w.points);
         if (f === null) return null;
         for (const d of f) { d.push({ cells: [i, j] }); out.push(d); }
         if (one && out.length) return out;
@@ -584,16 +639,17 @@
         if (kept <= minKeep) break;
         const v = clues[i]; clues[i] = -1;
         if (grade(g, clues, { maxTier: firstTier }).solved) kept--; else clues[i] = v;
-        if (++n % 12 === 0) yield { attempt, phase: 'carve' };
+        if (++n % 12 === 0) yield { attempt, phase: 'carve', done: n / order.length };   // done: parte recorrida, para el % del panel
       }
       if (cfg.tier === 5) {
-        let extra = 0;
+        let extra = 0, d = 0;
         for (const i of order) {
+          d++;
           if (clues[i] < 0) continue;
           const v = clues[i]; clues[i] = -1;
           const r = grade(g, clues, { maxTier: 5 });
           if (r.solved) { kept--; if (r.tier === 5 && ++extra >= 3) break; } else clues[i] = v;
-          yield { attempt, phase: 'deep' };
+          yield { attempt, phase: 'deep', done: Math.max(d / order.length, extra / 3) };
         }
       }
       const gr = grade(g, clues, { maxTier: cfg.tier });

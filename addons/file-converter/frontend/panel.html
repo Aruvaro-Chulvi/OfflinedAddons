@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>File converter</title>
 <style>
-:root { --bg: #f6f6f6; --panel: #ffffff; --ink: #1f1f1f; --muted: #d6d6d6; --soft: #e9e9e9; --subtle: #6b7280; --accent: #2d2d2d; }
-[data-theme="dark"] { --bg: #0f0f10; --panel: #17181a; --ink: #e9e9ea; --muted: #2b2c31; --soft: #222327; --subtle: #9a9a9a; --accent: #dedede; }
+:root { --bg: #f6f6f6; --panel: #ffffff; --ink: #1f1f1f; --muted: #d6d6d6; --soft: #e9e9e9; --subtle: #6b7280; --accent: #2d2d2d; --accent-line: #8a8a8a; }
+[data-theme="dark"] { --bg: #0f0f10; --panel: #17181a; --ink: #e9e9ea; --muted: #2b2c31; --soft: #222327; --subtle: #9a9a9a; --accent: #dedede; --accent-line: #6f6f74; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--panel); color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
 body { display: flex; flex-direction: column; overflow: hidden; }
 .hidden { display: none !important; }
+.invis { visibility: hidden !important; }
 .ofs-ic { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 button, input, select { font-family: inherit; }
 .cv-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--muted); }
@@ -33,9 +34,32 @@ button, input, select { font-family: inherit; }
 .cv-drop .kinds { font-size: .78rem; max-width: 640px; line-height: 1.5; }
 body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8px; }
 .cv-list { display: flex; flex-direction: column; gap: 8px; }
-.cv-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 230px 220px 30px; align-items: center; gap: 10px; padding: 8px 10px;
+.cv-row { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) 220px 30px 200px 30px; align-items: center; gap: 8px 10px; padding: 8px 10px;
   border: 1px solid var(--muted); border-radius: 10px; background: var(--bg); }
-.cv-row .ic { font-size: 1.3rem; text-align: center; }
+/* ordenar: flechas (teclado) y arrastrar desde la miniatura */
+.cv-row .mv { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cv-row .mv button { width: 20px; height: 17px; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--subtle);
+  cursor: pointer; font-size: 10px; line-height: 1; }
+.cv-row .mv button:hover:not(:disabled) { background: var(--soft); border-color: var(--muted); color: var(--ink); }
+.cv-row .mv button:disabled { opacity: .25; cursor: default; }
+.cv-row .ic { width: 40px; height: 40px; border-radius: 7px; background: var(--soft); display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; overflow: hidden; cursor: grab; }
+.cv-row .ic.th { background: #fff; }
+.cv-row .ic img, .cv-row .ic canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv-row.dragging { opacity: .45; }
+.cv-row.drop-before { border-top: 2px solid var(--accent-line); }
+.cv-row.drop-after { border-bottom: 2px solid var(--accent-line); }
+.cv-row .nm .loss { display: block; color: #b45309; font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-theme="dark"] .cv-row .nm .loss { color: #f59e0b; }
+.cv-gear.on { background: var(--soft); border-color: var(--accent-line); color: var(--ink); }
+.cv-gear.set { color: var(--ink); font-weight: 700; }
+.cv-open { margin-top: 4px; padding: 3px 9px; font-size: .74rem; }
+/* opciones propias de una fila (⚙) */
+.cv-ropts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 0 2px 70px;
+  border-top: 1px dashed var(--muted); font-size: .78rem; color: var(--subtle); }
+.cv-ropts label { display: inline-flex; align-items: center; gap: 6px; }
+.cv-pages { width: 120px; padding: 0 8px; }
+.cv-pages[aria-invalid="true"] { border-color: #c2410c; }
 .cv-row .nm { min-width: 0; }
 .cv-row .nm b { display: block; font-weight: 600; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-row .nm small { color: var(--subtle); font-size: .74rem; }
@@ -50,7 +74,8 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
 .cv-x { width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent; background: transparent; color: var(--subtle); cursor: pointer; font-size: 16px; }
 .cv-x:hover { background: var(--soft); border-color: var(--muted); color: var(--ink); }
 .cv-foot { padding: 8px 16px; border-top: 1px solid var(--muted); color: var(--subtle); font-size: .76rem; display: flex; align-items: center; gap: 8px; }
-@media (max-width: 860px) { .cv-row { grid-template-columns: 28px minmax(0, 1fr) 30px; } .cv-row select, .cv-row .st { grid-column: 2 / 4; } }
+@media (max-width: 860px) { .cv-row { grid-template-columns: 20px 40px minmax(0, 1fr) 30px 30px; } .cv-row > select, .cv-row .st { grid-column: 3 / 6; }
+  .cv-ropts { padding-inline-start: 0; } }
 #cvToast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); background: var(--accent); color: var(--bg); padding: 8px 16px; border-radius: 10px;
   font-size: .85rem; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 500; }
 #cvToast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -119,6 +144,7 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
   <label><span id="cvOptQ"></span> <select class="cv-sel" id="cvQuality"></select></label>
   <label><span id="cvOptSize"></span> <select class="cv-sel" id="cvMaxSide"></select></label>
   <label><span id="cvOptRes"></span> <select class="cv-sel" id="cvHeight"></select></label>
+  <label><span id="cvOptFit"></span> <select class="cv-sel" id="cvFit"></select></label>
 </div>
 <div class="cv-body">
   <div class="cv-drop" id="cvDrop">
@@ -164,7 +190,7 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
 const I18N = {
   en: { title: "File converter", add: "Add files", merge: "Join into one PDF", mergeTip: "Joins the PDFs and images in the list, in this order, into one PDF", clear: "Clear list", go: "Convert all",
         optQ: "Quality", optSize: "Image size", optRes: "Video resolution", qHigh: "High", qMed: "Medium", qLow: "Low (smaller file)", orig: "Original",
-        dropMsg: "Drop files here or add them to convert them. Nothing leaves your computer.", kinds: "Images (JPG, PNG, WebP, BMP, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Documents (Word, ODT, Markdown, HTML, TXT) · Spreadsheets (Excel, ODS, CSV) · PDF",
+        dropMsg: "Drop files here or add them to convert them. Nothing leaves your computer.", kinds: "Images (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Documents (Word, ODT, Markdown, HTML, TXT) · Spreadsheets (Excel, ODS, CSV) · PDF",
         foot: "Converted files are saved in Offlined Exports (Files → Offlined Exports). The original is never changed.",
         waiting: "Ready", queued: "Waiting…", running: "Converting… {p}%", done: "Done: {name}", error: "Error: {msg}", canceled: "Cancelled", unsupported: "This type of file can't be converted",
         cancel: "Cancel", remove: "Remove", printing: "Print dialog opened: choose «Save as PDF»",
@@ -177,7 +203,7 @@ const I18N = {
         mergeNeeds: "Add at least two PDFs or images", merged: "joined", compressed: " (compressed)", pages: " - pages", leaveTitle: "Leave the converter?", leaveMsg: "A conversion made in this panel is still running and will stop.", leaveStay: "Stay", leaveGo: "Leave", noAudio: "this file has no sound", noVideo: "this file has no video" },
   es: { title: "Conversor de archivos", add: "Añadir archivos", merge: "Unir en un PDF", mergeTip: "Une los PDF y las imágenes de la lista, en este orden, en un solo PDF", clear: "Vaciar lista", go: "Convertir todo",
         optQ: "Calidad", optSize: "Tamaño de imagen", optRes: "Resolución de vídeo", qHigh: "Alta", qMed: "Media", qLow: "Baja (archivo más pequeño)", orig: "Original",
-        dropMsg: "Suelta aquí los archivos o añádelos para convertirlos. Nada sale de tu equipo.", kinds: "Imágenes (JPG, PNG, WebP, BMP, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Vídeo (MP4, MKV, MOV, AVI, WebM…) · Documentos (Word, ODT, Markdown, HTML, TXT) · Hojas de cálculo (Excel, ODS, CSV) · PDF",
+        dropMsg: "Suelta aquí los archivos o añádelos para convertirlos. Nada sale de tu equipo.", kinds: "Imágenes (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Vídeo (MP4, MKV, MOV, AVI, WebM…) · Documentos (Word, ODT, Markdown, HTML, TXT) · Hojas de cálculo (Excel, ODS, CSV) · PDF",
         foot: "Los archivos convertidos se guardan en Offlined Exports (Archivos → Exportaciones Offlined). El original no se toca.",
         waiting: "Listo para convertir", queued: "En espera…", running: "Convirtiendo… {p} %", done: "Hecho: {name}", error: "Error: {msg}", canceled: "Cancelado", unsupported: "Este tipo de archivo no se puede convertir",
         cancel: "Cancelar", remove: "Quitar", printing: "Se abrió el diálogo de impresión: elige «Guardar como PDF»",
@@ -190,7 +216,7 @@ const I18N = {
         mergeNeeds: "Añade al menos dos PDF o imágenes", merged: "unido", compressed: " (comprimido)", pages: " - páginas", leaveTitle: "¿Salir del conversor?", leaveMsg: "Hay una conversión en marcha en este panel y se detendrá.", leaveStay: "Quedarme", leaveGo: "Salir", noAudio: "este archivo no tiene sonido", noVideo: "este archivo no tiene vídeo" },
   fr: { title: "Convertisseur de fichiers", add: "Ajouter des fichiers", merge: "Réunir en un PDF", mergeTip: "Réunit les PDF et images de la liste, dans cet ordre, en un seul PDF", clear: "Vider la liste", go: "Tout convertir",
         optQ: "Qualité", optSize: "Taille des images", optRes: "Résolution vidéo", qHigh: "Haute", qMed: "Moyenne", qLow: "Basse (fichier plus léger)", orig: "Originale",
-        dropMsg: "Déposez les fichiers ici ou ajoutez-les pour les convertir. Rien ne quitte votre ordinateur.", kinds: "Images (JPG, PNG, WebP, BMP, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Vidéo (MP4, MKV, MOV, AVI, WebM…) · Documents (Word, ODT, Markdown, HTML, TXT) · Feuilles de calcul (Excel, ODS, CSV) · PDF",
+        dropMsg: "Déposez les fichiers ici ou ajoutez-les pour les convertir. Rien ne quitte votre ordinateur.", kinds: "Images (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Vidéo (MP4, MKV, MOV, AVI, WebM…) · Documents (Word, ODT, Markdown, HTML, TXT) · Feuilles de calcul (Excel, ODS, CSV) · PDF",
         foot: "Les fichiers convertis sont enregistrés dans Offlined Exports. L'original n'est jamais modifié.",
         waiting: "Prêt", queued: "En attente…", running: "Conversion… {p} %", done: "Terminé : {name}", error: "Erreur : {msg}", canceled: "Annulé", unsupported: "Ce type de fichier ne peut pas être converti",
         cancel: "Annuler", remove: "Retirer", printing: "Boîte d'impression ouverte : choisissez « Enregistrer au format PDF »",
@@ -203,7 +229,7 @@ const I18N = {
         mergeNeeds: "Ajoutez au moins deux PDF ou images", merged: "réuni", compressed: " (compressé)", pages: " - pages", leaveTitle: "Quitter le convertisseur ?", leaveMsg: "Une conversion faite dans ce panneau est en cours et s'arrêtera.", leaveStay: "Rester", leaveGo: "Quitter", noAudio: "ce fichier n'a pas de son", noVideo: "ce fichier n'a pas de vidéo" },
   pt: { title: "Conversor de ficheiros", add: "Adicionar ficheiros", merge: "Juntar num PDF", mergeTip: "Junta os PDF e imagens da lista, por esta ordem, num só PDF", clear: "Limpar lista", go: "Converter tudo",
         optQ: "Qualidade", optSize: "Tamanho das imagens", optRes: "Resolução do vídeo", qHigh: "Alta", qMed: "Média", qLow: "Baixa (ficheiro mais pequeno)", orig: "Original",
-        dropMsg: "Largue aqui os ficheiros ou adicione-os para os converter. Nada sai do seu computador.", kinds: "Imagens (JPG, PNG, WebP, BMP, GIF…) · Áudio (MP3, WAV, OGG, FLAC, M4A…) · Vídeo (MP4, MKV, MOV, AVI, WebM…) · Documentos (Word, ODT, Markdown, HTML, TXT) · Folhas de cálculo (Excel, ODS, CSV) · PDF",
+        dropMsg: "Largue aqui os ficheiros ou adicione-os para os converter. Nada sai do seu computador.", kinds: "Imagens (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Áudio (MP3, WAV, OGG, FLAC, M4A…) · Vídeo (MP4, MKV, MOV, AVI, WebM…) · Documentos (Word, ODT, Markdown, HTML, TXT) · Folhas de cálculo (Excel, ODS, CSV) · PDF",
         foot: "Os ficheiros convertidos são guardados em Offlined Exports. O original nunca é alterado.",
         waiting: "Pronto", queued: "Em espera…", running: "A converter… {p} %", done: "Feito: {name}", error: "Erro: {msg}", canceled: "Cancelado", unsupported: "Este tipo de ficheiro não pode ser convertido",
         cancel: "Cancelar", remove: "Remover", printing: "Abriu-se a caixa de impressão: escolha «Guardar como PDF»",
@@ -216,7 +242,7 @@ const I18N = {
         mergeNeeds: "Adicione pelo menos dois PDF ou imagens", merged: "junto", compressed: " (comprimido)", pages: " - páginas", leaveTitle: "Sair do conversor?", leaveMsg: "Há uma conversão em curso neste painel e vai parar.", leaveStay: "Ficar", leaveGo: "Sair", noAudio: "este ficheiro não tem som", noVideo: "este ficheiro não tem vídeo" },
   it: { title: "Convertitore di file", add: "Aggiungi file", merge: "Unisci in un PDF", mergeTip: "Unisce i PDF e le immagini dell'elenco, in quest'ordine, in un solo PDF", clear: "Svuota elenco", go: "Converti tutto",
         optQ: "Qualità", optSize: "Dimensione immagini", optRes: "Risoluzione video", qHigh: "Alta", qMed: "Media", qLow: "Bassa (file più piccolo)", orig: "Originale",
-        dropMsg: "Trascina qui i file o aggiungili per convertirli. Niente esce dal tuo computer.", kinds: "Immagini (JPG, PNG, WebP, BMP, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Documenti (Word, ODT, Markdown, HTML, TXT) · Fogli di calcolo (Excel, ODS, CSV) · PDF",
+        dropMsg: "Trascina qui i file o aggiungili per convertirli. Niente esce dal tuo computer.", kinds: "Immagini (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Documenti (Word, ODT, Markdown, HTML, TXT) · Fogli di calcolo (Excel, ODS, CSV) · PDF",
         foot: "I file convertiti vengono salvati in Offlined Exports. L'originale non viene mai modificato.",
         waiting: "Pronto", queued: "In attesa…", running: "Conversione… {p}%", done: "Fatto: {name}", error: "Errore: {msg}", canceled: "Annullato", unsupported: "Questo tipo di file non si può convertire",
         cancel: "Annulla", remove: "Rimuovi", printing: "Finestra di stampa aperta: scegli «Salva come PDF»",
@@ -229,7 +255,7 @@ const I18N = {
         mergeNeeds: "Aggiungi almeno due PDF o immagini", merged: "unito", compressed: " (compresso)", pages: " - pagine", leaveTitle: "Uscire dal convertitore?", leaveMsg: "Una conversione in questo pannello è in corso e si fermerà.", leaveStay: "Rimani", leaveGo: "Esci", noAudio: "questo file non ha audio", noVideo: "questo file non ha video" },
   de: { title: "Dateikonverter", add: "Dateien hinzufügen", merge: "Zu einem PDF zusammenfügen", mergeTip: "Fügt die PDFs und Bilder der Liste in dieser Reihenfolge zu einem PDF zusammen", clear: "Liste leeren", go: "Alle umwandeln",
         optQ: "Qualität", optSize: "Bildgröße", optRes: "Videoauflösung", qHigh: "Hoch", qMed: "Mittel", qLow: "Niedrig (kleinere Datei)", orig: "Original",
-        dropMsg: "Dateien hier ablegen oder hinzufügen, um sie umzuwandeln. Nichts verlässt deinen Computer.", kinds: "Bilder (JPG, PNG, WebP, BMP, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Dokumente (Word, ODT, Markdown, HTML, TXT) · Tabellen (Excel, ODS, CSV) · PDF",
+        dropMsg: "Dateien hier ablegen oder hinzufügen, um sie umzuwandeln. Nichts verlässt deinen Computer.", kinds: "Bilder (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Audio (MP3, WAV, OGG, FLAC, M4A…) · Video (MP4, MKV, MOV, AVI, WebM…) · Dokumente (Word, ODT, Markdown, HTML, TXT) · Tabellen (Excel, ODS, CSV) · PDF",
         foot: "Umgewandelte Dateien werden in Offlined Exports gespeichert. Das Original bleibt unverändert.",
         waiting: "Bereit", queued: "Wartet…", running: "Wird umgewandelt… {p} %", done: "Fertig: {name}", error: "Fehler: {msg}", canceled: "Abgebrochen", unsupported: "Dieser Dateityp kann nicht umgewandelt werden",
         cancel: "Abbrechen", remove: "Entfernen", printing: "Druckdialog geöffnet: „Als PDF speichern“ wählen",
@@ -242,7 +268,7 @@ const I18N = {
         mergeNeeds: "Füge mindestens zwei PDFs oder Bilder hinzu", merged: "zusammengefügt", compressed: " (komprimiert)", pages: " - Seiten", leaveTitle: "Konverter verlassen?", leaveMsg: "In diesem Fenster läuft noch eine Umwandlung und wird abgebrochen.", leaveStay: "Bleiben", leaveGo: "Verlassen", noAudio: "diese Datei hat keinen Ton", noVideo: "diese Datei hat kein Video" },
   zh: { title: "文件转换器", add: "添加文件", merge: "合并为一个 PDF", mergeTip: "按列表顺序把其中的 PDF 和图片合并成一个 PDF", clear: "清空列表", go: "全部转换",
         optQ: "质量", optSize: "图片尺寸", optRes: "视频分辨率", qHigh: "高", qMed: "中", qLow: "低（文件更小）", orig: "原始",
-        dropMsg: "把文件拖到这里或添加文件进行转换。所有内容都不会离开你的电脑。", kinds: "图片（JPG、PNG、WebP、BMP、GIF…）· 音频（MP3、WAV、OGG、FLAC、M4A…）· 视频（MP4、MKV、MOV、AVI、WebM…）· 文档（Word、ODT、Markdown、HTML、TXT）· 电子表格（Excel、ODS、CSV）· PDF",
+        dropMsg: "把文件拖到这里或添加文件进行转换。所有内容都不会离开你的电脑。", kinds: "图片（JPG、PNG、WebP、HEIC、AVIF、SVG、GIF…）· 音频（MP3、WAV、OGG、FLAC、M4A…）· 视频（MP4、MKV、MOV、AVI、WebM…）· 文档（Word、ODT、Markdown、HTML、TXT）· 电子表格（Excel、ODS、CSV）· PDF",
         foot: "转换后的文件保存在 Offlined Exports 中，原文件不会改动。",
         waiting: "就绪", queued: "等待中…", running: "正在转换… {p}%", done: "完成：{name}", error: "错误：{msg}", canceled: "已取消", unsupported: "无法转换此类文件",
         cancel: "取消", remove: "移除", printing: "已打开打印对话框：请选择“另存为 PDF”",
@@ -255,7 +281,7 @@ const I18N = {
         mergeNeeds: "请至少添加两个 PDF 或图片", merged: "合并", compressed: "（已压缩）", pages: " - 页面", leaveTitle: "离开转换器？", leaveMsg: "此面板中的转换仍在进行，将会停止。", leaveStay: "留下", leaveGo: "离开", noAudio: "此文件没有声音", noVideo: "此文件没有视频" },
   hi: { title: "फ़ाइल कन्वर्टर", add: "फ़ाइलें जोड़ें", merge: "एक PDF में जोड़ें", mergeTip: "सूची के PDF और चित्रों को इसी क्रम में एक PDF में जोड़ता है", clear: "सूची खाली करें", go: "सब बदलें",
         optQ: "गुणवत्ता", optSize: "चित्र का आकार", optRes: "वीडियो रिज़ॉल्यूशन", qHigh: "ऊँची", qMed: "मध्यम", qLow: "कम (छोटी फ़ाइल)", orig: "मूल",
-        dropMsg: "फ़ाइलें यहाँ छोड़ें या उन्हें बदलने के लिए जोड़ें। कुछ भी आपके कंप्यूटर से बाहर नहीं जाता।", kinds: "चित्र (JPG, PNG, WebP, BMP, GIF…) · ऑडियो (MP3, WAV, OGG, FLAC, M4A…) · वीडियो (MP4, MKV, MOV, AVI, WebM…) · दस्तावेज़ (Word, ODT, Markdown, HTML, TXT) · स्प्रेडशीट (Excel, ODS, CSV) · PDF",
+        dropMsg: "फ़ाइलें यहाँ छोड़ें या उन्हें बदलने के लिए जोड़ें। कुछ भी आपके कंप्यूटर से बाहर नहीं जाता।", kinds: "चित्र (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · ऑडियो (MP3, WAV, OGG, FLAC, M4A…) · वीडियो (MP4, MKV, MOV, AVI, WebM…) · दस्तावेज़ (Word, ODT, Markdown, HTML, TXT) · स्प्रेडशीट (Excel, ODS, CSV) · PDF",
         foot: "बदली गई फ़ाइलें Offlined Exports में सहेजी जाती हैं। मूल फ़ाइल कभी नहीं बदलती।",
         waiting: "तैयार", queued: "प्रतीक्षा में…", running: "बदल रहा है… {p}%", done: "पूरा: {name}", error: "त्रुटि: {msg}", canceled: "रद्द", unsupported: "इस प्रकार की फ़ाइल नहीं बदली जा सकती",
         cancel: "रद्द करें", remove: "हटाएँ", printing: "प्रिंट संवाद खुला: «PDF के रूप में सहेजें» चुनें",
@@ -268,7 +294,7 @@ const I18N = {
         mergeNeeds: "कम से कम दो PDF या चित्र जोड़ें", merged: "जोड़ा गया", compressed: " (संपीड़ित)", pages: " - पृष्ठ", leaveTitle: "कन्वर्टर छोड़ें?", leaveMsg: "इस पैनल में एक रूपांतरण चल रहा है और रुक जाएगा।", leaveStay: "रुकें", leaveGo: "छोड़ें", noAudio: "इस फ़ाइल में आवाज़ नहीं है", noVideo: "इस फ़ाइल में वीडियो नहीं है" },
   ar: { title: "محوّل الملفات", add: "إضافة ملفات", merge: "دمج في ملف PDF واحد", mergeTip: "يدمج ملفات PDF والصور في القائمة، بهذا الترتيب، في ملف PDF واحد", clear: "إفراغ القائمة", go: "تحويل الكل",
         optQ: "الجودة", optSize: "حجم الصور", optRes: "دقة الفيديو", qHigh: "عالية", qMed: "متوسطة", qLow: "منخفضة (ملف أصغر)", orig: "الأصلي",
-        dropMsg: "أفلت الملفات هنا أو أضفها لتحويلها. لا يغادر أي شيء جهازك.", kinds: "صور (JPG وPNG وWebP وBMP وGIF…) · صوت (MP3 وWAV وOGG وFLAC وM4A…) · فيديو (MP4 وMKV وMOV وAVI وWebM…) · مستندات (Word وODT وMarkdown وHTML وTXT) · جداول (Excel وODS وCSV) · PDF",
+        dropMsg: "أفلت الملفات هنا أو أضفها لتحويلها. لا يغادر أي شيء جهازك.", kinds: "صور (JPG وPNG وWebP وHEIC وAVIF وSVG وGIF…) · صوت (MP3 وWAV وOGG وFLAC وM4A…) · فيديو (MP4 وMKV وMOV وAVI وWebM…) · مستندات (Word وODT وMarkdown وHTML وTXT) · جداول (Excel وODS وCSV) · PDF",
         foot: "تُحفظ الملفات المحوّلة في Offlined Exports. لا يتغيّر الأصل أبدًا.",
         waiting: "جاهز", queued: "في الانتظار…", running: "جارٍ التحويل… {p}%", done: "تم: {name}", error: "خطأ: {msg}", canceled: "أُلغي", unsupported: "لا يمكن تحويل هذا النوع من الملفات",
         cancel: "إلغاء", remove: "إزالة", printing: "فُتحت نافذة الطباعة: اختر «حفظ بتنسيق PDF»",
@@ -281,7 +307,7 @@ const I18N = {
         mergeNeeds: "أضف ملفّي PDF أو صورتين على الأقل", merged: "مدمج", compressed: " (مضغوط)", pages: " - صفحات", leaveTitle: "مغادرة المحوّل؟", leaveMsg: "هناك تحويل جارٍ في هذه اللوحة وسيتوقف.", leaveStay: "البقاء", leaveGo: "مغادرة", noAudio: "لا يحتوي هذا الملف على صوت", noVideo: "لا يحتوي هذا الملف على فيديو" },
   ru: { title: "Конвертер файлов", add: "Добавить файлы", merge: "Объединить в один PDF", mergeTip: "Объединяет PDF и изображения из списка в этом порядке в один PDF", clear: "Очистить список", go: "Конвертировать всё",
         optQ: "Качество", optSize: "Размер изображений", optRes: "Разрешение видео", qHigh: "Высокое", qMed: "Среднее", qLow: "Низкое (файл меньше)", orig: "Исходное",
-        dropMsg: "Перетащите файлы сюда или добавьте их для конвертации. Ничего не покидает ваш компьютер.", kinds: "Изображения (JPG, PNG, WebP, BMP, GIF…) · Аудио (MP3, WAV, OGG, FLAC, M4A…) · Видео (MP4, MKV, MOV, AVI, WebM…) · Документы (Word, ODT, Markdown, HTML, TXT) · Таблицы (Excel, ODS, CSV) · PDF",
+        dropMsg: "Перетащите файлы сюда или добавьте их для конвертации. Ничего не покидает ваш компьютер.", kinds: "Изображения (JPG, PNG, WebP, HEIC, AVIF, SVG, GIF…) · Аудио (MP3, WAV, OGG, FLAC, M4A…) · Видео (MP4, MKV, MOV, AVI, WebM…) · Документы (Word, ODT, Markdown, HTML, TXT) · Таблицы (Excel, ODS, CSV) · PDF",
         foot: "Сконвертированные файлы сохраняются в Offlined Exports. Оригинал никогда не меняется.",
         waiting: "Готово к конвертации", queued: "В очереди…", running: "Конвертация… {p} %", done: "Готово: {name}", error: "Ошибка: {msg}", canceled: "Отменено", unsupported: "Этот тип файла нельзя конвертировать",
         cancel: "Отмена", remove: "Убрать", printing: "Открыто окно печати: выберите «Сохранить как PDF»",
@@ -382,6 +408,34 @@ const I18N_ERR = {
         eFailed: "что-то пошло не так", eBadSrc: "этот файл нельзя прочитать отсюда", eNoInput: "файл не получен", eNotFound: "файла больше нет", eNetwork: "Offlined не ответил" },
 };
 for (const l in I18N_ERR) Object.assign(I18N[l], I18N_ERR[l]);
+// Mejoras 2026-12-03: ordenar, «Abrir en Archivos», opciones por fila, rango de páginas, girar, ajustar a A4/Carta,
+// CSV por hoja, SVG, aviso de lo que se pierde y tamaño estimado. loss*: los textos de Documento de texto y Hoja de cálculo.
+const I18N_M = {
+  en: { moveUp: "Move up", moveDown: "Move down", dragTip: "Drag to change the order", openFiles: "Open in Files", rowOpts: "Options for this file", useGlobal: "As above", pagesLbl: "Pages", pagesPh: "e.g. 1-3,5", pagesTip: "Empty = all pages", fitLbl: "Images when joining", fitNatural: "Natural size", fitA4: "Fit to A4", fitLetter: "Fit to Letter", toRot90: "Rotate 90° clockwise", toRot180: "Rotate 180°", toRot270: "Rotate 90° anticlockwise", rotated: " (rotated)", toCsvAll: "CSV (one per sheet)", toTsv: "TSV (first sheet)", tSvg: "Vector image", eBadPages: "the page range isn't valid (e.g. 1-3,5)", willLose: "Will be lost: {what}", lossFormulas: "formulas (only their results are kept)", estimate: "≈ {size} once converted", estTip: "Approximate size of the result" },
+  es: { moveUp: "Subir", moveDown: "Bajar", dragTip: "Arrastra para cambiar el orden", openFiles: "Abrir en Archivos", rowOpts: "Opciones de este archivo", useGlobal: "Como arriba", pagesLbl: "Páginas", pagesPh: "p. ej. 1-3,5", pagesTip: "Vacío = todas las páginas", fitLbl: "Imágenes al unir", fitNatural: "Tamaño natural", fitA4: "Ajustar a A4", fitLetter: "Ajustar a Carta", toRot90: "Girar 90° a la derecha", toRot180: "Girar 180°", toRot270: "Girar 90° a la izquierda", rotated: " (girado)", toCsvAll: "CSV (uno por hoja)", toTsv: "TSV (primera hoja)", tSvg: "Imagen vectorial", eBadPages: "el rango de páginas no es válido (p. ej. 1-3,5)", willLose: "Se perderá: {what}", lossFormulas: "fórmulas (solo queda su resultado)", estimate: "≈ {size} al convertir", estTip: "Tamaño aproximado del resultado" },
+  fr: { moveUp: "Monter", moveDown: "Descendre", dragTip: "Faites glisser pour changer l'ordre", openFiles: "Ouvrir dans Fichiers", rowOpts: "Options de ce fichier", useGlobal: "Comme ci-dessus", pagesLbl: "Pages", pagesPh: "ex. 1-3,5", pagesTip: "Vide = toutes les pages", fitLbl: "Images lors de la réunion", fitNatural: "Taille d'origine", fitA4: "Ajuster au A4", fitLetter: "Ajuster au format Lettre", toRot90: "Pivoter de 90° à droite", toRot180: "Pivoter de 180°", toRot270: "Pivoter de 90° à gauche", rotated: " (pivoté)", toCsvAll: "CSV (un par feuille)", toTsv: "TSV (première feuille)", tSvg: "Image vectorielle", eBadPages: "la plage de pages n'est pas valide (ex. 1-3,5)", willLose: "Sera perdu : {what}", lossFormulas: "formules (seul leur résultat est conservé)", estimate: "≈ {size} une fois converti", estTip: "Taille approximative du résultat" },
+  pt: { moveUp: "Subir", moveDown: "Descer", dragTip: "Arraste para mudar a ordem", openFiles: "Abrir em Ficheiros", rowOpts: "Opções deste ficheiro", useGlobal: "Como acima", pagesLbl: "Páginas", pagesPh: "p. ex. 1-3,5", pagesTip: "Vazio = todas as páginas", fitLbl: "Imagens ao juntar", fitNatural: "Tamanho natural", fitA4: "Ajustar a A4", fitLetter: "Ajustar a Carta", toRot90: "Rodar 90° para a direita", toRot180: "Rodar 180°", toRot270: "Rodar 90° para a esquerda", rotated: " (rodado)", toCsvAll: "CSV (um por folha)", toTsv: "TSV (primeira folha)", tSvg: "Imagem vetorial", eBadPages: "o intervalo de páginas não é válido (p. ex. 1-3,5)", willLose: "Vai perder-se: {what}", lossFormulas: "fórmulas (fica só o resultado)", estimate: "≈ {size} depois de converter", estTip: "Tamanho aproximado do resultado" },
+  it: { moveUp: "Sposta su", moveDown: "Sposta giù", dragTip: "Trascina per cambiare l'ordine", openFiles: "Apri in File", rowOpts: "Opzioni di questo file", useGlobal: "Come sopra", pagesLbl: "Pagine", pagesPh: "es. 1-3,5", pagesTip: "Vuoto = tutte le pagine", fitLbl: "Immagini nell'unione", fitNatural: "Dimensione naturale", fitA4: "Adatta ad A4", fitLetter: "Adatta a Letter", toRot90: "Ruota di 90° a destra", toRot180: "Ruota di 180°", toRot270: "Ruota di 90° a sinistra", rotated: " (ruotato)", toCsvAll: "CSV (uno per foglio)", toTsv: "TSV (primo foglio)", tSvg: "Immagine vettoriale", eBadPages: "l'intervallo di pagine non è valido (es. 1-3,5)", willLose: "Si perderà: {what}", lossFormulas: "formule (resta solo il risultato)", estimate: "≈ {size} dopo la conversione", estTip: "Dimensione approssimativa del risultato" },
+  de: { moveUp: "Nach oben", moveDown: "Nach unten", dragTip: "Ziehen, um die Reihenfolge zu ändern", openFiles: "In Dateien öffnen", rowOpts: "Optionen für diese Datei", useGlobal: "Wie oben", pagesLbl: "Seiten", pagesPh: "z. B. 1-3,5", pagesTip: "Leer = alle Seiten", fitLbl: "Bilder beim Zusammenfügen", fitNatural: "Originalgröße", fitA4: "An A4 anpassen", fitLetter: "An Letter anpassen", toRot90: "90° nach rechts drehen", toRot180: "180° drehen", toRot270: "90° nach links drehen", rotated: " (gedreht)", toCsvAll: "CSV (eine pro Blatt)", toTsv: "TSV (erstes Blatt)", tSvg: "Vektorbild", eBadPages: "der Seitenbereich ist ungültig (z. B. 1-3,5)", willLose: "Geht verloren: {what}", lossFormulas: "Formeln (nur ihr Ergebnis bleibt)", estimate: "≈ {size} nach dem Umwandeln", estTip: "Ungefähre Größe des Ergebnisses" },
+  zh: { moveUp: "上移", moveDown: "下移", dragTip: "拖动以更改顺序", openFiles: "在“文件”中打开", rowOpts: "此文件的选项", useGlobal: "同上", pagesLbl: "页面", pagesPh: "例如 1-3,5", pagesTip: "留空 = 所有页面", fitLbl: "合并时的图片", fitNatural: "原始尺寸", fitA4: "适合 A4", fitLetter: "适合 Letter", toRot90: "顺时针旋转 90°", toRot180: "旋转 180°", toRot270: "逆时针旋转 90°", rotated: "（已旋转）", toCsvAll: "CSV（每个工作表一个）", toTsv: "TSV（第一个工作表）", tSvg: "矢量图", eBadPages: "页码范围无效（例如 1-3,5）", willLose: "将会丢失：{what}", lossFormulas: "公式（只保留结果）", estimate: "转换后 ≈ {size}", estTip: "结果的大致大小" },
+  hi: { moveUp: "ऊपर ले जाएँ", moveDown: "नीचे ले जाएँ", dragTip: "क्रम बदलने के लिए खींचें", openFiles: "फ़ाइलों में खोलें", rowOpts: "इस फ़ाइल के विकल्प", useGlobal: "ऊपर जैसा", pagesLbl: "पृष्ठ", pagesPh: "जैसे 1-3,5", pagesTip: "खाली = सभी पृष्ठ", fitLbl: "जोड़ते समय चित्र", fitNatural: "मूल आकार", fitA4: "A4 में फ़िट करें", fitLetter: "Letter में फ़िट करें", toRot90: "90° दाएँ घुमाएँ", toRot180: "180° घुमाएँ", toRot270: "90° बाएँ घुमाएँ", rotated: " (घुमाया गया)", toCsvAll: "CSV (हर शीट की एक)", toTsv: "TSV (पहली शीट)", tSvg: "वेक्टर चित्र", eBadPages: "पृष्ठ सीमा मान्य नहीं है (जैसे 1-3,5)", willLose: "खो जाएगा: {what}", lossFormulas: "सूत्र (केवल परिणाम बचेगा)", estimate: "बदलने के बाद ≈ {size}", estTip: "परिणाम का अनुमानित आकार" },
+  ar: { moveUp: "نقل لأعلى", moveDown: "نقل لأسفل", dragTip: "اسحب لتغيير الترتيب", openFiles: "فتح في الملفات", rowOpts: "خيارات هذا الملف", useGlobal: "كما في الأعلى", pagesLbl: "الصفحات", pagesPh: "مثلًا 1-3,5", pagesTip: "فارغ = كل الصفحات", fitLbl: "الصور عند الدمج", fitNatural: "الحجم الأصلي", fitA4: "ملاءمة A4", fitLetter: "ملاءمة Letter", toRot90: "تدوير 90° يمينًا", toRot180: "تدوير 180°", toRot270: "تدوير 90° يسارًا", rotated: " (مُدوَّر)", toCsvAll: "CSV (ملف لكل ورقة)", toTsv: "TSV (الورقة الأولى)", tSvg: "صورة متجهة", eBadPages: "نطاق الصفحات غير صالح (مثلًا 1-3,5)", willLose: "سيُفقد: {what}", lossFormulas: "الصيغ (تبقى نتائجها فقط)", estimate: "≈ {size} بعد التحويل", estTip: "الحجم التقريبي للنتيجة" },
+  ru: { moveUp: "Вверх", moveDown: "Вниз", dragTip: "Перетащите, чтобы изменить порядок", openFiles: "Открыть в «Файлах»", rowOpts: "Параметры этого файла", useGlobal: "Как выше", pagesLbl: "Страницы", pagesPh: "напр. 1-3,5", pagesTip: "Пусто = все страницы", fitLbl: "Изображения при объединении", fitNatural: "Исходный размер", fitA4: "Вписать в A4", fitLetter: "Вписать в Letter", toRot90: "Повернуть на 90° вправо", toRot180: "Повернуть на 180°", toRot270: "Повернуть на 90° влево", rotated: " (повёрнутый)", toCsvAll: "CSV (по одному на лист)", toTsv: "TSV (первый лист)", tSvg: "Векторное изображение", eBadPages: "неверный диапазон страниц (напр. 1-3,5)", willLose: "Будет потеряно: {what}", lossFormulas: "формулы (останутся только результаты)", estimate: "≈ {size} после конвертации", estTip: "Примерный размер результата" },
+};
+for (const l in I18N_M) Object.assign(I18N[l], I18N_M[l]);
+const I18N_LOSS = {
+  en: { lossCharts: "charts", lossPictures: "images", lossShapes: "shapes, text boxes and floating images", lossPivots: "pivot tables", lossMacros: "macros", lossTables: "Excel tables", lossCf: "conditional formatting", lossNames: "named ranges", lossPrint: "headers, footers and print areas", lossProtection: "sheet protection", lossComments: "comments", lossRichText: "mixed formatting inside a cell", lossOutline: "grouped rows or columns", lossArrayFormulas: "array formulas", lossExternal: "links to other files", lossEquations: "equations", lossFormatting: "fonts, sizes, colours, alignment and spacing", lossHeaders: "headers and footers", lossFootnotes: "footnotes", lossTrackChanges: "tracked changes", lossFields: "tables of contents and automatic fields", lossLayout: "page breaks, columns and sections", lossForms: "form fields", lossEmbedded: "embedded objects" },
+  es: { lossCharts: "gráficos", lossPictures: "imágenes", lossShapes: "formas, cuadros de texto e imágenes flotantes", lossPivots: "tablas dinámicas", lossMacros: "macros", lossTables: "tablas de Excel", lossCf: "formato condicional", lossNames: "rangos con nombre", lossPrint: "encabezados, pies y áreas de impresión", lossProtection: "protección de hojas", lossComments: "comentarios", lossRichText: "varios formatos dentro de una celda", lossOutline: "filas o columnas agrupadas", lossArrayFormulas: "fórmulas matriciales", lossExternal: "vínculos a otros archivos", lossEquations: "ecuaciones", lossFormatting: "tipos de letra, tamaños, colores, alineación y espaciado", lossHeaders: "encabezados y pies de página", lossFootnotes: "notas al pie", lossTrackChanges: "control de cambios", lossFields: "índices y campos automáticos", lossLayout: "saltos de página, columnas y secciones", lossForms: "campos de formulario", lossEmbedded: "objetos incrustados" },
+  fr: { lossCharts: "graphiques", lossPictures: "images", lossShapes: "formes, zones de texte et images flottantes", lossPivots: "tableaux croisés dynamiques", lossMacros: "macros", lossTables: "tableaux Excel", lossCf: "mise en forme conditionnelle", lossNames: "plages nommées", lossPrint: "en-têtes, pieds de page et zones d'impression", lossProtection: "protection des feuilles", lossComments: "commentaires", lossRichText: "plusieurs formats dans une cellule", lossOutline: "lignes ou colonnes groupées", lossArrayFormulas: "formules matricielles", lossExternal: "liens vers d'autres fichiers", lossEquations: "équations", lossFormatting: "polices, tailles, couleurs, alignement et espacement", lossHeaders: "en-têtes et pieds de page", lossFootnotes: "notes de bas de page", lossTrackChanges: "suivi des modifications", lossFields: "tables des matières et champs automatiques", lossLayout: "sauts de page, colonnes et sections", lossForms: "champs de formulaire", lossEmbedded: "objets incorporés" },
+  pt: { lossCharts: "gráficos", lossPictures: "imagens", lossShapes: "formas, caixas de texto e imagens flutuantes", lossPivots: "tabelas dinâmicas", lossMacros: "macros", lossTables: "tabelas do Excel", lossCf: "formatação condicional", lossNames: "intervalos com nome", lossPrint: "cabeçalhos, rodapés e áreas de impressão", lossProtection: "proteção de folhas", lossComments: "comentários", lossRichText: "vários formatos numa célula", lossOutline: "linhas ou colunas agrupadas", lossArrayFormulas: "fórmulas matriciais", lossExternal: "ligações a outros ficheiros", lossEquations: "equações", lossFormatting: "tipos de letra, tamanhos, cores, alinhamento e espaçamento", lossHeaders: "cabeçalhos e rodapés", lossFootnotes: "notas de rodapé", lossTrackChanges: "controlo de alterações", lossFields: "índices e campos automáticos", lossLayout: "quebras de página, colunas e secções", lossForms: "campos de formulário", lossEmbedded: "objetos incorporados" },
+  it: { lossCharts: "grafici", lossPictures: "immagini", lossShapes: "forme, caselle di testo e immagini mobili", lossPivots: "tabelle pivot", lossMacros: "macro", lossTables: "tabelle di Excel", lossCf: "formattazione condizionale", lossNames: "intervalli denominati", lossPrint: "intestazioni, piè di pagina e aree di stampa", lossProtection: "protezione dei fogli", lossComments: "commenti", lossRichText: "più formati in una cella", lossOutline: "righe o colonne raggruppate", lossArrayFormulas: "formule matriciali", lossExternal: "collegamenti ad altri file", lossEquations: "equazioni", lossFormatting: "caratteri, dimensioni, colori, allineamento e spaziatura", lossHeaders: "intestazioni e piè di pagina", lossFootnotes: "note a piè di pagina", lossTrackChanges: "revisioni", lossFields: "sommari e campi automatici", lossLayout: "interruzioni di pagina, colonne e sezioni", lossForms: "campi modulo", lossEmbedded: "oggetti incorporati" },
+  de: { lossCharts: "Diagramme", lossPictures: "Bilder", lossShapes: "Formen, Textfelder und frei platzierte Bilder", lossPivots: "Pivot-Tabellen", lossMacros: "Makros", lossTables: "Excel-Tabellen", lossCf: "bedingte Formatierung", lossNames: "benannte Bereiche", lossPrint: "Kopf-, Fußzeilen und Druckbereiche", lossProtection: "Blattschutz", lossComments: "Kommentare", lossRichText: "mehrere Formate in einer Zelle", lossOutline: "gruppierte Zeilen oder Spalten", lossArrayFormulas: "Matrixformeln", lossExternal: "Verknüpfungen zu anderen Dateien", lossEquations: "Formeln", lossFormatting: "Schriftarten, -größen, Farben, Ausrichtung und Abstände", lossHeaders: "Kopf- und Fußzeilen", lossFootnotes: "Fußnoten", lossTrackChanges: "Änderungsverfolgung", lossFields: "Inhaltsverzeichnisse und automatische Felder", lossLayout: "Seitenumbrüche, Spalten und Abschnitte", lossForms: "Formularfelder", lossEmbedded: "eingebettete Objekte" },
+  zh: { lossCharts: "图表", lossPictures: "图片", lossShapes: "形状、文本框和浮动图片", lossPivots: "数据透视表", lossMacros: "宏", lossTables: "Excel 表格", lossCf: "条件格式", lossNames: "命名区域", lossPrint: "页眉、页脚和打印区域", lossProtection: "工作表保护", lossComments: "批注", lossRichText: "单元格内的多种格式", lossOutline: "分组的行或列", lossArrayFormulas: "数组公式", lossExternal: "指向其他文件的链接", lossEquations: "公式", lossFormatting: "字体、字号、颜色、对齐和间距", lossHeaders: "页眉和页脚", lossFootnotes: "脚注", lossTrackChanges: "修订记录", lossFields: "目录和自动字段", lossLayout: "分页符、分栏和分节", lossForms: "表单字段", lossEmbedded: "嵌入对象" },
+  hi: { lossCharts: "चार्ट", lossPictures: "चित्र", lossShapes: "आकृतियाँ, टेक्स्ट बॉक्स और तैरते चित्र", lossPivots: "पिवट टेबल", lossMacros: "मैक्रो", lossTables: "Excel तालिकाएँ", lossCf: "सशर्त फ़ॉर्मेटिंग", lossNames: "नामित रेंज", lossPrint: "हेडर, फ़ुटर और प्रिंट क्षेत्र", lossProtection: "शीट सुरक्षा", lossComments: "टिप्पणियाँ", lossRichText: "एक सेल में कई फ़ॉर्मेट", lossOutline: "समूहित पंक्तियाँ या कॉलम", lossArrayFormulas: "ऐरे सूत्र", lossExternal: "दूसरी फ़ाइलों के लिंक", lossEquations: "समीकरण", lossFormatting: "फ़ॉन्ट, आकार, रंग, संरेखण और अंतराल", lossHeaders: "हेडर और फ़ुटर", lossFootnotes: "फ़ुटनोट", lossTrackChanges: "परिवर्तन ट्रैकिंग", lossFields: "विषय-सूची और स्वचालित फ़ील्ड", lossLayout: "पृष्ठ विराम, कॉलम और खंड", lossForms: "फ़ॉर्म फ़ील्ड", lossEmbedded: "एम्बेड किए गए ऑब्जेक्ट" },
+  ar: { lossCharts: "مخططات", lossPictures: "صور", lossShapes: "أشكال ومربعات نص وصور عائمة", lossPivots: "جداول محورية", lossMacros: "وحدات ماكرو", lossTables: "جداول Excel", lossCf: "تنسيق شرطي", lossNames: "نطاقات مسمّاة", lossPrint: "رؤوس وتذييلات ومناطق طباعة", lossProtection: "حماية الأوراق", lossComments: "تعليقات", lossRichText: "عدة تنسيقات داخل خلية", lossOutline: "صفوف أو أعمدة مجمّعة", lossArrayFormulas: "صيغ صفيف", lossExternal: "روابط إلى ملفات أخرى", lossEquations: "معادلات", lossFormatting: "الخطوط والأحجام والألوان والمحاذاة والتباعد", lossHeaders: "الرؤوس والتذييلات", lossFootnotes: "حواشٍ سفلية", lossTrackChanges: "تعقّب التغييرات", lossFields: "جداول المحتويات والحقول التلقائية", lossLayout: "فواصل الصفحات والأعمدة والمقاطع", lossForms: "حقول النماذج", lossEmbedded: "كائنات مضمّنة" },
+  ru: { lossCharts: "диаграммы", lossPictures: "изображения", lossShapes: "фигуры, надписи и плавающие изображения", lossPivots: "сводные таблицы", lossMacros: "макросы", lossTables: "таблицы Excel", lossCf: "условное форматирование", lossNames: "именованные диапазоны", lossPrint: "колонтитулы и области печати", lossProtection: "защита листов", lossComments: "комментарии", lossRichText: "разное форматирование в одной ячейке", lossOutline: "сгруппированные строки или столбцы", lossArrayFormulas: "формулы массива", lossExternal: "связи с другими файлами", lossEquations: "формулы", lossFormatting: "шрифты, размеры, цвета, выравнивание и интервалы", lossHeaders: "колонтитулы", lossFootnotes: "сноски", lossTrackChanges: "записанные исправления", lossFields: "оглавления и автоматические поля", lossLayout: "разрывы страниц, колонки и разделы", lossForms: "поля форм", lossEmbedded: "внедрённые объекты" },
+};
+for (const l in I18N_LOSS) Object.assign(I18N[l], I18N_LOSS[l]);
 
 (function () {
   const th = new URLSearchParams(location.search).get("theme");
@@ -432,7 +486,7 @@ function hydrateIcons() {
 // esta es la reserva para un Offlined antiguo sin ese punto. loadFormats() la sustituye al abrir.
 const KIND = { img: ["png", "jpg", "jpeg", "webp", "bmp", "gif", "tif", "tiff", "ico"], audio: ["mp3", "wav", "ogg", "oga", "opus", "flac", "m4a", "aac", "wma", "amr", "aiff", "aif"],
                video: ["mp4", "mkv", "mov", "avi", "webm", "wmv", "flv", "m4v", "3gp", "mpg", "mpeg", "ts"], doc: ["docx", "odt", "md", "markdown", "html", "htm", "txt"],
-               sheet: ["xlsx", "xlsm", "ods", "csv", "tsv"], pdf: ["pdf"] };
+               sheet: ["xlsx", "xlsm", "ods", "csv", "tsv"], pdf: ["pdf"], svg: ["svg"] };
 async function loadFormats() {
   try {
     const r = await fetch("/api/converter/formats", { cache: "no-store" });
@@ -449,11 +503,17 @@ const TARGETS = {
   audio: [["mp3", "toMp3", "s"], ["wav", "toWav", "s"], ["ogg", "toOgg", "s"], ["flac", "toFlac", "s"], ["m4a", "toM4a", "s"]],
   video: [["mp4", "toMp4", "s"], ["webm", "toWebm", "s"], ["gif", "toGif", "s"], ["mp3", "toAudioMp3", "s"], ["wav", "toAudioWav", "s"]],
   doc:   [["docx", "toDocx", "c"], ["odt", "toOdt", "c"], ["pdf", "toPdfPrint", "c"], ["md", "toMd", "c"], ["html", "toHtml", "c"], ["txt", "toTxt", "c"]],
-  sheet: [["xlsx", "toXlsx", "c"], ["ods", "toOds", "c"], ["csv", "toCsv", "c"], ["html", "toHtml", "c"]],
-  pdf:   [["pdf-compress", "toCompress", "s"], ["pdf-split", "toSplit", "s"], ["png", "toPngPages", "c"], ["jpg", "toJpgPages", "c"], ["docx", "toDocxText", "c"], ["txt", "toTxtText", "c"]],
+  sheet: [["xlsx", "toXlsx", "c"], ["ods", "toOds", "c"], ["csv", "toCsv", "c"], ["csv-all", "toCsvAll", "c"], ["tsv", "toTsv", "c"], ["html", "toHtml", "c"]],
+  pdf:   [["pdf-compress", "toCompress", "s"], ["pdf-split", "toSplit", "s"], ["png", "toPngPages", "c"], ["jpg", "toJpgPages", "c"], ["docx", "toDocxText", "c"], ["txt", "toTxtText", "c"],
+          ["pdf-rot90", "toRot90", "s"], ["pdf-rot180", "toRot180", "s"], ["pdf-rot270", "toRot270", "s"]],
+  // SVG: se dibuja en un canvas aquí (el navegador no ejecuta sus scripts al cargarlo como imagen)
+  svg:   [["png", "toPng", "c"], ["jpg", "toJpg", "c"], ["webp", "toWebp", "c"]],
 };
-const KIND_ICON = { img: "🖼️", audio: "🎵", video: "🎬", doc: "📄", sheet: "📊", pdf: "📕" };
-const KIND_LABEL = { img: "tImg", audio: "tAudio", video: "tVideo", doc: "tDoc", sheet: "tSheet", pdf: "tPdf" };
+// Un GIF animado también puede pasar a vídeo (el motor, con ffmpeg)
+const GIF_VIDEO = [["mp4", "toMp4", "s"], ["webm", "toWebm", "s"]];
+const targetsFor = it => (TARGETS[it.kind] || []).concat(it.kind === "img" && extOf(it.name) === "gif" ? GIF_VIDEO : []);
+const KIND_ICON = { img: "🖼️", audio: "🎵", video: "🎬", doc: "📄", sheet: "📊", pdf: "📕", svg: "🖼️" };
+const KIND_LABEL = { img: "tImg", audio: "tAudio", video: "tVideo", doc: "tDoc", sheet: "tSheet", pdf: "tPdf", svg: "tSvg" };
 const extOf = n => (String(n).split(".").pop() || "").toLowerCase();
 const kindOf = n => Object.keys(KIND).find(k => KIND[k].includes(extOf(n))) || null;
 const stemOf = n => String(n).replace(/\.[^.]+$/, "");
@@ -471,22 +531,79 @@ function defaultTarget(kind, ext) {
 (function () {
   const $ = id => document.getElementById(id);
   const list = $("cvList");
-  let items = [];     // {id, name, size, kind, file?, src?, target, state, progress, msg, job}
+  let items = [];     // {id, name, size, kind, file?, src?, target, state, progress, msg, job, opts (⚙ de la fila), outputs}
   const uidc = () => Math.random().toString(36).slice(2, 9);
 
   // opciones
   const fill = (sel, opts, def) => { opts.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sel.append(o); }); sel.value = def; };
-  fill($("cvQuality"), [["high", t("qHigh")], ["medium", t("qMed")], ["low", t("qLow")]], "medium");
-  fill($("cvMaxSide"), [["0", t("orig")], ["3840", "3840 px"], ["1920", "1920 px"], ["1280", "1280 px"], ["800", "800 px"]], "0");
-  fill($("cvHeight"), [["0", t("orig")], ["1080", "1080p"], ["720", "720p"], ["480", "480p"]], "0");
-  const opts = () => ({ quality: $("cvQuality").value, maxside: +$("cvMaxSide").value, height: +$("cvHeight").value,
-                        compressedLabel: t("compressed"), pagesLabel: t("pages") });
+  const Q_OPTS = () => [["high", t("qHigh")], ["medium", t("qMed")], ["low", t("qLow")]];
+  const SIZE_OPTS = () => [["0", t("orig")], ["3840", "3840 px"], ["1920", "1920 px"], ["1280", "1280 px"], ["800", "800 px"]];
+  const RES_OPTS = () => [["0", t("orig")], ["1080", "1080p"], ["720", "720p"], ["480", "480p"]];
+  fill($("cvQuality"), Q_OPTS(), "medium");
+  fill($("cvMaxSide"), SIZE_OPTS(), "0");
+  fill($("cvHeight"), RES_OPTS(), "0");
+  fill($("cvFit"), [["", t("fitNatural")], ["a4", t("fitA4")], ["letter", t("fitLetter")]], "");
+  const globalOpts = () => ({ quality: $("cvQuality").value, maxside: +$("cvMaxSide").value, height: +$("cvHeight").value, fit: $("cvFit").value });
+  // Las de la fila (⚙) mandan sobre las generales; sin fila (unir), solo las generales
+  const optsFor = it => {
+    const o = Object.assign(globalOpts(), { compressedLabel: t("compressed"), pagesLabel: t("pages"), rotatedLabel: t("rotated") });
+    const own = (it && it.opts) || {};
+    for (const k in own) if (own[k] !== "" && own[k] != null) o[k] = own[k];
+    return o;
+  };
+
+  // ── Preferencias por usuario de Offlined (CNV-M3): opciones generales y el destino elegido por extensión ──
+  // En el almacén del addon, una sección por usuario como los demás addons (qr-generator, sudoku…)
+  const STORE = "/api/addons/file-converter/storage";
+  let DB = null, UID = "default", storeLocal = false, saveT = null;
+  async function loadPrefs() {
+    try { const r = await fetch(STORE, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); DB = (await r.json()).data; }
+    catch (_) { storeLocal = true; try { DB = JSON.parse(localStorage.getItem("ofl_converter") || "{}"); } catch (__) { DB = {}; } }
+    if (!DB || typeof DB !== "object") DB = {};
+    DB.users = DB.users && typeof DB.users === "object" ? DB.users : {};
+    try { const s = await (await fetch("/api/users/session", { cache: "no-store" })).json(); const id = s.active || s.last_user; if (id) UID = String(id); } catch (_) {}
+  }
+  function prefs() {
+    if (!DB) return { targets: {} };
+    const u = DB.users[UID] && typeof DB.users[UID] === "object" ? DB.users[UID] : (DB.users[UID] = {});
+    if (!u.prefs || typeof u.prefs !== "object") u.prefs = {};
+    if (!u.prefs.targets || typeof u.prefs.targets !== "object") u.prefs.targets = {};
+    return u.prefs;
+  }
+  function savePrefs() { clearTimeout(saveT); saveT = setTimeout(doSave, 500); }
+  function doSave() {
+    clearTimeout(saveT); saveT = null;
+    if (!DB) return;
+    const json = JSON.stringify(DB);
+    if (storeLocal) { try { localStorage.setItem("ofl_converter", json); } catch (_) {} return; }
+    const body = '{"data":' + json + "}";
+    fetch(STORE, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: body.length < 60000 }).catch(() => {});
+  }
+  // al cerrar el panel (cambiar de sección) no se esperan los 500 ms
+  const flushSave = () => { if (saveT) doSave(); };
+  window.addEventListener("pagehide", flushSave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+  const GLOBAL_SEL = { quality: "cvQuality", maxside: "cvMaxSide", height: "cvHeight", fit: "cvFit" };
+  function applyPrefs() {
+    const p = prefs();
+    for (const k in GLOBAL_SEL) {
+      const sel = $(GLOBAL_SEL[k]);
+      if (p[k] != null && [...sel.options].some(o => o.value === String(p[k]))) sel.value = String(p[k]);
+    }
+  }
+  for (const k in GLOBAL_SEL) $(GLOBAL_SEL[k]).addEventListener("change", e => { prefs()[k] = e.target.value; savePrefs(); render(); });
+  function chooseTarget(it) {
+    const saved = prefs().targets[extOf(it.name)];
+    return saved && targetsFor(it).some(x => x[0] === saved) ? saved : defaultTarget(it.kind, extOf(it.name));
+  }
 
   function add(entry) {
     const kind = kindOf(entry.name);
-    items.push(Object.assign({ id: uidc(), kind, target: kind ? defaultTarget(kind, extOf(entry.name)) : null,
-                               state: kind ? "ready" : "unsupported", progress: 0, msg: "" }, entry));
+    const it = Object.assign({ id: uidc(), kind, target: null, state: kind ? "ready" : "unsupported", progress: 0, msg: "", opts: {} }, entry);
+    if (kind) it.target = chooseTarget(it);
+    items.push(it);
     render();
+    if (kind) lossCheck(it);
   }
   function addFiles(files) { [...files].forEach(f => add({ name: f.name, size: f.size, file: f })); }
   function addSrc(src, size) {
@@ -504,7 +621,7 @@ function defaultTarget(kind, ext) {
   // Errores con código (del motor o de aquí): se enseña el texto traducido y el técnico va en el title.
   const ERR = { too_big: "eTooBig", stalled: "eStalled", timeout: "eTimeout", encrypted: "eEncrypted", bad_file: "eBadFile", no_audio: "noAudio",
                 no_video: "noVideo", already_small: "eAlreadySmall", unsupported: "unsupported", ffmpeg_failed: "eFfmpeg", failed: "eFailed",
-                bad_src: "eBadSrc", no_input: "eNoInput", not_found: "eNotFound", network: "eNetwork" };
+                bad_src: "eBadSrc", no_input: "eNoInput", not_found: "eNotFound", network: "eNetwork", bad_pages: "eBadPages" };
   class CvErr extends Error { constructor(code, detail) { super(detail || code); this.code = code; } }
   const setErr = (it, code, detail) => { it.state = "error"; it.code = ERR[code] ? code : "failed"; it.detail = detail && detail !== code ? String(detail) : ""; };
   const wasCanceled = (it, e) => it.canceled || e?.code === "canceled" || e?.name === "AbortError";
@@ -518,6 +635,214 @@ function defaultTarget(kind, ext) {
     try { sessionStorage.setItem(HID_KEY, JSON.stringify([...s].slice(-300))); } catch (_) {}
   }
   function removeItem(it) { items = items.filter(y => y !== it); hideJobs([it.job]); render(); }
+  const resetReady = it => { if (!isBusy(it)) { it.state = "ready"; it.msg = ""; it.code = ""; it.detail = ""; it.outputs = []; } };
+
+  // ── Rango de páginas «1-3,5,8-» (misma regla que _parse_pages del motor) ──
+  // pageRanges: null = no se entiende; [] = todas. parsePages: índices desde 0 en ese orden y sin repetir.
+  function pageRanges(spec) {
+    spec = String(spec || "").replace(/\s+/g, "");
+    if (!spec) return [];
+    const rs = [];
+    for (const part of spec.split(",")) {
+      if (!part) continue;
+      const m = /^(\d+)?(-)?(\d+)?$/.exec(part);
+      if (!m || !(m[1] || m[3]) || (m[3] && !m[2])) return null;
+      const a = +(m[1] || 1), b = m[3] ? +m[3] : (m[2] ? Infinity : a);
+      if (a < 1 || b < a) return null;
+      rs.push([a, b]);
+    }
+    return rs.length ? rs : null;
+  }
+  function parsePages(spec, n) {
+    const rs = pageRanges(spec);
+    if (rs === null) return null;
+    if (!rs.length) return Array.from({ length: n }, (_, i) => i);
+    const out = [];
+    for (const [a, b] of rs) for (let p = a; p <= Math.min(b, n); p++) if (!out.includes(p - 1)) out.push(p - 1);
+    return out.length ? out : null;
+  }
+
+  // ── Lo que se pierde al convertir documentos y hojas (CNV-M8): fidelity() de los importadores de Oficina ──
+  const LOSS_EXT = { docx: ["doc", "docx"], odt: ["doc", "odt"], xlsx: ["sheet", "xlsx"], xlsm: ["sheet", "xlsx"], ods: ["sheet", "ods"] };
+  async function lossCheck(it) {
+    const k = LOSS_EXT[extOf(it.name)];
+    if (!k || (it.size != null && it.size > 40 * 1048576)) return;
+    try {
+      const buf = await (await fileOf(it)).arrayBuffer();
+      if (k[0] === "doc") { await loadScript("/addon-panels/notes/frontend/importer.js"); it.baseLoss = await OflImport.fidelity(buf, k[1]); }
+      else { await loadScript("/addon-panels/spreadsheet/frontend/sheet-import.js"); it.baseLoss = await OflSheetImport.fidelity(buf, k[1]); }
+    } catch (e) { console.warn("[converter] fidelity", e); it.baseLoss = []; }
+    render();
+  }
+  function lossesOf(it) {
+    if (it.result || (it.kind !== "doc" && it.kind !== "sheet")) return [];
+    const out = new Set(it.baseLoss || []), tg = it.target, ext = extOf(it.name);
+    // además de lo que el importador no lee, lo que el formato de destino no guarda
+    if (it.kind === "sheet" && LOSS_EXT[ext]) {
+      if (tg === "csv" || tg === "csv-all" || tg === "tsv") { out.add("lossFormatting"); out.add("lossFormulas"); }
+      else if (tg === "html") out.add("lossFormulas");
+    } else if (it.kind === "doc" && ext !== "txt") {
+      if (tg === "txt") { out.add("lossFormatting"); out.add("lossPictures"); }
+      else if (tg === "md") out.add("lossFormatting");
+    }
+    return [...out].filter(c => I18N.en[c]).map(t);
+  }
+
+  // ── Vista previa y tamaño estimado (CNV-M10) ──
+  const BROWSER_IMG = new Set(["png", "jpg", "jpeg", "webp", "gif", "bmp", "ico", "avif", "svg"]);
+  const THUMB_EXT = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "mp4", "mkv", "webm", "mov", "avi", "m4v", "pdf"]);   // /api/media/thumb
+  function showThumb(r, el) { r.ic.textContent = ""; r.ic.append(el); r.ic.classList.add("th"); }
+  async function preview(it, r) {
+    if (it.result || !it.kind) return;
+    const ext = extOf(it.name);
+    try {
+      if (it.file) {
+        if ((it.kind === "img" || it.kind === "svg") && BROWSER_IMG.has(ext)) {
+          const im = new Image(); im.alt = ""; im.decoding = "async";
+          im.onload = () => { it.dims = { w: im.naturalWidth, h: im.naturalHeight }; showThumb(r, im); updateRow(it, r); };
+          im.src = r.url = URL.createObjectURL(ext === "svg" ? new Blob([it.file], { type: "image/svg+xml" }) : it.file);
+        } else if (it.kind === "pdf" && it.file.size < 40 * 1048576) {
+          const lib = await pdfjs();
+          const pdf = await lib.getDocument({ data: new Uint8Array(await it.file.arrayBuffer()), isEvalSupported: false }).promise;
+          const page = await pdf.getPage(1), vp0 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: 80 / Math.max(vp0.width, vp0.height) });
+          const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+          const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: g, viewport: vp }).promise;
+          showThumb(r, c); pdf.destroy();
+        } else if (it.kind === "audio" || it.kind === "video") {
+          // duración (y altura del vídeo) para el tamaño estimado; del vídeo, un fotograma como miniatura
+          const u = URL.createObjectURL(it.file), m = document.createElement(it.kind === "video" ? "video" : "audio");
+          m.preload = "metadata"; m.muted = true;
+          const done = () => { URL.revokeObjectURL(u); m.removeAttribute("src"); try { m.load(); } catch (_) {} };
+          m.onloadedmetadata = () => {
+            it.media = { duration: isFinite(m.duration) ? m.duration : 0, height: m.videoHeight || 0, audio: null };
+            updateRow(it, r);
+            if (it.kind === "video" && m.videoWidth) m.currentTime = Math.min(1, (it.media.duration || 0) / 2); else done();
+          };
+          m.onseeked = () => {
+            const c = document.createElement("canvas"), k = 80 / Math.max(m.videoWidth, m.videoHeight);
+            c.width = Math.max(1, Math.round(m.videoWidth * k)); c.height = Math.max(1, Math.round(m.videoHeight * k));
+            c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); showThumb(r, c); done();
+          };
+          m.onerror = done;
+          m.src = u;
+        }
+      } else if (it.src) {
+        const i = it.src.indexOf("|"), q = `sub=${encodeURIComponent(it.src.slice(0, i))}&path=${encodeURIComponent(it.src.slice(i + 1))}`;
+        if (THUMB_EXT.has(ext)) { const im = new Image(); im.alt = ""; im.onload = () => showThumb(r, im); im.src = `/api/media/thumb?${q}&w=96`; }
+        if ((it.kind === "img" && ext !== "heic" && ext !== "heif") || it.kind === "audio" || it.kind === "video") {
+          const res = await fetch("/api/converter/probe?src=" + encodeURIComponent(it.src), { cache: "no-store" });
+          const p = res.ok ? await res.json() : null;
+          if (p && p.width) it.dims = { w: p.width, h: p.height };
+          if (p && p.duration) it.media = { duration: p.duration, height: p.height || 0, audio: p.audio, rate: p.rate, channels: p.channels };
+          updateRow(it, r);
+        }
+      }
+    } catch (_) { /* sin vista previa: se queda el icono */ }
+  }
+  const JPG_BPP = { high: .45, medium: .25, low: .14 };   // bytes por píxel de una foto corriente
+  const KBPS = { mp3: [245, 190, 130], ogg: [192, 128, 64], m4a: [256, 160, 96] };   // los del motor (_audio_args)
+  // Solo cuando se puede estimar con sentido; si no, 0 y no se enseña nada
+  function estimate(it) {
+    if (it.result || !it.kind || !pending(it)) return 0;
+    const o = optsFor(it), tg = it.target, qi = { high: 0, medium: 1, low: 2 }[o.quality] ?? 1;
+    if ((it.kind === "img" || it.kind === "svg") && it.dims && (tg === "jpg" || tg === "webp" || tg === "bmp")) {
+      let { w, h } = it.dims;
+      const big = Math.max(w, h), k = o.maxside && (big > o.maxside || it.kind === "svg") ? o.maxside / big : 1;
+      w = Math.round(w * k); h = Math.round(h * k);
+      if (tg === "bmp") return Math.ceil(w * 3 / 4) * 4 * h + 54;
+      return w * h * JPG_BPP[o.quality || "medium"] * (tg === "webp" ? .7 : 1);
+    }
+    const m = it.media;
+    if (!m || !m.duration || (it.kind !== "audio" && it.kind !== "video")) return 0;
+    if (KBPS[tg]) return KBPS[tg][qi] * 125 * m.duration;
+    if (tg === "wav") return m.rate && m.channels ? m.rate * m.channels * 2 * m.duration : 0;
+    if (it.kind === "video" && tg === "mp4" && m.height) {   // H.264 a tasa fija, como el motor; vídeo aproximado
+      const th = o.height && o.height < m.height ? o.height : m.height;
+      const base = th >= 1000 ? 5000 : th >= 700 ? 2800 : th >= 460 ? 1200 : 700;
+      return (base * [1.5, 1, .6][qi] + (m.audio === false ? 0 : 160)) * 125 * m.duration;
+    }
+    return 0;
+  }
+
+  // ── Opciones de una fila (⚙, CNV-M3): solo las que cambian algo con ese destino ──
+  const PAGE_TARGETS = new Set(["pdf-split", "png", "jpg", "docx", "txt"]);
+  function rowFields(it) {
+    const tg = it.target;
+    if (it.result || !it.kind) return [];
+    if (it.kind === "img") return tg === "mp4" || tg === "webm" ? ["quality", "height"] : tg === "jpg" || tg === "webp" ? ["quality", "maxside"] : ["maxside"];
+    if (it.kind === "svg") return tg === "png" ? ["maxside"] : ["quality", "maxside"];
+    if (it.kind === "audio") return tg === "mp3" || tg === "ogg" || tg === "m4a" ? ["quality"] : [];
+    if (it.kind === "video") return tg === "mp3" ? ["quality"] : tg === "wav" ? [] : tg === "gif" ? ["height"] : ["quality", "height"];
+    if (it.kind === "pdf") return tg === "pdf-compress" ? ["quality"] : PAGE_TARGETS.has(tg) ? ["pages"] : [];
+    return [];
+  }
+  const OPT_DEFS = { quality: ["optQ", Q_OPTS], maxside: ["optSize", SIZE_OPTS], height: ["optRes", RES_OPTS] };
+  function ownSummary(it) {
+    const f = rowFields(it), o = it.opts || {}, out = [];
+    for (const k of f) {
+      const v = o[k];
+      if (v === "" || v == null) continue;
+      if (k === "pages") out.push(`${t("pagesLbl")}: ${v}`);
+      else out.push(`${t(OPT_DEFS[k][0])}: ${(OPT_DEFS[k][1]().find(x => x[0] === String(v)) || [, v])[1]}`);
+    }
+    return out.join(" · ");
+  }
+  function buildRowOpts(it, r) {
+    const box = r.ropts; box.innerHTML = "";
+    for (const k of rowFields(it)) {
+      const lab = document.createElement("label"), sp = document.createElement("span");
+      if (k === "pages") {
+        sp.textContent = t("pagesLbl");
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.className = "cv-sel cv-pages"; inp.placeholder = t("pagesPh"); inp.title = t("pagesTip");
+        inp.spellcheck = false; inp.autocomplete = "off"; inp.value = it.opts.pages || "";
+        inp.setAttribute("aria-label", `${t("pagesLbl")} (${it.name})`);
+        const chk = () => inp.setAttribute("aria-invalid", inp.value.trim() && !pageRanges(inp.value) ? "true" : "false");
+        inp.oninput = () => { it.opts.pages = inp.value.trim(); chk(); resetReady(it); updateRow(it, r); render(); };
+        chk(); lab.append(sp, inp);
+      } else {
+        sp.textContent = t(OPT_DEFS[k][0]);
+        const sel = document.createElement("select"); sel.className = "cv-sel";
+        sel.setAttribute("aria-label", `${t(OPT_DEFS[k][0])} (${it.name})`);
+        fill(sel, [["", t("useGlobal")], ...OPT_DEFS[k][1]()], it.opts[k] == null ? "" : String(it.opts[k]));
+        sel.onchange = () => { it.opts[k] = sel.value === "" ? "" : k === "quality" ? sel.value : +sel.value; resetReady(it); render(); };
+        lab.append(sp, sel);
+      }
+      box.append(lab);
+    }
+  }
+  function toggleRowOpts(it, r, open) {
+    open = open && rowFields(it).length > 0;
+    if (open) buildRowOpts(it, r);
+    r.ropts.classList.toggle("hidden", !open);
+    r.gear.classList.toggle("on", open);
+    r.gear.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  // ── Ordenar (CNV-M1): «Unir en un PDF» usa el orden de la lista ──
+  let dragIt = null;
+  function moveItem(it, to) {
+    const from = items.indexOf(it);
+    to = Math.max(0, Math.min(items.length - 1, to));
+    if (from < 0 || to === from) return;
+    items.splice(from, 1); items.splice(to, 0, it);
+    render();
+  }
+  const clearDrop = () => list.querySelectorAll(".drop-before, .drop-after").forEach(el => el.classList.remove("drop-before", "drop-after"));
+  // solo se arrastra desde la miniatura: con toda la fila arrastrable no se podría seleccionar texto en el campo de páginas
+  document.addEventListener("pointerup", () => { for (const r of rows.values()) r.row.draggable = false; });
+
+  // ── «Abrir en Archivos» (CNV-M2): Exportaciones con el resultado resaltado ──
+  function openOutputs(it) {
+    const o = (it.outputs || [])[0];
+    if (!o) return;
+    // «carpeta/» = Separar en páginas: se abre la carpeta; un archivo: Exportaciones con él resaltado
+    const msg = o.endsWith("/") ? { action: "openLibrary", section: "exports", path: o.slice(0, -1) }
+                                : { action: "openLibrary", section: "exports", path: "", select: o };
+    try { window.parent.postMessage(msg, location.origin); } catch (_) {}
+  }
 
   const targetLabel = it => it.target === "merge-pdf" ? t("merge") : t((Object.values(TARGETS).flat().find(x => x[0] === it.target) || [])[1] || "");
   function stateText(it) {
@@ -541,26 +866,83 @@ function defaultTarget(kind, ext) {
   function makeRow(it) {
     const r = {};
     r.row = document.createElement("div"); r.row.className = "cv-row";
-    r.row.innerHTML = `<div class="ic" aria-hidden="true"></div><div class="nm"><b></b><small></small></div><select class="cv-sel"></select>`
+    r.row.innerHTML = `<div class="mv"><button type="button" class="up">▲</button><button type="button" class="dn">▼</button></div>`
+      + `<div class="ic" aria-hidden="true"></div><div class="nm"><b></b><small></small><span class="loss hidden"></span></div><select class="cv-sel"></select>`
+      + `<button type="button" class="cv-x cv-gear" aria-expanded="false">⚙</button>`
       + `<div class="st"><span class="tx"></span><span class="sr-only" aria-live="polite" aria-atomic="true"></span>`
-      + `<div class="cv-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div></div><button type="button" class="cv-x">✕</button>`;
-    [r.ic, r.b, r.small, r.sel, r.st, r.tx, r.sr, r.bar, r.x] = [".ic", "b", "small", "select", ".st", ".tx", ".sr-only", ".cv-bar", ".cv-x"].map(s => r.row.querySelector(s));
+      + `<div class="cv-bar hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div>`
+      + `<button type="button" class="cv-btn cv-open hidden"></button></div><button type="button" class="cv-x cv-del">✕</button><div class="cv-ropts hidden"></div>`;
+    [r.up, r.dn, r.ic, r.b, r.small, r.loss, r.sel, r.gear, r.st, r.tx, r.sr, r.bar, r.open, r.x, r.ropts] =
+      [".up", ".dn", ".ic", "b", "small", ".loss", "select", ".cv-gear", ".st", ".tx", ".sr-only", ".cv-bar", ".cv-open", ".cv-del", ".cv-ropts"].map(s => r.row.querySelector(s));
     r.fill = r.bar.firstElementChild;
     r.ic.textContent = KIND_ICON[it.kind] || "❔";
+    r.ic.title = t("dragTip");
     r.b.textContent = it.name; r.b.title = it.name;
     if (it.kind && !it.result) {
-      TARGETS[it.kind].forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = t(l); r.sel.append(o); });
+      targetsFor(it).forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = t(l); r.sel.append(o); });
       r.sel.value = it.target;
       r.sel.setAttribute("aria-label", `${t("toLabel")} (${it.name})`);
-      r.sel.onchange = () => { it.target = r.sel.value; if (!isBusy(it)) { it.state = "ready"; it.msg = ""; it.code = ""; it.detail = ""; } render(); };
-    } else r.sel.classList.add("hidden");
+      r.sel.onchange = () => {
+        it.target = r.sel.value; it.touched = true; resetReady(it);
+        prefs().targets[extOf(it.name)] = it.target; savePrefs();   // el destino elegido para esta extensión se recuerda
+        toggleRowOpts(it, r, !r.ropts.classList.contains("hidden"));
+        render();
+      };
+    } else r.sel.classList.add("invis");
+    r.gear.title = t("rowOpts");
+    r.gear.onclick = () => toggleRowOpts(it, r, r.ropts.classList.contains("hidden"));
+    r.open.textContent = t("openFiles");
+    r.open.onclick = () => openOutputs(it);
     r.x.onclick = () => isBusy(it) ? cancel(it) : removeItem(it);
+    // ordenar: flechas (con teclado; el foco se queda en la flecha) y arrastrar desde la miniatura
+    r.up.onclick = () => { moveItem(it, items.indexOf(it) - 1); (r.up.disabled ? r.dn : r.up).focus(); };
+    r.dn.onclick = () => { moveItem(it, items.indexOf(it) + 1); (r.dn.disabled ? r.up : r.dn).focus(); };
+    r.up.setAttribute("aria-label", `${t("moveUp")} (${it.name})`); r.up.title = t("moveUp");
+    r.dn.setAttribute("aria-label", `${t("moveDown")} (${it.name})`); r.dn.title = t("moveDown");
+    r.ic.addEventListener("pointerdown", () => { r.row.draggable = true; });
+    r.row.addEventListener("dragstart", e => {
+      if (!r.row.draggable) return;
+      dragIt = it; r.row.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", it.name); } catch (_) {}
+    });
+    r.row.addEventListener("dragend", () => { r.row.draggable = false; r.row.classList.remove("dragging"); dragIt = null; clearDrop(); });
+    const after = e => { const b = r.row.getBoundingClientRect(); return e.clientY > b.top + b.height / 2; };
+    r.row.addEventListener("dragover", e => {
+      if (!dragIt || dragIt === it) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = "move";
+      clearDrop(); r.row.classList.add(after(e) ? "drop-after" : "drop-before");
+    });
+    r.row.addEventListener("drop", e => {
+      if (!dragIt || dragIt === it) return;
+      e.preventDefault(); e.stopPropagation();
+      const from = items.indexOf(dragIt);
+      let to = items.indexOf(it) + (after(e) ? 1 : 0);
+      if (from < to) to--;
+      const d = dragIt; clearDrop(); moveItem(d, to);
+    });
+    preview(it, r);
     return r;
   }
   function updateRow(it, r) {
     const busy = isBusy(it), text = stateText(it), p = Math.round((it.progress || 0) * 100);
-    r.small.textContent = [it.kind ? t(KIND_LABEL[it.kind]) : "", fmtSize(it.size), it.restored ? "→ " + targetLabel(it) : ""].filter(Boolean).join(" · ");
-    if (!r.sel.classList.contains("hidden")) { r.sel.disabled = busy; if (r.sel.value !== it.target && document.activeElement !== r.sel) r.sel.value = it.target; }
+    const est = estimate(it);
+    r.small.textContent = [it.kind ? t(KIND_LABEL[it.kind]) : "", fmtSize(it.size), it.restored ? "→ " + targetLabel(it) : "",
+                           est ? tf("estimate", { size: fmtSize(Math.round(est)) }) : "", ownSummary(it)].filter(Boolean).join(" · ");
+    r.small.title = est ? t("estTip") : "";
+    const lost = it.state === "done" ? [] : lossesOf(it);
+    r.loss.classList.toggle("hidden", !lost.length);
+    r.loss.textContent = lost.length ? tf("willLose", { what: lost.join(", ") }) : "";
+    r.loss.title = r.loss.textContent;
+    if (!r.sel.classList.contains("invis")) { r.sel.disabled = busy; if (r.sel.value !== it.target && document.activeElement !== r.sel) r.sel.value = it.target; }
+    const own = !!ownSummary(it), fields = rowFields(it).length > 0;
+    r.gear.classList.toggle("invis", !fields);
+    r.gear.classList.toggle("set", own);
+    r.gear.disabled = busy;
+    if (!fields && !r.ropts.classList.contains("hidden")) toggleRowOpts(it, r, false);
+    const idx = items.indexOf(it);
+    r.up.disabled = idx <= 0; r.dn.disabled = idx < 0 || idx >= items.length - 1;
+    r.open.classList.toggle("hidden", !(it.state === "done" && (it.outputs || []).length));
     r.st.className = "st" + (it.state === "done" ? " ok" : (it.state === "error" && it.code !== "already_small") || it.state === "unsupported" || it.state === "lost" ? " err" : "");
     r.tx.textContent = text;
     r.st.title = it.detail ? `${text}\n${it.detail}` : text;
@@ -580,7 +962,7 @@ function defaultTarget(kind, ext) {
     $("cvClear").disabled = !items.length;
     $("cvMerge").disabled = mergeBusy || items.filter(mergeable).length < 2;
     const alive = new Set(items.map(x => x.id));
-    for (const [id, r] of rows) if (!alive.has(id)) { r.row.remove(); rows.delete(id); }
+    for (const [id, r] of rows) if (!alive.has(id)) { r.row.remove(); rows.delete(id); if (r.url) URL.revokeObjectURL(r.url); }
     items.forEach((it, i) => {
       let r = rows.get(it.id);
       if (!r) { r = makeRow(it); rows.set(it.id, r); }
@@ -588,6 +970,18 @@ function defaultTarget(kind, ext) {
       updateRow(it, r);
     });
     tellBusy();
+    tellJobs();
+  }
+
+  // CNV-M12: Offlined avisa cuando termina un trabajo del motor con el panel cerrado. Se le dice cuáles
+  // están en marcha (los que se terminan aquí dentro salen de la lista: ese aviso ya lo da el panel).
+  let _jobsSent = "";
+  function tellJobs() {
+    const live = items.filter(x => x.job && (x.state === "queued" || x.state === "running")).map(x => ({ id: x.job, name: x.name }));
+    const k = JSON.stringify(live);
+    if (k === _jobsSent) return;
+    _jobsSent = k;
+    try { window.parent.postMessage({ type: "oflConverterJobs", jobs: live }, location.origin); } catch (_) {}
   }
 
   // Al salir del addon, Offlined cierra el panel: lo que se convierte aquí (documentos,
@@ -625,7 +1019,7 @@ function defaultTarget(kind, ext) {
   function startServer(it, target, extraFiles) {
     const fd = new FormData();
     fd.append("target", target);
-    fd.append("opts", JSON.stringify(opts()));
+    fd.append("opts", JSON.stringify(optsFor(it)));
     if (it.src) fd.append("src", it.src); else fd.append("file", it.file, it.name);
     for (const f of extraFiles || []) fd.append("file", f, f.name);
     it.up = !it.src || !!(extraFiles && extraFiles.length);   // un archivo de Offlined no se sube: se lee en su sitio
@@ -634,7 +1028,7 @@ function defaultTarget(kind, ext) {
   const cancelJob = id => fetch("/api/converter/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {});
   function applyStatus(it, s) {
     it.progress = s.progress || 0;
-    if (s.state === "done") { it.state = "done"; it.msg = (s.outputs || []).join(", "); }
+    if (s.state === "done") { it.state = "done"; it.outputs = s.outputs || []; it.msg = it.outputs.join(", "); }
     else if (s.state === "error") setErr(it, s.code || "failed", s.error);
     else if (s.state === "canceled") it.state = "canceled";
     else it.state = s.state === "running" ? "running" : "queued";
@@ -719,7 +1113,8 @@ function defaultTarget(kind, ext) {
     if (!r.ok) throw new CvErr(r.status === 413 ? "too_big" : "failed", "HTTP " + r.status);
     return (await r.json()).name || filename;
   }
-  const typ = { md: "text/markdown;charset=utf-8", html: "text/html;charset=utf-8", txt: "text/plain;charset=utf-8", csv: "text/csv;charset=utf-8" };
+  const typ = { md: "text/markdown;charset=utf-8", html: "text/html;charset=utf-8", txt: "text/plain;charset=utf-8", csv: "text/csv;charset=utf-8",
+                tsv: "text/tab-separated-values;charset=utf-8" };
   async function convertClient(it) {
     // Entre paso y paso (y entre página y página) se mira la marca de cancelado: antes seguía hasta «Hecho».
     // Lo que ya se guardó en Exportaciones antes de cancelar (páginas sueltas) se queda.
@@ -731,7 +1126,7 @@ function defaultTarget(kind, ext) {
       await needDocs(); chk();
       const { html, title } = await OflImport.toHtml(f); chk();
       const doc = OflEditor.htmlToDoc(html), name = title || stem;
-      if (tg === "pdf") { toast(t("printing")); await OflExport.printPdf(html, name, _LANG, doc); return ["PDF"]; }
+      if (tg === "pdf") { toast(t("printing")); await OflExport.printPdf(html, name, _LANG, doc); it.printed = true; return ["PDF"]; }
       const blob = tg === "docx" ? await OflExport.toDocx(doc, name, _LANG) : tg === "odt" ? await OflExport.toOdt(doc, name, _LANG)
         : tg === "md" ? new Blob([OflExport.toMarkdown(doc, name)], { type: typ.md }) : tg === "html" ? new Blob([OflExport.toHtml(html, name, _LANG, doc)], { type: typ.html })
         : new Blob([OflExport.toText(doc, name)], { type: typ.txt });
@@ -740,11 +1135,45 @@ function defaultTarget(kind, ext) {
     } else if (it.kind === "sheet") {
       await needSheets(); chk();
       const { snapshot } = await OflSheetImport.toSnapshot(f); chk();
+      if (tg === "csv-all") {
+        // una CSV por hoja, «nombre - hoja.csv»
+        const order = snapshot.sheetOrder || Object.keys(snapshot.sheets || {});
+        for (let i = 0; i < order.length; i++) {
+          const sh = snapshot.sheets[order[i]] || {};
+          const nm = String(sh.name || i + 1).replace(/[\\/:*?"<>|\x00-\x1f]+/g, "_").trim() || String(i + 1);
+          out.push(await saveExport(new Blob([OflSheetExport.toCsv(snapshot, order[i], _LANG)], { type: typ.csv }), `${stem} - ${nm}.csv`, signal));
+          chk(); it.progress = (i + 1) / order.length; render();
+        }
+        return out;
+      }
       const blob = tg === "xlsx" ? await OflSheetExport.toXlsx(snapshot, stem) : tg === "ods" ? await OflSheetExport.toOds(snapshot, stem, _LANG)
         : tg === "csv" ? new Blob([OflSheetExport.toCsv(snapshot, snapshot.sheetOrder[0], _LANG)], { type: typ.csv })
+        // TSV: tabulador y punto decimal, que es lo que esperan los programas que lo leen
+        : tg === "tsv" ? new Blob([OflSheetExport.toCsv(snapshot, snapshot.sheetOrder[0], _LANG, { delim: "\t", commaDecimal: false, bom: true, eol: "\r\n" })], { type: typ.tsv })
         : new Blob([OflSheetExport.toHtml(snapshot, stem, _LANG)], { type: typ.html });
       chk();
       out.push(await saveExport(blob, `${stem}.${tg}`, signal));
+    } else if (it.kind === "svg") {
+      // SVG → PNG/JPG/WebP en un canvas. Como imagen, el navegador no ejecuta sus scripts ni carga nada de fuera.
+      const url = URL.createObjectURL(new Blob([await f.arrayBuffer()], { type: "image/svg+xml" }));
+      try {
+        const im = new Image();
+        await new Promise((ok, ko) => { im.onload = ok; im.onerror = () => ko(new CvErr("bad_file", "svg")); im.src = url; });
+        chk();
+        let w = im.naturalWidth || 1024, h = im.naturalHeight || 1024;
+        const o = optsFor(it);
+        // un vector se puede dibujar a cualquier tamaño: «Tamaño de imagen» fija el lado mayor (también hacia arriba)
+        if (o.maxside) { const k = o.maxside / Math.max(w, h); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k)); }
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d");
+        if (tg === "jpg") { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); }   // JPG sin transparencia: fondo blanco
+        g.drawImage(im, 0, 0, w, h);
+        const q = { high: .92, medium: .82, low: .65 }[o.quality] || .82;
+        const blob = await new Promise(ok => c.toBlob(ok, tg === "png" ? "image/png" : tg === "webp" ? "image/webp" : "image/jpeg", q));
+        if (!blob) throw new CvErr("failed", "toBlob");
+        chk();
+        out.push(await saveExport(blob, `${stem}.${tg}`, signal));
+      } finally { URL.revokeObjectURL(url); }
     } else if (it.kind === "pdf") {
       const lib = await pdfjs();
       let pdf;
@@ -752,8 +1181,12 @@ function defaultTarget(kind, ext) {
       catch (e) { throw new CvErr(e?.name === "PasswordException" ? "encrypted" : "bad_file", e?.message || String(e)); }
       chk();
       const n = pdf.numPages, pad = String(n).length;
+      // rango de páginas de la fila (vacío = todas); el nombre lleva el número de página del original
+      const sel = parsePages(optsFor(it).pages, n);
+      if (!sel) throw new CvErr("bad_pages", String(optsFor(it).pages));
       if (tg === "png" || tg === "jpg") {
-        for (let i = 1; i <= n; i++) {
+        for (let k = 0; k < sel.length; k++) {
+          const i = sel[k] + 1;
           const page = await pdf.getPage(i);
           const vp = page.getViewport({ scale: 2 });
           const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -763,12 +1196,13 @@ function defaultTarget(kind, ext) {
           const blob = await new Promise(r => c.toBlob(r, tg === "png" ? "image/png" : "image/jpeg", .9));
           out.push(await saveExport(blob, `${stem} - ${String(i).padStart(pad, "0")}.${tg}`, signal));
           chk();
-          it.progress = i / n; render();
+          it.progress = (k + 1) / sel.length; render();
         }
       } else {
         // Solo el texto: líneas agrupadas por su posición en la página
         const paras = [];
-        for (let i = 1; i <= n; i++) {
+        for (let k = 0; k < sel.length; k++) {
+          const i = sel[k] + 1;
           chk();
           const tc = await (await pdf.getPage(i)).getTextContent();
           let line = "", lastY = null;
@@ -779,7 +1213,7 @@ function defaultTarget(kind, ext) {
           }
           if (line) paras.push(line);
           paras.push("");
-          it.progress = i / n; render();
+          it.progress = (k + 1) / sel.length; render();
         }
         const text = paras.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
         chk();
@@ -799,9 +1233,10 @@ function defaultTarget(kind, ext) {
 
   // ── Convertir todo / unir ──────────────────────────────────────
   async function convertOne(it) {
-    const def = TARGETS[it.kind].find(x => x[0] === it.target);
+    const def = targetsFor(it).find(x => x[0] === it.target);
     const server = def[2] === "s";
-    Object.assign(it, { state: server ? "uploading" : "running", progress: 0, msg: "", code: "", detail: "", job: null, canceled: false, ctrl: new AbortController() });
+    Object.assign(it, { state: server ? "uploading" : "running", progress: 0, msg: "", code: "", detail: "", job: null, canceled: false, ctrl: new AbortController(),
+                        outputs: [], printed: false });
     render();
     try {
       if (server) {
@@ -813,6 +1248,7 @@ function defaultTarget(kind, ext) {
       const outs = await convertClient(it);
       if (it.canceled) return;
       it.state = "done"; it.progress = 1; it.msg = outs.length > 3 ? `${outs[0]} … (${outs.length})` : outs.join(", ");
+      it.outputs = it.printed ? [] : outs;   // con el diálogo de impresión no se sabe dónde se guarda
     } catch (e) {
       if (wasCanceled(it, e)) it.state = "canceled";
       else { console.error("[converter]", e); setErr(it, e.code || "failed", e.message || String(e)); }
@@ -825,7 +1261,7 @@ function defaultTarget(kind, ext) {
       const todo = items.filter(pending).map(it => [it, it.state]);
       for (const [it, st0] of todo) {
         if (!items.includes(it) || it.state !== st0) continue;   // quitada o cambiada mientras tanto
-        const def = TARGETS[it.kind].find(x => x[0] === it.target);
+        const def = targetsFor(it).find(x => x[0] === it.target);
         if (def[2] === "s") convertOne(it); else await convertOne(it);   // las del navegador, de una en una
       }
     } finally { goBusy = false; render(); }
@@ -842,7 +1278,7 @@ function defaultTarget(kind, ext) {
       const files = [];
       for (const p of parts) { files.push(await fileOf(p, it.ctrl.signal)); if (it.canceled) return; }
       const fd = new FormData();
-      fd.append("target", "merge-pdf"); fd.append("opts", JSON.stringify(opts())); fd.append("name", it.name);
+      fd.append("target", "merge-pdf"); fd.append("opts", JSON.stringify(optsFor(null))); fd.append("name", it.name);
       files.forEach(f => fd.append("file", f, f.name));
       const id = await upload(it, fd);
       if (it.canceled) { cancelJob(id); return; }
@@ -994,7 +1430,7 @@ function defaultTarget(kind, ext) {
   const addWinTxt = OS ? tf("addWin", { os: OS }) : t("addPc");
   $("cvTitle").textContent = t("title"); $("cvAddLbl").textContent = addWinTxt; $("cvAddOflLbl").textContent = t("addOfl"); $("cvMergeLbl").textContent = t("merge"); $("cvMerge").title = t("mergeTip");
   $("cvClearLbl").textContent = t("clear"); $("cvGoLbl").textContent = t("go"); $("cvOptQ").textContent = t("optQ"); $("cvOptSize").textContent = t("optSize");
-  $("cvOptRes").textContent = t("optRes"); $("cvDropMsg").textContent = t("dropMsg"); $("cvDropAddLbl").textContent = addWinTxt; $("cvDropOflLbl").textContent = t("addOfl"); $("cvKinds").textContent = t("kinds");
+  $("cvOptRes").textContent = t("optRes"); $("cvOptFit").textContent = t("fitLbl"); $("cvDropMsg").textContent = t("dropMsg"); $("cvDropAddLbl").textContent = addWinTxt; $("cvDropOflLbl").textContent = t("addOfl"); $("cvKinds").textContent = t("kinds");
   $("cvFoot").textContent = t("foot");
   $("cvPkTitle").textContent = t("pkTitle"); $("cvPkQ").placeholder = t("pkSearch"); $("cvPkQ").setAttribute("aria-label", t("pkSearch"));
   $("cvPkHint").textContent = t("pkHint"); $("cvPkNo").textContent = t("pkCancel"); $("cvPkOkLbl").textContent = t("pkAdd");
@@ -1002,7 +1438,13 @@ function defaultTarget(kind, ext) {
   const ext = new URLSearchParams(location.search).get("ext");
   render();
   // con la lista de formatos de Offlined ya cargada (si no responde, se queda la de reserva)
-  loadFormats().then(() => { if (ext) addSrc(ext); render(); restoreJobs(); });
+  // y con las preferencias del usuario: los destinos de lo que se añadió mientras tanto se eligen otra vez
+  Promise.all([loadFormats(), loadPrefs()]).then(() => {
+    applyPrefs();
+    for (const it of items) if (it.kind && !it.result && !it.touched && it.state === "ready") it.target = chooseTarget(it);
+    if (ext) addSrc(ext);
+    render(); restoreJobs();
+  });
 })();
 </script>
 </body>

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🎮 Sky Guardians — mandos arcade (como los juegos de combate aéreo modernos)
+   🎮 Arcade Flow Sky Defender — mandos arcade (como los juegos de combate aéreo modernos)
    Sustituye los mandos de Wiki Flight (HOOK.input) mientras se juega.
 
    MANDO (como Ace Combat / Star Wars Squadrons en su modo sencillo):
@@ -120,7 +120,7 @@ export function createArcade(api, combat) {
     const o = api.rig.orbit;
     if (lookX || lookY) { st.look = 1; o.yaw = -lookX * 2.7; o.pitch = THREE.MathUtils.clamp(lookY * 0.9, -0.6, 1.2); o.idle = 0; }
     else if (st.look) { o.yaw *= Math.exp(-dt * 6); o.pitch *= Math.exp(-dt * 6); if (Math.abs(o.yaw) + Math.abs(o.pitch) < 0.01) { o.yaw = o.pitch = 0; st.look = 0; } }
-    api.rig.aimPitch = 0; combat.setAim(0);
+    api.rig.aimPitch = 0;
     // Alabeo automático: el que toca para el giro (al soltar, vuelve a nivel)
     const wantRY = -Math.sin(bankMax * st.turn);
     const roll = THREE.MathUtils.clamp((right.y - wantRY) * 3.2, -1, 1);
@@ -151,7 +151,7 @@ export function createArcade(api, combat) {
     start() { Object.assign(st, { turn: 0, pitch: 0, holdT: 0, look: 0, camTgt: false, on: true }); api.rig.lockDrag = true; syncAimToPlane(); },
     respawn() { st.turn = st.pitch = 0; syncAimToPlane(); },
     stop() {
-      st.on = false; api.rig.focus = null; api.rig.aimPitch = 0; api.rig.lockDrag = false; combat.setAim(0); combat.setMouseAim(null);
+      st.on = false; api.rig.focus = null; api.rig.aimPitch = 0; api.rig.lockDrag = false; combat.setMouseAim(null);
       if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     },
     get mouseOn() { return st.mouseOn; },

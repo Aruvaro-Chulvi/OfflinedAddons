@@ -50,8 +50,7 @@ export function createTraining(api, { t, combat, towers, camOnTarget = () => !!a
     { key: "trFl", text: () => t("trFl", { k: bind("flare") }), init() { s.f = G().flaresUsed || 0; }, check() { return (G().flaresUsed || 0) > s.f; } },
     { key: "tr6", init() {
         s.d = G().kitsDelivered;
-        const f = S.flight, list = towers().slice().sort((a, b) => Math.hypot(a.x - f.pos.x, a.z - f.pos.z) - Math.hypot(b.x - f.pos.x, b.z - f.pos.z));
-        if (list[0]) combat.damageTowerTo(list[0], 60);
+        const o = towers()[0]; if (o) combat.damageTowerTo(o, 60);
         combat.dropKit(ahead(600, 0, 120));
       }, check() { return G().kitsDelivered > s.d; } },
     { key: "trPk", info: true, text: () => t(pad() ? "trPkp" : "trPkk"), init() { s.t = 0; }, check(dt) { return (s.t += dt) > 9; } },

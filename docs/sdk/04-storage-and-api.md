@@ -83,7 +83,7 @@ window.parent.postMessage({ action: "setMode", mode: "calendar" }, location.orig
 | Message | What Offlined does |
 |---|---|
 | `{ action: "setMode", mode }` | Goes to another section, e.g. `"home"`, `"calendar"`, `"maps"`, `"library"`. |
-| `{ action: "openLibrary", path }` | Opens *Offlined Files* at that folder. |
+| `{ action: "openLibrary", path, section?, select? }` | Opens *Offlined Files* at that folder. Optional (Offlined 4): `section` opens one of the user's sections instead (`exports`, `personal_files`, `video`, `music`, `images`, `library`), and `select` highlights a file in that folder. |
 | `{ action: "openImage", rel }` | Opens an image of the user's gallery in the image viewer. |
 | `{ action: "openGeoPicker", kind, ref, title? }` | Opens the picker that links something of yours to a place on the map. |
 | `{ action: "openMap", lat, lon }` | Opens **Maps** centred on that place. |

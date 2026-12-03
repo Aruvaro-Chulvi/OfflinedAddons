@@ -157,6 +157,9 @@
 
   const card = (id, title, ic, body, cls = "") =>
     `<section class="lns-card ${cls}" data-card="${id}"><h3 class="lns-card-title">${icon(ic)} ${esc(title)}</h3>${body}</section>`;
+  // LAN-M10: interruptores (checkbox) que los lectores de pantalla anuncian como tales
+  const sw = on => `role="switch" aria-checked="${!!on}"`;
+  const setSw = (el, on) => { el.checked = !!on; el.setAttribute("aria-checked", String(!!on)); };
   const details = (id, summary, body, cls = "") =>
     `<details class="lns-details ${cls}" data-det="${id}" ${ui.openDetails.has(id) ? "open" : ""}><summary>${esc(summary)}</summary><div class="lns-det-body">${body}</div></details>`;
 
@@ -268,6 +271,101 @@
       note: n.category === "Public" ? T("trustPublic") : "", confirmLabel: T("shareHere") });
   }
 
+  // ── LAN-M2: quién está conectado · LAN-M3: el equipo no se duerme ──
+  const hms = sec => {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = String(sec % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`;
+  };
+  function ago(ts) {
+    if (!ts) return "";
+    const d = Math.max(0, Date.now() / 1000 - ts);
+    let rtf;
+    try { rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto" }); } catch { return ""; }
+    if (d < 60) return rtf.format(0, "second");
+    if (d < 3600) return rtf.format(-Math.floor(d / 60), "minute");
+    if (d < 86400) return rtf.format(-Math.floor(d / 3600), "hour");
+    return rtf.format(-Math.floor(d / 86400), "day");
+  }
+  function sessionHtml(x, dis) {
+    const p = x.playing;
+    let now = `<p class="lns-note">${esc(T("whoIdle"))}</p>`;
+    if (p) {
+      const pct = p.dur ? Math.min(100, Math.round(p.pos * 100 / p.dur)) : 0;
+      const tr = x.transcoding;
+      let conv = "";
+      if (tr) {
+        const nums = [tr.speed ? tr.speed + "×" : "", tr.fps ? tr.fps + " fps" : ""].filter(Boolean).join(" · ");
+        conv = `<p class="lns-note">${esc(T(tr.video ? "whoTrans" : "whoTransAudio"))}${nums ? ` · <span dir="ltr">${esc(nums)}</span>` : ""}</p>`
+          + (tr.speed && tr.speed < 1 ? `<p class="lns-note lns-warn">${icon("triangle-alert")} ${esc(T("whoSlow"))}</p>` : "");
+      } else if (p.method) {
+        conv = `<p class="lns-note">${esc(T("whoDirect"))}</p>`;
+      }
+      now = `<div class="lns-who-now">
+          <span class="lns-who-state">${icon(p.paused ? "pause" : "play")} ${esc(T(p.paused ? "whoPaused" : "whoPlaying"))}</span>
+          <strong class="lns-who-title">${esc(p.title)}</strong>${p.sub ? ` <span class="lns-note">· ${esc(p.sub)}</span>` : ""}
+        </div>
+        ${p.dur ? `<div class="lns-who-prog"><div class="lns-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(p.title)}"><span style="width:${pct}%"></span></div>
+          <span class="lns-note" dir="ltr">${hms(p.pos)} / ${hms(p.dur)}</span></div>` : ""}
+        ${conv}`;
+    }
+    return `<li class="lns-who-item">
+        <div class="lns-who-head">
+          <span class="lns-who-dev">${icon("tv")} <strong>${esc(x.device || "?")}</strong></span>
+          <span class="lns-note">${esc([x.app, x.app_version].filter(Boolean).join(" "))}${x.user ? " · " + esc(T("whoUser", { user: x.user })) : ""}</span>
+        </div>
+        ${now}
+        <div class="lns-who-foot">
+          <span class="lns-note">${esc(T("whoLast", { t: ago(x.last) }))}</span>
+          <button type="button" class="ui-btn ui-btn--secondary" data-lns-dev="${esc(x.device_id)}" data-lns-devname="${esc(x.device)}" data-lns-online="1" ${dis}>${esc(T("whoLogout"))}</button>
+        </div>
+      </li>`;
+  }
+  function whoHtml(s) {
+    const w = ui.who;
+    const dis = (s.job || {}).active ? "disabled" : "";
+    const awake = w ? !!w.awake : !!s.awake;
+    const awakeLine = s.awake_supported
+      ? `<p class="lns-note lns-awake ${awake ? "is-on" : ""}">${icon("coffee")} ${esc(T(awake ? "awakeOn" : "awakeNote"))}</p>` : "";
+    if (!w) return `${awakeLine}<p class="lns-note"><span class="lns-spin"></span></p>`;
+    const ses = w.sessions || [];
+    const list = ses.length ? `<ul class="lns-who">${ses.map(x => sessionHtml(x, dis)).join("")}</ul>` : `<p class="lns-note">${esc(T("whoNone"))}</p>`;
+    const devs = w.devices || [];
+    const devList = devs.length ? `<ul class="lns-nets lns-devs">${devs.map(d => `<li>
+        <span class="lns-dev-text"><strong>${esc(d.name || "?")}</strong>
+          <span class="lns-note">${esc([d.app, d.user ? T("whoUser", { user: d.user }) : "", ago(d.last)].filter(Boolean).join(" · "))}${d.online ? ` · <em>${esc(T("devOnline"))}</em>` : ""}</span></span>
+        <button type="button" class="ui-btn ui-btn--secondary" data-lns-dev="${esc(d.id)}" data-lns-devname="${esc(d.name)}" ${d.online ? 'data-lns-online="1"' : ""} ${dis}>${esc(T("forget"))}</button></li>`).join("")}</ul>`
+      : `<p class="lns-note">${esc(T("devNone"))}</p>`;
+    return awakeLine + list + details("devs", T("devTitle", { n: devs.length }), `<p class="lns-note">${esc(T("devIntro"))}</p>${devList}`);
+  }
+  // Se repinta solo la tarjeta, conservando el foco en su botón si lo tenía
+  function updateWho() {
+    const box = $("lnsWho");
+    if (!box || !ui.st) return;
+    const html = whoHtml(ui.st);
+    if (html === ui.whoSig) return;
+    ui.whoSig = html;
+    const a = document.activeElement;
+    const keep = a && box.contains(a) ? (a.dataset.lnsDev ? `[data-lns-dev="${CSS.escape(a.dataset.lnsDev)}"]` : a.tagName === "SUMMARY" ? "summary" : "") : "";
+    box.innerHTML = html;
+    if (keep) box.querySelector(keep)?.focus();
+  }
+  async function pollWho() {
+    clearTimeout(ui.whoT);
+    ui.whoT = null;
+    const s = ui.st;
+    if (!s || !s.running || !("awake_supported" in s) || ui.noSessions || document.hidden) { ui.who = null; return; }
+    ui.whoBusy = true;
+    try {
+      const j = await api("sessions");
+      if (j.ok) { ui.who = j; updateWho(); }
+    } catch (e) {
+      if (e && e.status === 404) { ui.noSessions = true; ui.whoBusy = false; render(true); return; }   // Offlined sin LAN-M2
+    }
+    ui.whoBusy = false;
+    if (!document.hidden && ui.st && ui.st.running) ui.whoT = setTimeout(pollWho, 5000);
+  }
+
   function renderInstalled(s) {
     const job = s.job || {};
     const user = s.user || HOME_NAMES[lang()] || HOME_NAMES.en;
@@ -287,19 +385,26 @@
       const addrBlock = addrs.length ? `<div class="lns-addr-wrap">
           <div class="lns-addr-main">
             <div class="lns-label">${esc(T("addrLabel"))}</div>
-            ${addrs.map((a, i) => `<div class="lns-addr ${i ? "is-alt" : ""}"><code>${esc(a)}</code>
+            ${addrs.map((a, i) => `<div class="lns-addr ${i ? "is-alt" : ""}"><code dir="ltr">${esc(a)}</code>
               <button type="button" class="ui-btn ui-btn--secondary lns-icon-btn" data-lns-copy="${esc(a)}" title="${esc(T("copy"))}" aria-label="${esc(T("copy"))}">${icon("copy")}</button></div>`).join("")}
           </div>
           <figure class="lns-qr">${qrSvg(main)}<figcaption>${esc(T("qrHint"))}</figcaption></figure>
         </div>` : `<p class="lns-note">${esc(T("noAddr"))}</p>`;
-      const tabs = `<div class="lns-tabs" role="tablist">${DEVICE_TABS.map(d =>
-        `<button type="button" role="tab" class="lns-tab ${ui.tab === d.id ? "is-sel" : ""}" aria-selected="${ui.tab === d.id}" data-lns-tab="${d.id}">${icon(d.icon)} ${esc(T("tab_" + d.id))}</button>`).join("")}</div>`;
+      // LAN-M10: pestañas accesibles (tablist/tab/tabpanel, foco móvil con flechas, Inicio y Fin)
       const dev = DEVICE_TABS.find(d => d.id === ui.tab) || DEVICE_TABS[0];
-      const steps = `<ol class="lns-steps">${dev.steps.map(k => `<li>${esc(T(k === "login" && s.pin ? "loginPin" : k, { user, pin: s.pin }))}</li>`).join("")}</ol>`;
+      const tabs = `<div class="lns-tabs" role="tablist" aria-label="${esc(T("tabsLabel"))}">${DEVICE_TABS.map(d => {
+        const on = d.id === dev.id;
+        return `<button type="button" role="tab" id="lnsTab-${d.id}" class="lns-tab ${on ? "is-sel" : ""}" aria-selected="${on}" aria-controls="lnsTabPanel" tabindex="${on ? 0 : -1}" data-lns-tab="${d.id}">${icon(d.icon)} ${esc(T("tab_" + d.id))}</button>`;
+      }).join("")}</div>`;
+      const steps = `<div class="lns-tabpanel" role="tabpanel" id="lnsTabPanel" aria-labelledby="lnsTab-${dev.id}" tabindex="0">
+        <ol class="lns-steps">${dev.steps.map(k => `<li>${esc(T(k === "login" && s.pin ? "loginPin" : k, { user, pin: s.pin }))}</li>`).join("")}</ol></div>`;
       const netLine = s.net && s.net.trusted ? `<p class="lns-note lns-netline">${icon("wifi")} ${esc(T("netLine", { net: s.net.name }))}</p>` : "";
       connect = addrBlock + netLine + pinBlock(s) + tabs + steps;
     }
     const connectCard = card("connect", T("connectTitle"), "cast", fwBlock(s) + connect, "lns-connect");
+    // LAN-M2: quién está conectado (se rellena aparte cada 5 s: ver pollWho)
+    const whoCard = s.running && "awake_supported" in s && !ui.noSessions
+      ? card("who", T("whoTitle"), "users", `<div id="lnsWho">${whoHtml(s)}</div>`) : "";
 
     // 2. Carpetas
     const sel = new Set(s.folders || []);
@@ -308,7 +413,7 @@
       const f = fi[k];
       const count = f ? T(f.capped ? "filesMany" : "files", { n: f.files.toLocaleString(), size: mb(f.bytes) }) : T("counting");
       return `<label class="lns-folder ${sel.has(k) ? "is-on" : ""}">
-        <input type="checkbox" class="lns-switch" data-lns-folder="${esc(k)}" ${sel.has(k) ? "checked" : ""} ${job.active ? "disabled" : ""}>
+        <input type="checkbox" class="lns-switch" ${sw(sel.has(k))} data-lns-folder="${esc(k)}" ${sel.has(k) ? "checked" : ""} ${job.active ? "disabled" : ""}>
         <span class="lns-folder-icon">${icon(FOLDER_ICONS[k] || "folder")}</span>
         <span class="lns-folder-text"><strong>${esc(T("f_" + k))}</strong>
           <span class="lns-folder-desc">${esc(T("f_" + k + "_d"))}</span>
@@ -350,7 +455,7 @@
         <div class="lns-net-head">
           <h4 class="lns-sub-title">${icon("globe")} ${esc(T("netTitle"))}</h4>
           <label class="lns-net-toggle"><span>${esc(s.internet_meta ? T("netOn") : T("netOff"))}</span>
-            <input type="checkbox" class="lns-switch lns-switch--inline" data-lns-net ${s.internet_meta ? "checked" : ""} ${dis}></label>
+            <input type="checkbox" class="lns-switch lns-switch--inline" ${sw(s.internet_meta)} data-lns-net ${s.internet_meta ? "checked" : ""} ${dis}></label>
         </div>
         <p class="lns-note">${esc(T("netDesc"))}</p>
         <p class="lns-note">${esc(T("netNeedsTypes"))}</p>
@@ -362,7 +467,7 @@
         <div class="lns-net-head">
           <h4 class="lns-sub-title">${icon("download")} ${esc(T("dlTitle"))}</h4>
           <label class="lns-net-toggle"><span>${esc(s.allow_download ? T("netOn") : T("netOff"))}</span>
-            <input type="checkbox" class="lns-switch lns-switch--inline" data-lns-dl ${s.allow_download ? "checked" : ""} ${dis}></label>
+            <input type="checkbox" class="lns-switch lns-switch--inline" ${sw(s.allow_download)} data-lns-dl ${s.allow_download ? "checked" : ""} ${dis}></label>
         </div>
         <p class="lns-note">${esc(T(s.allow_download ? "dlDescOn" : "dlDescOff", { user }))}</p>
       </div>` : "";
@@ -391,7 +496,7 @@
       <dl class="lns-dl">
         <dt>${esc(T("version"))}</dt><dd>Jellyfin ${esc(s.version || "")}</dd>
         <dt>${esc(T("used"))}</dt><dd>${esc(used)}</dd>
-        <dt>${esc(T("where"))}</dt><dd><code>${esc((ui.info && ui.info.data_dir) || "")}</code></dd>
+        <dt>${esc(T("where"))}</dt><dd><code dir="ltr">${esc((ui.info && ui.info.data_dir) || "")}</code></dd>
       </dl>
       ${updBlock}
       ${licenseLine(s)}
@@ -402,7 +507,7 @@
         <button type="button" class="ui-btn ui-btn--secondary lns-danger" data-lns="uninstall" ${job.active ? "disabled" : ""}>${icon("trash-2")} ${esc(T("uninstall"))}</button>
       </div>`, "lns-card lns-adv");
 
-    return `${progressHtml(s)}${connectCard}${folders}<div class="lns-grid2">${privacyCard(user, s.internet_meta, !!s.pin)}${faq}</div>${adv}${disclaimerCard()}`;
+    return `${progressHtml(s)}${connectCard}${whoCard}${folders}<div class="lns-grid2">${privacyCard(user, s.internet_meta, !!s.pin)}${faq}</div>${adv}${disclaimerCard()}`;
   }
 
   function renderHeader(s) {
@@ -462,6 +567,7 @@
       if (ui.openedAt == null) ui.openedAt = typeof s.now === "number" ? s.now : 0;
       ui.st = s;
       render();
+      if (s.running && !ui.whoT && !ui.whoBusy) pollWho();   // LAN-M2: su propio ritmo (5 s)
     } catch (e) {
       // Offlined sin el motor (anterior a la 4): /status no existe y antes giraba para siempre
       if (e && e.status === 404 && !ui.st) { noEngine(); return; }
@@ -474,7 +580,7 @@
     $("lanShareBody").innerHTML = `<div class="lns-wrap"><section class="lns-card"><p class="lns-note lns-warn">${icon("triangle-alert")} ${esc(T("e_no_engine"))}</p></section></div>`;
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { clearTimeout(ui.timer); ui.timer = null; }
+    if (document.hidden) { clearTimeout(ui.timer); ui.timer = null; clearTimeout(ui.whoT); ui.whoT = null; }
     else if (!ui.timer) refresh();
   });
 
@@ -486,6 +592,41 @@
     refresh();
   }
 
+  // LAN-M10: elegir pestaña deja el foco en ella (el repintado lo quitaría)
+  function selectTab(id) {
+    ui.tab = id;
+    try { localStorage.setItem("lnsTab", ui.tab); } catch {}
+    render(true);
+    $("lnsTab-" + id)?.focus();
+  }
+  document.addEventListener("keydown", e => {
+    const tab = e.target.closest && e.target.closest("[data-lns-tab]");
+    if (!tab) return;
+    const ids = DEVICE_TABS.map(d => d.id);
+    const i = ids.indexOf(tab.dataset.lnsTab);
+    const rtl = document.documentElement.dir === "rtl";   // en árabe, la flecha derecha va hacia atrás
+    let j = null;
+    if (e.key === "ArrowRight") j = i + (rtl ? -1 : 1);
+    else if (e.key === "ArrowLeft") j = i + (rtl ? 1 : -1);
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = ids.length - 1;
+    if (j === null) return;
+    e.preventDefault();
+    selectTab(ids[(j + ids.length) % ids.length]);
+  });
+
+  // LAN-M2: «Cerrar sesión de este aparato» / «Olvidar»
+  async function forgetDevice(btn) {
+    if (guard()) return;
+    const s = ui.st || {};
+    const dev = btn.dataset.lnsDevname || "?", user = s.user || "";
+    const online = btn.dataset.lnsOnline === "1";
+    if (!await ask({ title: T(online ? "logoutAskTitle" : "forgetAskTitle", { dev }), message: T(online ? "logoutAsk" : "forgetAsk", { user }),
+      note: s.pin ? "" : T("logoutNoPin", { conn: T("connectTitle") }), danger: true, confirmLabel: T(online ? "whoLogout" : "forget") })) return;
+    await act(async () => { const j = await api("devices/forget", { id: btn.dataset.lnsDev }); if (j.ok) say(T(online ? "loggedOut" : "forgotten")); return j; });
+    pollWho();
+  }
+
   // ── Clics y cambios ──
   document.addEventListener("click", async e => {
     const ext = e.target.closest("[data-lns-ext]");
@@ -493,12 +634,9 @@
     const cp = e.target.closest("[data-lns-copy]");
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.lnsCopy); say(T("copied")); } catch {} return; }
     const tab = e.target.closest("[data-lns-tab]");
-    if (tab) {
-      ui.tab = tab.dataset.lnsTab;
-      try { localStorage.setItem("lnsTab", ui.tab); } catch {}
-      render(true);
-      return;
-    }
+    if (tab) { selectTab(tab.dataset.lnsTab); return; }
+    const dv = e.target.closest("[data-lns-dev]");
+    if (dv) { forgetDevice(dv); return; }
     const fg = e.target.closest("[data-lns-forget]");
     if (fg) { if (guard()) return; return act(() => api("forget-net", { key: fg.dataset.lnsForget })); }
     const b = e.target.closest("[data-lns]");
@@ -569,7 +707,7 @@
     const net = e.target.closest("[data-lns-net]");
     if (net) {
       const on = net.checked;
-      net.checked = !on;   // hasta que se confirme
+      setSw(net, !on);   // hasta que se confirme
       if (guard()) return;
       if (on) {
         if (ui.st && ui.st.offline_mode) { say(T("e_offline_mode"), 6000); return; }
@@ -585,12 +723,14 @@
     const dl = e.target.closest("[data-lns-dl]");
     if (dl) {
       const on = dl.checked;
-      if (guard()) { dl.checked = !on; return; }
+      if (guard()) { setSw(dl, !on); return; }
+      setSw(dl, on);
       return act(() => api("download-originals", { on }));
     }
     const cb = e.target.closest("[data-lns-folder]");
     if (!cb) return;
-    if (guard()) { cb.checked = !cb.checked; return; }
+    if (guard()) { setSw(cb, !cb.checked); return; }
+    setSw(cb, cb.checked);
     cb.closest(".lns-folder")?.classList.toggle("is-on", cb.checked);
     const folders = [...document.querySelectorAll("[data-lns-folder]:checked")].map(x => x.dataset.lnsFolder);
     act(() => api("folders", { folders, lang: lang() }));

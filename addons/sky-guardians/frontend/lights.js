@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🔦 Sky Guardians — reflectores antiaéreos (v1.1)
+   🔦 Arcade Flow Sky Defender — reflectores antiaéreos (v1.1)
    De noche, cuatro reflectores alrededor de lo que se defiende barren el cielo; cuando un enemigo se acerca,
    cada uno sigue a uno distinto (los que van a por la torre, primero). Un cono de luz con el brillo en el shader
    (aditivo, sin escribir profundidad): barato, una malla por reflector.

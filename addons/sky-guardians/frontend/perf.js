@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   📈 Sky Guardians — registro de rendimiento (para encontrar los tirones en el equipo de quien juega)
+   📈 Arcade Flow Sky Defender — registro de rendimiento (para encontrar los tirones en el equipo de quien juega)
    Cada fotograma se mide el tiempo desde el anterior. Cada segundo se guarda un resumen (fps, peor fotograma,
    fotogramas lentos y cómo está la partida) y, en cada tirón (> 50 ms), una foto de lo que pasaba: qué partes del
    motor se llevaron el tiempo (S.pf), teselas montándose o pendientes, monumentos cargando, recolector de memoria,
@@ -7,6 +7,7 @@
    Se guarda en el almacén del addon al acabar la partida (data.perf: solo la última).
    Todo eso solo en modo depuración (opts.full: panel.html?perf o «sg-perf» = "1"). Si no, solo lo que necesita el
    contador de fps (fotogramas y peor tiempo de cada segundo) y solo mientras está a la vista (opts.fpsOn).
+   En depuración, cada segundo guarda también «hud»: ms que tarda el HUD en dibujarse por fotograma (combat.hudCost).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 const HITCH = 50, MAX_SEC = 1800, MAX_HITCH = 400;
@@ -52,7 +53,7 @@ export function createPerf(api, getGame, opts = {}) {
       const t = (now - t0) / 1000;
       if (t - cur.t >= 1) { secs.push(cur); if (secs.length > MAX_SEC) secs.shift(); const G = getGame(), A = AQ();
         Object.assign(cur, { fps: cur.n ? Math.round(1000 * cur.n / cur.sum) : 0, worst: Math.round(cur.worst), wave: G.wave, ph: G.phase === "rest" ? "r" : "f",
-          en: G.enemies, wx: api.weather ? api.weather() : "", nt: +(api.SKY.night || 0).toFixed(1), pr: +api.renderer.getPixelRatio().toFixed(2), aq: A.lvl, tiles: S.tiles ? S.tiles.size : 0, heap: Math.round(heap()) });
+          en: G.enemies, hud: G.hud, wx: api.weather ? api.weather() : "", nt: +(api.SKY.night || 0).toFixed(1), pr: +api.renderer.getPixelRatio().toFixed(2), aq: A.lvl, tiles: S.tiles ? S.tiles.size : 0, heap: Math.round(heap()) });
         delete cur.sum; cur = newSec(t); }
       if (dt > 0 && dt < 5000) { cur.n++; cur.sum += dt; cur.worst = Math.max(cur.worst, dt); if (dt > HITCH) cur.slow++; }
       if (dt > HITCH && dt < 5000 && hitches.length < MAX_HITCH) {

@@ -154,14 +154,28 @@
     const design = Object.assign({}, DEF_DESIGN, last ? JSON.parse(JSON.stringify(last.design)) : {}, { caption: '', logo: null });
     return { id: newId(), name: '', type: type || 'url', fields: {}, design, created: Date.now(), updated: Date.now() };
   }
-  const fieldsOf = (it) => it.fields[it.type] || (it.fields[it.type] = defaultFields(it.type));
+  // zona horaria del sistema: la que se propone en los eventos
+  let SYS_TZ = '';
+  try { SYS_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+  const fieldsOf = (it) => {
+    const f = it.fields[it.type] || (it.fields[it.type] = defaultFields(it.type));
+    // eventos guardados antes de haber zona: la del sistema, como los nuevos
+    if (it.type === 'event' && f.tz === undefined) f.tz = SYS_TZ || 'floating';
+    return f;
+  };
   function defaultFields(type) {
     if (type === 'wifi') return { security: 'WPA' };
+    if (type === 'vcard') return { format: 'vcard' };
+    if (type === 'event') return { tz: SYS_TZ || 'floating' };
     return {};
   }
   const payloadOf = (it) => R.payload(it.type, fieldsOf(it));
+  // El estándar EPC (pago SEPA) obliga a la corrección M: sin subirla y sin logo, que la exigiría H
+  const isSepa = (it) => it.type === 'sepa';
+  const designOf = (it) => (isSepa(it) && it.design.logo ? Object.assign({}, it.design, { logo: null }) : it.design);
   // Con logo: corrección H y una versión mínima, para que el hueco no se coma lo esencial del código
-  const encodeItem = (it, p) => Q.encode(p, it.design.logo ? { ecl: 'H', minVersion: R.LOGO_MIN_VERSION } : { ecl: it.design.ecl });
+  const encodeItem = (it, p) => isSepa(it) ? Q.encode(p, { ecl: 'M', boostEcl: false })
+    : Q.encode(p, it.design.logo ? { ecl: 'H', minVersion: R.LOGO_MIN_VERSION } : { ecl: it.design.ecl });
   const inList = (it) => me().items.indexOf(it) >= 0;
 
   function autoName(it) {
@@ -172,7 +186,8 @@
       case 'vcard': return [f.first, f.last].filter(Boolean).join(' ') || f.org || '';
       case 'email': return f.to || '';
       case 'phone': case 'sms': case 'whatsapp': return f.number ? t('t_' + it.type) + ' · ' + f.number : '';
-      case 'geo': return f.lat && f.lon ? t('t_geo') + ' · ' + f.lat + ', ' + f.lon : '';
+      case 'geo': return String(f.label || '').trim().slice(0, 40) || (f.lat && f.lon ? t('t_geo') + ' · ' + f.lat + ', ' + f.lon : '');
+      case 'sepa': return f.payee ? String(f.payee).trim().slice(0, 34) + (R.epcAmount(f.amount) ? ' · ' + String(f.amount).trim() + ' €' : '') : '';
       case 'event': return f.summary || '';
       case 'text': return String(f.text || '').split('\n')[0].slice(0, 40);
     }
@@ -215,7 +230,7 @@
     if (c && c.updated === it.updated) return c.svg;
     let s = '';
     const p = payloadOf(it);
-    if (p) { try { s = R.svg(encodeItem(it, p), Object.assign({}, it.design, { caption: '', margin: 1 })).svg; } catch (_) {} }
+    if (p) { try { s = R.svg(encodeItem(it, p), Object.assign({}, designOf(it), { caption: '', margin: 1 })).svg; } catch (_) {} }
     thumbCache.set(it.id, { updated: it.updated, svg: s });
     return s;
   }
@@ -260,7 +275,15 @@
   const FIELD = {
     text: { kind: 'textarea', full: true, ph: 'ph_text', big: true },
     url: { kind: 'url', full: true, ph: 'ph_url' },
-    ssid: { kind: 'text', full: true }, security: { kind: 'select', opts: ['WPA', 'WEP', 'nopass'] }, password: { kind: 'password' }, hidden: { kind: 'check', full: true },
+    ssid: { kind: 'text', full: true }, security: { kind: 'select', opts: ['WPA', 'SAE', 'WPA2-EAP', 'WEP', 'nopass'], lbl: 'sec_' }, password: { kind: 'password' }, hidden: { kind: 'check', full: true },
+    // Enterprise: métodos que no necesitan certificado de cliente (TLS lo necesita y no cabe en un QR)
+    eap: { kind: 'select', opts: ['PEAP', 'TTLS', 'PWD'] }, phase2: { kind: 'select', opts: ['', 'MSCHAPV2', 'GTC', 'PAP'], lbl: 'ph2_' },
+    identity: { kind: 'text' }, anon: { kind: 'text' },
+    format: { kind: 'select', opts: ['vcard', 'mecard'], lbl: 'fmt_', full: true },
+    label: { kind: 'text', full: true },
+    tz: { kind: 'select', opts: () => tzList(), lbl: 'tz_', full: true },
+    payee: { kind: 'text', full: true, max: 70 }, iban: { kind: 'text', full: true, ph: 'ph_iban', mono: true }, bic: { kind: 'text', ph: 'ph_bic', mono: true },
+    amount: { kind: 'num', ph: 'ph_amount' }, remit: { kind: 'text', full: true, max: 140 }, ref: { kind: 'text', full: true, ph: 'ph_ref', mono: true },
     first: { kind: 'text' }, last: { kind: 'text' }, org: { kind: 'text' }, title: { kind: 'text' }, mobile: { kind: 'tel', ph: 'ph_number' }, phone: { kind: 'tel' },
     email: { kind: 'email', ph: 'ph_email' }, web: { kind: 'url', ph: 'ph_url' }, street: { kind: 'text', full: true }, zip: { kind: 'text' }, city: { kind: 'text' },
     region: { kind: 'text' }, country: { kind: 'text' }, note: { kind: 'textarea', full: true },
@@ -278,7 +301,7 @@
       b.className = 'type'; b.type = 'button'; pressSet(b, cur.type === type);
       b.innerHTML = '<svg class="i"><use href="#i-' + R.TYPES[type].icon + '"/></svg>';
       const s = document.createElement('span'); s.textContent = t('t_' + type); b.append(s);
-      b.onclick = () => { if (cur.type === type) return; cur.type = type; renderTypes(); renderFields(); touch(); $('nameIn').placeholder = autoName(cur) || t('namePh'); };
+      b.onclick = () => { if (cur.type === type) return; cur.type = type; renderTypes(); renderFields(); renderDesignState(); touch(); $('nameIn').placeholder = autoName(cur) || t('namePh'); };
       box.append(b);
     }
   }
@@ -288,9 +311,23 @@
     const box = $('fields');
     box.innerHTML = '';
     const changed = () => { $('nameIn').placeholder = autoName(cur) || t('namePh'); touch(); };
+    if (contactsOk && PICK_TYPES.indexOf(cur.type) >= 0) {
+      const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn pick-btn';
+      pb.innerHTML = '<svg class="i"><use href="#i-contact"/></svg>';
+      const ps = document.createElement('span'); ps.textContent = t('pickContact'); pb.append(ps);
+      pb.onclick = openPicker;
+      box.append(pb);
+    }
+    const ent = cur.type === 'wifi' && f.security === 'WPA2-EAP';
+    const hide = {
+      password: cur.type === 'wifi' && f.security === 'nopass',
+      eap: !ent, identity: !ent, anon: !ent || f.eap === 'PWD', phase2: !ent || f.eap === 'PWD',
+      title: cur.type === 'vcard' && f.format === 'mecard',   // MeCard no tiene cargo
+      tz: cur.type === 'event' && !!f.allDay,                 // un día entero no tiene hora ni zona
+    };
     for (const key of R.TYPES[cur.type].fields) {
       const def = FIELD[key];
-      if (cur.type === 'wifi' && key === 'password' && f.security === 'nopass') continue;
+      if (hide[key]) continue;
       const wrap = document.createElement('label');
       wrap.className = 'field' + (def.full ? ' full' : '') + (def.kind === 'check' ? ' check' : '');
       const lab = document.createElement('span'); lab.textContent = t('f_' + key);
@@ -308,9 +345,15 @@
       }
       if (def.kind === 'select') {
         input = document.createElement('select');
-        for (const o of def.opts) { const op = document.createElement('option'); op.value = o; op.textContent = t('sec_' + o); input.append(op); }
-        input.value = f[key] || def.opts[0];
-        input.onchange = () => { f[key] = input.value; if (key === 'security') renderFields(); changed(); };
+        const opts = typeof def.opts === 'function' ? def.opts() : def.opts;
+        for (const o of opts) {
+          const op = document.createElement('option'); op.value = o;
+          // zonas: nombre IANA legible; el resto, su texto (o el nombre técnico si no lleva traducción)
+          op.textContent = !def.lbl ? o : def.lbl === 'tz_' && o !== 'floating' ? o.replace(/_/g, ' ') : t(def.lbl + (o || 'auto'));
+          input.append(op);
+        }
+        input.value = f[key] != null && opts.indexOf(f[key]) >= 0 ? f[key] : opts[0];
+        input.onchange = () => { f[key] = input.value; if (key === 'security' || key === 'format' || key === 'eap') renderFields(); changed(); };
         wrap.append(input);
         box.append(wrap);
         continue;
@@ -327,6 +370,8 @@
         input.spellcheck = false;
       }
       if (def.ph) input.placeholder = t(def.ph);
+      if (def.max) input.maxLength = def.max;   // límites del estándar EPC (nombre 70, concepto 140)
+      if (def.mono) { input.classList.add('mono'); input.autocapitalize = 'characters'; }
       let val = f[key] == null ? '' : String(f[key]);
       if (def.kind === 'when' && val) val = f.allDay ? val.slice(0, 10) : (val.length === 10 ? val + 'T09:00' : val);
       input.value = val;
@@ -341,8 +386,107 @@
       if (def.big) { const c = document.createElement('div'); c.className = 'count'; c.id = 'textCount'; wrap.append(c); }
       box.append(wrap);
     }
+    // notas sobre qué lectores entienden la opción elegida
+    const note = cur.type === 'wifi' && f.security === 'SAE' ? 'n_SAE' : ent ? 'n_EAP' : cur.type === 'vcard' && f.format === 'mecard' ? 'n_mecard' : '';
+    if (note) { const n = document.createElement('div'); n.className = 'help note'; n.textContent = t(note); box.append(n); }
     updateCount();
   }
+
+  // ── Zonas horarias para los eventos ─────────────────────────────────────────────────────────────────
+  let tzCache = null;
+  function tzList() {
+    if (!tzCache) {
+      let all = [];
+      try { all = Intl.supportedValuesOf('timeZone'); } catch (_) {}
+      tzCache = ['floating'].concat(all);
+      if (SYS_TZ && tzCache.indexOf(SYS_TZ) < 0) tzCache.splice(1, 0, SYS_TZ);
+      if (tzCache.indexOf('UTC') < 0) tzCache.push('UTC');
+    }
+    // una zona guardada que este equipo no conoce sigue en la lista para no perderla
+    const f = cur && cur.type === 'event' ? fieldsOf(cur) : null;
+    return f && f.tz && tzCache.indexOf(f.tz) < 0 ? tzCache.concat([f.tz]) : tzCache;
+  }
+
+  // ── Elegir de los Contactos de Offlined (/api/contacts, solo lectura) ───────────────────────────────
+  const PICK_TYPES = ['vcard', 'phone', 'sms', 'whatsapp', 'email'];
+  let contactsOk = false;
+  // Solo se mira si hay al menos un contacto (limit=1); la lista completa se lee al abrir el selector.
+  // Si el endpoint no existe o falla, el botón no aparece.
+  async function probeContacts() {
+    try {
+      const r = await fetch('/api/contacts?limit=1', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      contactsOk = Array.isArray(j) && j.length > 0;
+    } catch (_) {}
+  }
+  const cName = (c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.company || c.nickname || '';
+  const vals = (arr) => (Array.isArray(arr) ? arr : []).filter((x) => x && String(x.value || '').trim());
+  const lblTxt = (l) => (['mobile', 'work', 'home', 'other'].indexOf(l) >= 0 ? t('lbl_' + l) : String(l || ''));
+  let pickRows = [];
+  async function openPicker() {
+    const type = cur.type;
+    $('pickSearch').value = ''; $('pickSearch').placeholder = t('search');
+    $('pickList').innerHTML = '';
+    $('pickDlg').classList.add('show');
+    let list = [];
+    try {
+      const r = await fetch('/api/contacts', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      list = await r.json();
+      if (!Array.isArray(list)) throw new Error('fmt');
+    } catch (_) { pickRows = []; renderPick(t('pickFail')); return; }
+    if (cur.type !== type || !$('pickDlg').classList.contains('show')) return;
+    // una fila por contacto (vCard) o por cada teléfono / correo del contacto
+    pickRows = [];
+    for (const c of list) {
+      if (!c || typeof c !== 'object') continue;
+      const name = cName(c);
+      if (type === 'vcard') {
+        const sub = (vals(c.phones)[0] || vals(c.emails)[0] || {}).value || c.company || '';
+        if (name || sub) pickRows.push({ name: name || sub, sub: name ? sub : '', c });
+      } else {
+        const src = type === 'email' ? vals(c.emails) : vals(c.phones);
+        for (const x of src) pickRows.push({ name: name || x.value, sub: String(x.value).trim() + (x.label ? ' · ' + lblTxt(x.label) : ''), c, value: String(x.value).trim() });
+      }
+    }
+    pickRows.sort((a, b) => a.name.localeCompare(b.name, lang));
+    renderPick();
+    $('pickSearch').focus();
+  }
+  function renderPick(msg) {
+    const box = $('pickList'), q = $('pickSearch').value.trim().toLowerCase();
+    box.innerHTML = '';
+    const rows = pickRows.filter((r) => !q || (r.name + ' ' + r.sub + ' ' + (r.c.company || '')).toLowerCase().indexOf(q) >= 0).slice(0, 300);
+    if (msg || !rows.length) { const d = document.createElement('div'); d.className = 'empty-list'; d.textContent = msg || t('pickEmpty'); box.append(d); return; }
+    for (const r of rows) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'item';
+      const tx = document.createElement('span'); tx.className = 'tx';
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = r.name;
+      const mt = document.createElement('div'); mt.className = 'mt'; mt.textContent = r.sub;
+      tx.append(nm, mt); b.append(tx);
+      b.onclick = () => { fillFromContact(r); $('pickDlg').classList.remove('show'); };
+      box.append(b);
+    }
+  }
+  function fillFromContact(r) {
+    const f = fieldsOf(cur), c = r.c;
+    if (cur.type === 'vcard') {
+      const ph = vals(c.phones), em = vals(c.emails), web = vals(c.websites);
+      const mobile = ph.find((p) => p.label === 'mobile') || ph.find((p) => p.label !== 'work');
+      const work = ph.find((p) => p.label === 'work' && p !== mobile);
+      // la dirección de Contactos es un solo texto ya formateado: va entera en «Calle»; las notas no se copian
+      Object.assign(f, { first: c.firstName || '', last: c.lastName || '', org: c.company || '', title: c.jobTitle || '',
+        mobile: mobile ? mobile.value : '', phone: work ? work.value : '', email: em[0] ? em[0].value : '', web: web[0] ? web[0].value : '',
+        street: c.address || ((vals(c.addresses)[0] || {}).value || ''), zip: '', city: '', region: '', country: '' });
+    } else if (cur.type === 'email') f.to = r.value;
+    else f.number = r.value;
+    renderFields();
+    $('nameIn').placeholder = autoName(cur) || t('namePh');
+    touch();
+  }
+  $('pickSearch').oninput = () => renderPick();
+  $('pickClose').onclick = () => $('pickDlg').classList.remove('show');
   function updateCount() {
     const c = $('textCount');
     if (!c) return;
@@ -400,7 +544,7 @@
       };
     });
     document.querySelectorAll('#gradSeg button').forEach((b) => { b.onclick = () => { cur.design.gradDir = b.dataset.v; renderDesignState(); touch(); }; });
-    document.querySelectorAll('#eccSeg button').forEach((b) => { b.onclick = () => { if (cur.design.logo) return; cur.design.ecl = b.dataset.v; renderDesignState(); touch(); }; });
+    document.querySelectorAll('#eccSeg button').forEach((b) => { b.onclick = () => { if (cur.design.logo || isSepa(cur)) return; cur.design.ecl = b.dataset.v; renderDesignState(); touch(); }; });
     $('margin').min = R.MARGIN_MIN; $('margin').max = R.MARGIN_MAX;
     $('margin').oninput = () => { cur.design.margin = +$('margin').value; $('marginVal').textContent = $('margin').value; touch(); };
     $('caption').oninput = () => { cur.design.caption = $('caption').value; touch(); };
@@ -448,8 +592,10 @@
     $('cBgWrap').classList.toggle('off', !!d.transparent);
     $('cEyeWrap').classList.toggle('off', d.eyeSame !== false);
     document.querySelectorAll('#gradSeg button').forEach((b) => pressSet(b, b.dataset.v === (d.gradDir || 'diag')));
-    const ecl = d.logo ? 'H' : d.ecl;
-    document.querySelectorAll('#eccSeg button').forEach((b) => { pressSet(b, b.dataset.v === ecl); b.disabled = !!d.logo && b.dataset.v !== 'H'; });
+    // pago SEPA: M fija (estándar EPC); con logo: H fija
+    const fixed = isSepa(cur) ? 'M' : d.logo ? 'H' : '';
+    const ecl = fixed || d.ecl;
+    document.querySelectorAll('#eccSeg button').forEach((b) => { pressSet(b, b.dataset.v === ecl); b.disabled = !!fixed && b.dataset.v !== fixed; });
     document.querySelectorAll('#bodySeg .shape').forEach((b) => pressSet(b, b.dataset.v === d.body));
     document.querySelectorAll('#eyeSeg .shape').forEach((b) => pressSet(b, b.dataset.v === d.eyes));
     document.querySelectorAll('#presets .preset').forEach((b) => {
@@ -466,7 +612,7 @@
   let lastInfo = null, lastQR = null;
   function currentQR() {
     const p = payloadOf(cur);
-    if (!p) return { empty: true };
+    if (!p) { const c = R.check(cur.type, fieldsOf(cur)); return c.errors.length ? { error: c.errors[0] } : { empty: true }; }
     try { return { qr: encodeItem(cur, p), payload: p }; }
     catch (e) { return { tooLong: true, payload: p }; }
   }
@@ -482,16 +628,16 @@
     if (!r.qr) {
       lastInfo = null;
       box.hidden = true; emp.hidden = false;
-      emp.classList.toggle('err', !!r.tooLong);
+      emp.classList.toggle('err', !!(r.tooLong || r.error));
       // con logo la corrección está fijada en H: proponer bajarla no serviría de nada
-      $('qrEmptyTxt').textContent = r.tooLong ? t(cur.design.logo ? 'tooLongLogo' : 'tooLong') : t('empty');
+      $('qrEmptyTxt').textContent = r.error ? t(r.error) : r.tooLong ? t(cur.design.logo && !isSepa(cur) ? 'tooLongLogo' : 'tooLong') : t('empty');
       $('qrInfo').textContent = '';
       exp.forEach((id) => { $(id).disabled = true; });
       updateCount();
       return;
     }
     exp.forEach((id) => { $(id).disabled = false; });
-    const q = r.qr, d = cur.design;
+    const q = r.qr, d = designOf(cur);
     box.hidden = false; emp.hidden = true;
     box.parentElement.classList.toggle('checker', !!d.transparent);
     box.innerHTML = R.svg(q, d).svg;
@@ -509,6 +655,9 @@
     if (c.inverted && !d.transparent) warn(t('warnInverted'));
     else if (c.ratio < (d.logo ? 4.5 : 3.2)) warn(t(d.logo ? 'warnContrastLogo' : 'warnContrast'));
     if ((d.margin == null ? 4 : d.margin) < 2) warn(t('warnMargin'));
+    for (const k of R.check(cur.type, fieldsOf(cur)).warns) warn(t(k));
+    // el diseño pedía otra corrección o un logo, pero el estándar EPC manda M y sin logo
+    if (isSepa(cur) && (cur.design.logo || cur.design.ecl !== 'M')) warn(t('w_sepaFixed'));
     const tip = document.createElement('div'); tip.className = 'info'; tip.textContent = t('minPrint', { cm: cm.toLocaleString(lang) }); warns.append(tip);
     updateCount();
   }
@@ -538,13 +687,13 @@
     }
   }
   async function pngBlob() {
-    const o = R.svg(lastQR, cur.design);
+    const o = R.svg(lastQR, designOf(cur));
     return R.png(o.svg, o.w, o.h, settings().size || 1024);
   }
   $('pngBtn').onclick = async () => { if (!lastQR) return; try { saveFile(await pngBlob(), fileBase() + '.png'); } catch (_) { toast(t('exportFail'), true); } };
   $('svgBtn').onclick = () => {
     if (!lastQR) return;
-    const o = R.svg(lastQR, cur.design, { px: settings().size || 1024 });
+    const o = R.svg(lastQR, designOf(cur), { px: settings().size || 1024 });
     saveFile(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + o.svg], { type: 'image/svg+xml' }), fileBase() + '.svg');
   };
   $('copyBtn').onclick = async () => {
@@ -585,7 +734,7 @@
     const area = $('printArea');
     area.innerHTML = '';
     const sheet = document.createElement('div'); sheet.className = 'p-sheet n' + printN;
-    const svgStr = R.svg(lastQR, cur.design).svg;
+    const svgStr = R.svg(lastQR, designOf(cur)).svg;
     for (let i = 0; i < printN; i++) {
       const c = document.createElement('div'); c.className = 'p-cell';
       c.innerHTML = svgStr;
@@ -744,7 +893,7 @@
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   (async function init() {
     applyTexts();
-    await Promise.all([loadDB(), loadUser()]);
+    await Promise.all([loadDB(), loadUser(), probeContacts()]);
     applyTheme();
     $('storeNote').hidden = storeMode !== 'local';
     renderUser();

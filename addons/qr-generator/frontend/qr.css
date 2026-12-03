@@ -137,7 +137,8 @@ select:focus { outline: none; border-color: var(--accent-line); }
 
 /* Content */
 .content-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.types { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; flex: none; }
+.types { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; flex: none; }
+.app.tiny .types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .type { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px; border-radius: 9px; border: 1px solid var(--muted); background: var(--panel); font-size: 11px; min-width: 0; }
 .type span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .type svg.i { width: 17px; height: 17px; }
@@ -156,6 +157,13 @@ select:focus { outline: none; border-color: var(--accent-line); }
 .field .pw input { flex: 1; min-width: 0; }
 .field .pw button { flex: none; height: auto; }
 .field.check { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 2px; font-size: 13px; }
+.fields .note { grid-column: 1 / -1; margin: 0; }
+.fields .pick-btn { grid-column: 1 / -1; justify-self: start; }
+.field input.mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: .02em; }
+.pick-dlg { max-width: 440px; display: flex; flex-direction: column; gap: 10px; max-height: min(560px, 88vh); }
+.pick-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pick-h h2 { margin: 0; }
+.pick-list { overflow-y: auto; min-height: 120px; flex: 1; }
 .field .count { color: var(--subtle); font-size: 11px; text-align: end; }
 
 /* QR preview */
