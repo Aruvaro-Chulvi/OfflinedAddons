@@ -1,0 +1,36 @@
+{
+  "id": "learn-geography",
+  "name": "Learn Geography",
+  "version": "1.0.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "Countries, capitals, flags, rivers and world wonders, with maps and photos.",
+  "icon": "🌍",
+  "license": "MIT",
+  "category": "games",
+  "min_offlined": "4.0.0",
+  "permissions": [],
+  "name_i18n": {
+    "en": "Learn Geography",
+    "es": "Aprende Geografía",
+    "fr": "Apprendre la géographie",
+    "pt": "Aprender Geografia",
+    "it": "Impara la Geografia",
+    "de": "Geografie lernen",
+    "zh": "学习地理",
+    "hi": "भूगोल सीखें",
+    "ar": "تعلّم الجغرافيا",
+    "ru": "Учим географию"
+  },
+  "description_i18n": {
+    "en": "Countries, capitals, flags, rivers and world wonders, with maps and photos.",
+    "es": "Países, capitales, banderas, ríos y maravillas del mundo, con mapas y fotos.",
+    "fr": "Pays, capitales, drapeaux, fleuves et merveilles du monde, avec cartes et photos.",
+    "pt": "Países, capitais, bandeiras, rios e maravilhas do mundo, com mapas e fotos.",
+    "it": "Paesi, capitali, bandiere, fiumi e meraviglie del mondo, con mappe e foto.",
+    "de": "Länder, Hauptstädte, Flaggen, Flüsse und Weltwunder, mit Karten und Fotos.",
+    "zh": "国家、首都、国旗、河流和世界奇观，配有地图和照片。",
+    "hi": "देश, राजधानियाँ, झंडे, नदियाँ और विश्व के अजूबे, नक्शों और तस्वीरों के साथ।",
+    "ar": "دول وعواصم وأعلام وأنهار وعجائب العالم، مع خرائط وصور.",
+    "ru": "Страны, столицы, флаги, реки и чудеса света — с картами и фото."
+  }
+}

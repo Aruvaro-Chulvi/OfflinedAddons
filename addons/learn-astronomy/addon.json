@@ -1,0 +1,36 @@
+{
+  "id": "learn-astronomy",
+  "name": "Learn Astronomy",
+  "version": "1.0.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "Constellations, stars, planets and Messier objects in an interactive sky.",
+  "icon": "🔭",
+  "license": "MIT",
+  "category": "games",
+  "min_offlined": "4.0.0",
+  "permissions": [],
+  "name_i18n": {
+    "en": "Learn Astronomy",
+    "es": "Aprende Astronomía",
+    "fr": "Apprendre l'astronomie",
+    "pt": "Aprender Astronomia",
+    "it": "Impara l'Astronomia",
+    "de": "Astronomie lernen",
+    "zh": "学习天文",
+    "hi": "खगोल विज्ञान सीखें",
+    "ar": "تعلّم علم الفلك",
+    "ru": "Учим астрономию"
+  },
+  "description_i18n": {
+    "en": "Constellations, stars, planets and Messier objects in an interactive sky.",
+    "es": "Constelaciones, estrellas, planetas y objetos Messier en un cielo interactivo.",
+    "fr": "Constellations, étoiles, planètes et objets de Messier dans un ciel interactif.",
+    "pt": "Constelações, estrelas, planetas e objetos Messier num céu interativo.",
+    "it": "Costellazioni, stelle, pianeti e oggetti di Messier in un cielo interattivo.",
+    "de": "Sternbilder, Sterne, Planeten und Messier-Objekte an einem interaktiven Himmel.",
+    "zh": "在互动星空中认识星座、恒星、行星和梅西耶天体。",
+    "hi": "इंटरैक्टिव आकाश में तारामंडल, तारे, ग्रह और मेसियर पिंड।",
+    "ar": "الكوكبات والنجوم والكواكب وأجرام مسييه في سماء تفاعلية.",
+    "ru": "Созвездия, звёзды, планеты и объекты Мессье на интерактивном небе."
+  }
+}

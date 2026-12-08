@@ -1,0 +1,36 @@
+{
+  "id": "wiki-links",
+  "name": "Wiki Links",
+  "version": "1.0.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "Get from one Wikipedia article to another using only its links.",
+  "icon": "🔗",
+  "license": "MIT",
+  "category": "games",
+  "min_offlined": "4.0.0",
+  "permissions": [],
+  "name_i18n": {
+    "en": "Wiki Links",
+    "es": "Wiki Links",
+    "fr": "Wiki Links",
+    "pt": "Wiki Links",
+    "it": "Wiki Links",
+    "de": "Wiki Links",
+    "zh": "Wiki Links",
+    "hi": "Wiki Links",
+    "ar": "Wiki Links",
+    "ru": "Wiki Links"
+  },
+  "description_i18n": {
+    "en": "Get from one Wikipedia article to another using only its links.",
+    "es": "Llega de un artículo de Wikipedia a otro usando solo sus enlaces.",
+    "fr": "Allez d’un article de Wikipédia à un autre en n’utilisant que ses liens.",
+    "pt": "Chegue de um artigo da Wikipédia a outro usando só as suas ligações.",
+    "it": "Arriva da un articolo di Wikipedia a un altro usando solo i suoi collegamenti.",
+    "de": "Komm nur über Links von einem Wikipedia-Artikel zu einem anderen.",
+    "zh": "只用文章里的链接，从一篇维基百科文章跳到另一篇。",
+    "hi": "सिर्फ़ लेख के लिंक से विकिपीडिया के एक लेख से दूसरे तक पहुँचें।",
+    "ar": "انتقل من مقالة في ويكيبيديا إلى أخرى باستخدام روابطها فقط.",
+    "ru": "Доберитесь от одной статьи Википедии до другой только по её ссылкам."
+  }
+}

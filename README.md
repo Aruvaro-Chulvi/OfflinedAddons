@@ -28,6 +28,9 @@ addon in this repository can be installed from inside Offlined with one click, i
 | 🔁 | **[File converter](addons/file-converter/)** | Convert images, audio, video, documents, spreadsheets and PDFs; compress, split or join PDFs. Everything on your computer. | Official |
 | 📺 | **[Share on the local network](addons/lan-share/)** | Your videos, music, photos and books on the TV, phone or console at home, with the free Jellyfin app. Offlined sets it all up. | Official |
 | ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival: defend a giant tower against ever stronger waves, in the Neon Arena or over your own maps. Gamepad, keyboard or mouse. | Official |
+| 🔗 | **[Wiki Links](addons/wiki-links/)** | Get from one Wikipedia article to another using only its links, in your downloaded Wikipedia: against the clock, fewest hops or free game. | Official |
+| 🌍 | **[Learn Geography](addons/learn-geography/)** | Countries, capitals, flags, rivers and world wonders on an atlas map, with spaced review, challenges and achievements. | Official |
+| 🔭 | **[Learn Astronomy](addons/learn-astronomy/)** | Constellations, stars, planets and Messier objects on an interactive sky, with "Look tonight…" and minigames. | Official |
 
 The office apps (spreadsheet, text documents, whiteboard and audio notes) are built into Offlined 4, so they are no
 longer addons; their last addon versions are kept in [`withdrawn/`](withdrawn/).

@@ -1,0 +1,40 @@
+/* Aprende Astronomía — lo propio del mapa del cielo (el resto, learn/common/learn.css) */
+#map { background: #050a18; overflow: hidden; }
+#skyCanvas { display: block; cursor: crosshair; touch-action: none; }
+.sky-attr { position: absolute; bottom: 6px; inset-inline-start: 10px; font-size: 11px; color: rgba(200,210,235,.45); pointer-events: none; }
+.sky-zoom { position: absolute; bottom: 16px; inset-inline-start: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+body.in-game .sky-zoom { bottom: auto; top: 56px; inset-inline-start: auto; inset-inline-end: 10px; transform: none; flex-direction: column; }
+#viewBtn.active { background: var(--sel-bg); border-color: var(--sel-border); }
+
+/* Figura de una constelación (pregunta, álbum y ficha) */
+svg.figure { background: #08122a; border-radius: var(--radius-md); }
+svg.figure path { fill: none; stroke: #8fb4ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+svg.figure circle { fill: #fff6e8; }
+.pc-head svg.figure { width: 52px; height: 52px; flex: 0 0 auto; border-radius: var(--radius-sm); }
+.pc-ico { font-size: 30px; width: 48px; text-align: center; flex: 0 0 auto; }
+
+/* Tus observaciones del cuaderno de Cielo */
+.pc-obs-item { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; margin-bottom: 4px; text-align: start;
+  background: var(--soft); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.pc-obs-item:hover { border-color: var(--sel-border); }
+.pc-obs-item small { color: var(--subtle); white-space: nowrap; }
+
+/* Ubicación para "Tu cielo esta noche" */
+.loc-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--ink); font: inherit; }
+.loc-list { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.loc-list:empty { display: none; }
+.loc-item { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: start; }
+.loc-item:hover { background: var(--sel-bg); color: var(--sel-ink); }
+.loc-item small { color: var(--subtle); }
+
+/* ── Simplificación ─────────────────────────────────────────── */
+.link-btn { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; font: inherit; text-decoration: underline; }
+#hemiSeg { margin-bottom: 4px; }
+
+/* Dibujos en preguntas y opciones */
+.size-cmp { display: flex; align-items: flex-end; gap: 10px; }
+.choices.flags svg.moon { width: 100%; max-width: 84px; height: auto; }
+.pc-head svg.planet, .pc-head svg.moon { flex: 0 0 auto; }
+
+  .mem-grid { gap: 5px; }
+}

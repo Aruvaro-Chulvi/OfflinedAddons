@@ -1,0 +1,19 @@
+/* Wiki Links — lo propio del addon (el resto, sacado de Offlined, en wiki-links-app.css) */
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--text-md); overflow: hidden; }
+.hidden { display: none !important; }
+.wr-overlay { position: fixed; }
+
+.ofl-toast { position: fixed; inset-inline: 0; bottom: 18px; margin: 0 auto; width: max-content; max-width: min(520px, 90%);
+  padding: 10px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+  z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ofl-toast.is-on { opacity: 1; }
+
+.ofl-confirm { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, #000 40%, transparent); padding: 16px; }
+.ofl-confirm-card { width: min(420px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; }
+.ofl-confirm-title { font-weight: 700; font-size: var(--text-lg); }
+.ofl-confirm-msg { margin: 8px 0 16px; color: var(--subtle); }
+.ofl-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
