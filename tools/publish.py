@@ -20,7 +20,11 @@ What it does:
 
 Needs: `pip install cryptography`, and `gh` logged in for the release.
 Key: --key PATH, or the OFFLINED_SIGNING_KEY environment variable, or
-..\\SurvivalAI-phi4\\.signing\\offlined_addons_ed25519.pem.
+..\\SurvivalAI-phi4\\.signing\\offlined_addons_ed25519.pem. If the key has a passphrase it is
+asked for (or read from OFFLINED_SIGNING_PASSPHRASE). The backup key (see docs/MAINTAINING.md)
+works too.
+Withdrawn-for-safety packages: list them in tools/revoked.json; they go into the catalogue's
+"revoked" list and Offlined refuses to install them.
 
 Licence: MIT (see LICENSE).
 """
@@ -57,9 +61,17 @@ def load_key(path: str | None):
     cands += DEFAULT_KEYS
     for c in cands:
         if c.is_file():
-            key = serialization.load_pem_private_key(c.read_bytes(), password=None)
+            raw = c.read_bytes()
+            try:
+                key = serialization.load_pem_private_key(raw, password=None)
+            except TypeError:   # tiene contraseña
+                pw = os.environ.get("OFFLINED_SIGNING_PASSPHRASE")
+                if pw is None:
+                    import getpass
+                    pw = getpass.getpass(f"Passphrase for {c.name}: ")
+                key = serialization.load_pem_private_key(raw, password=pw.encode("utf-8"))
             pub = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
-            if base64.b64encode(pub).decode() != K.PUBLIC_KEY_B64:
+            if base64.b64encode(pub).decode() not in K.PUBLIC_KEYS:
                 sys.exit(f"ERROR: {c} is not Offlined's addon key (its public key does not match)")
             return key
     sys.exit("ERROR: signing key not found (use --key or OFFLINED_SIGNING_KEY)")
@@ -70,11 +82,13 @@ def verify_zip(data: bytes) -> bool:
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         files = {n: zf.read(n) for n in zf.namelist() if not n.endswith("/")}
     sig = base64.b64decode(json.loads(files[K.SIG_FILE])["sig"])
-    try:
-        Ed25519PublicKey.from_public_bytes(base64.b64decode(K.PUBLIC_KEY_B64)).verify(sig, K.payload_entries(files))
-        return True
-    except Exception:  # noqa: BLE001
-        return False
+    for pub in K.PUBLIC_KEYS:
+        try:
+            Ed25519PublicKey.from_public_bytes(base64.b64decode(pub)).verify(sig, K.payload_entries(files))
+            return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
 
 
 def next_tag() -> str:
@@ -110,7 +124,7 @@ def jellyfin_pin(key) -> dict | None:
     payload = PIN_PREFIX + json.dumps(builds, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     sig = key.sign(payload)
-    Ed25519PublicKey.from_public_bytes(base64.b64decode(K.PUBLIC_KEY_B64)).verify(sig, payload)
+    key.public_key().verify(sig, payload)
     return {"builds": builds, "sig": base64.b64encode(sig).decode()}
 
 
@@ -183,6 +197,13 @@ def main() -> int:
     pin = jellyfin_pin(key)
     if pin:
         catalog["jellyfin"] = pin
+    # Retirados por seguridad: [{"id", "version"?, "payload_sha256"?, "reason"?}]
+    revoked_file = K.ROOT / "tools" / "revoked.json"
+    if revoked_file.is_file():
+        revoked = json.loads(revoked_file.read_text("utf-8"))
+        if not isinstance(revoked, list) or not all(isinstance(r, dict) and r.get("id") for r in revoked):
+            sys.exit("ERROR: tools/revoked.json must be a list of {id, version?, payload_sha256?, reason?}")
+        catalog["revoked"] = revoked
     text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
     (DIST / "catalog.json").write_text(text, encoding="utf-8", newline="\n")
     print(f"\ncatalog: {len(entries)} addons → dist/catalog.json ({tag})")

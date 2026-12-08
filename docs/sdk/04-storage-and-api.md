@@ -25,10 +25,17 @@ await fetch(`/api/addons/${ID}/storage`, {
 | `GET /api/addons/<id>/storage` | `{"data": {...}}`, an empty object if nothing was saved. |
 | `POST /api/addons/<id>/storage` | Body `{"data": {...}}`. Replaces the whole object. |
 
-It is saved in `Offlined Data/Addons/installed/<id>/data/storage.json`, inside the user's Offlined data.
+Each Offlined user profile has its own copy: `Offlined Data/Users/<user>/Addons/<id>/storage.json` (since
+Offlined 4, December 2026; before, it was one file per addon for the whole family in
+`Addons/installed/<id>/data/storage.json`, and Offlined moves that old file into each profile the first time).
+Your panel always reads and writes the copy of the profile that is signed in, so you do not need to separate users
+yourself. If you already keep a `users: {<id>: …}` map inside your object, it keeps working: each file simply
+contains only that user. Offlined also keeps the previous version (`.bak`) and one daily copy for a week, and
+restores the file by itself if it is ever damaged.
 
-- **Updates keep it.** When the user installs a newer version of your addon, the `data/` folder is kept.
-- **Uninstalling deletes it.** Removing the addon removes its folder, data included.
+- **Updates keep it.** When the user installs a newer version of your addon, the data is kept.
+- **Uninstalling asks.** When the user removes the addon, Offlined asks whether to delete its data too. If they
+  keep it, it comes back when the addon is reinstalled, and they can delete it later in *Free up space*.
 - Keep it reasonable: it is one file, read and written whole. For a few hundred kilobytes it is perfect; for
   many megabytes, think again about what you need to keep.
 - Write a `version` inside your object if its shape may change, so a future version of your addon can convert

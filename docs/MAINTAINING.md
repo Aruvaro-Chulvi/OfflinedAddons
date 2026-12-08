@@ -11,6 +11,23 @@ For the maintainer: how an approved addon gets into Offlined.
   `..\SurvivalAI-phi4\.signing\`; otherwise pass `--key PATH` or set `OFFLINED_SIGNING_KEY`. **Never** commit it,
   upload it to GitHub (not even as an Actions secret) or send it to anyone: whoever has it can sign addons as
   Offlined. Keep a backup outside this computer.
+- **Passphrase.** The key can (and should) have a passphrase: `python scripts\protect_signing_key.py` in the
+  Offlined repository adds one; `tools/publish.py` then asks for it (or reads `OFFLINED_SIGNING_PASSPHRASE`).
+- **Backup key.** Offlined (from 4.0.x, December 2026) also accepts signatures made with a second, backup key
+  (`PUBLIC_KEYS` in `backend/addon_sign.py` and `tools/addonkit.py`). Keep it on a USB drive, never on this computer.
+  If the main key is lost or stolen, publish with `--key <path to the backup .pem>`. Older Offlined versions only know
+  the main key.
+
+## Withdrawing a package for safety
+
+If a signed addon turns out to be harmful, list it in `tools/revoked.json` and publish a new catalogue:
+
+```json
+[{"id": "some-addon", "version": "1.2.0", "reason": "deletes files"}]
+```
+
+Without `version`, every version of that id is withdrawn; `payload_sha256` (the hash of the signed file list)
+withdraws one exact package. Offlined refuses to install it and warns users who have that version installed.
 
 ## Approving a pull request
 

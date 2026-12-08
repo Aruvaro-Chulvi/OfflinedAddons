@@ -36,6 +36,9 @@ REPO_URL = f"https://github.com/{REPO}"
 # Offlined's public key for addon signatures (the private key never leaves the
 # maintainer's computer). Same value as PUBLIC_KEY_B64 in Offlined.
 PUBLIC_KEY_B64 = "13RbPjlJPu7T0VNjci2128gD/SVbHtw6nZMktYVU9C4="
+# Desde Offlined 4.0.x (diciembre 2026) la app acepta también la clave de RESERVA
+# (guardada fuera del ordenador). Mismo orden que PUBLIC_KEYS en addon_sign.py.
+PUBLIC_KEYS = [PUBLIC_KEY_B64, "I7mXxMhlwjnsxgWtyZV4cbZjiwzgxVAEMNL4B0wSEuk="]
 SIG_FILE = "offlined-signature.json"
 
 LANGS = ("en", "es", "fr", "pt", "it", "de", "zh", "hi", "ar", "ru")

@@ -11,6 +11,23 @@ Para el mantenedor: cómo entra en Offlined un addon aprobado.
   `..\SurvivalAI-phi4\.signing\`; si no, pasa `--key RUTA` o define `OFFLINED_SIGNING_KEY`. **Nunca** la subas a un
   commit, ni a GitHub (ni siquiera como secreto de Actions), ni se la envíes a nadie: quien la tenga puede firmar addons
   como si fuera Offlined. Guarda una copia de seguridad fuera de este ordenador.
+- **Contraseña.** La clave puede (y debe) tener contraseña: `python scripts\protect_signing_key.py` en el repositorio
+  de Offlined se la pone; después `tools/publish.py` la pide (o la lee de `OFFLINED_SIGNING_PASSPHRASE`).
+- **Clave de reserva.** Offlined (desde la 4.0.x, diciembre de 2026) acepta también las firmas de una segunda clave de
+  reserva (`PUBLIC_KEYS` en `backend/addon_sign.py` y `tools/addonkit.py`). Guárdala en un USB, nunca en este
+  ordenador. Si la principal se pierde o la roban, publica con `--key <ruta al .pem de reserva>`. Las versiones
+  anteriores de Offlined solo conocen la principal.
+
+## Retirar un paquete por seguridad
+
+Si un addon firmado resulta dañino, añádelo a `tools/revoked.json` y publica un catálogo nuevo:
+
+```json
+[{"id": "algun-addon", "version": "1.2.0", "reason": "borra archivos"}]
+```
+
+Sin `version` se retiran todas las versiones de ese id; `payload_sha256` (la huella de la lista de archivos firmada)
+retira un paquete exacto. Offlined se niega a instalarlo y avisa a quien tenga esa versión instalada.
 
 ## Aprobar una pull request
 

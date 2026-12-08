@@ -25,10 +25,16 @@ await fetch(`/api/addons/${ID}/storage`, {
 | `GET /api/addons/<id>/storage` | `{"data": {...}}`, un objeto vacío si no se guardó nada. |
 | `POST /api/addons/<id>/storage` | Cuerpo `{"data": {...}}`. Sustituye el objeto entero. |
 
-Se guarda en `Offlined Data/Addons/installed/<id>/data/storage.json`, dentro de los datos de Offlined del usuario.
+Cada perfil de usuario de Offlined tiene su propia copia: `Offlined Data/Users/<usuario>/Addons/<id>/storage.json`
+(desde Offlined 4, diciembre de 2026; antes era un archivo por addon para toda la familia en
+`Addons/installed/<id>/data/storage.json`, y Offlined lo reparte entre los perfiles la primera vez). Tu panel lee y
+escribe siempre la copia del perfil que está dentro, así que no tienes que separar usuarios tú. Si ya guardas un mapa
+`users: {<id>: …}` dentro de tu objeto, sigue funcionando: cada archivo contiene solo ese usuario. Offlined guarda
+además la versión anterior (`.bak`) y una copia diaria durante una semana, y recupera el archivo solo si se daña.
 
-- **Las actualizaciones lo conservan.** Cuando el usuario instala una versión más reciente de tu addon, la carpeta `data/` se mantiene.
-- **Desinstalar lo borra.** Quitar el addon elimina su carpeta, datos incluidos.
+- **Las actualizaciones lo conservan.** Cuando el usuario instala una versión más reciente de tu addon, los datos se mantienen.
+- **Desinstalar pregunta.** Al quitar el addon, Offlined pregunta si eliminar también sus datos. Si se conservan,
+  vuelven al reinstalarlo, y se pueden eliminar más tarde en *Liberar espacio*.
 - Que sea razonable: es un solo archivo, que se lee y se escribe entero. Para unos cientos de kilobytes es perfecto; para
   muchos megabytes, replantéate lo que necesitas guardar.
 - Escribe una `version` dentro de tu objeto si su forma puede cambiar, para que una versión futura de tu addon pueda convertir
