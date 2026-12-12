@@ -56,7 +56,7 @@ El `catalog.json` del repositorio es con el que la comprobación compara las ver
 
 ## Retirar un addon
 
-Borra su carpeta en una pull request (o muévela a `withdrawn/` para mantener visible el historial), haz el merge y publica.
+Borra su carpeta en una pull request (su código sigue en el historial de git), haz el merge y publica.
 Desaparece de *Addons disponibles*; las copias instaladas siguen funcionando.
 
 ## Jellyfin para *Compartir en la red local*
@@ -71,4 +71,4 @@ en *Avanzado* del addon.
 
 `tools/official.json` lista los addons hechos por Offlined; el catálogo los marca como «Oficial». Las apps de
 oficina (hoja de cálculo, notas, pizarra y notas de audio) vienen integradas en Offlined 4 y se retiraron del
-catálogo el 27 de noviembre de 2026; sus últimas versiones como addon están en `withdrawn/`.
+catálogo el 27 de noviembre de 2026; sus últimas versiones como addon están en el historial de git (por ejemplo, en la etiqueta `addons-2026-12-03d`).

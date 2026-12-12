@@ -56,7 +56,7 @@ The committed `catalog.json` is what the check compares versions against, so com
 
 ## Withdrawing an addon
 
-Delete its folder in a pull request (or move it to `withdrawn/` to keep the history visible), merge, publish.
+Delete its folder in a pull request (its code stays in the git history), merge, publish.
 It disappears from *Available addons*; installed copies keep working.
 
 ## Jellyfin for *Share on the local network*
@@ -71,4 +71,4 @@ one: try it with the addon (install, sign in on a TV or phone, folders, PIN, *Re
 
 `tools/official.json` lists the addons made by Offlined; the catalogue marks them «Official». The office apps
 (spreadsheet, notes, whiteboard, audio-notes) are built into Offlined 4 and were withdrawn from the catalogue on
-27 November 2026; their last addon versions are in `withdrawn/`.
+27 November 2026; their last addon versions are in the git history (for example, tag `addons-2026-12-03d`).
