@@ -1,6 +1,6 @@
 # Offlined Addons
 
-*[Leer en español](README.es.md)*
+**English** · [Español](README.es.md)
 
 **Addons for [Offlined](https://www.offlined.org) — new tools for the offline library and workspace, made by
 the community, reviewed and signed before they reach anyone's computer.**
@@ -33,7 +33,8 @@ addon in this repository can be installed from inside Offlined with one click, i
 | 🔭 | **[Learn Astronomy](addons/learn-astronomy/)** | Constellations, stars, planets and Messier objects on an interactive sky, with "Look tonight…" and minigames. | Official |
 
 The office apps (spreadsheet, text documents, whiteboard and audio notes) are built into Offlined 4, so they are no
-longer addons; their last addon versions are kept in [`withdrawn/`](withdrawn/).
+longer addons; their last addon versions are kept in the git history
+([tag `addons-2026-12-03d`](https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/addons-2026-12-03d/withdrawn)).
 
 The full, current list is [`catalog.json`](catalog.json); the signed packages are in the
 [latest release](https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/latest).
@@ -45,7 +46,8 @@ The full, current list is [`catalog.json`](catalog.json); the signed packages ar
 - **Share on the local network 1.0 (new):** the Jellyfin sharing of Offlined 4's Files menu is now an addon.
   Uninstalling it turns Jellyfin off and keeps its settings; installing it again brings everything back as it was.
 - **Escoba and Mus withdrawn for now:** they will come back once they are much improved. Copies already installed
-  keep working; their code is in [`withdrawn/`](withdrawn/).
+  keep working; their code is in the git history
+  ([tag `addons-2026-12-03d`](https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/addons-2026-12-03d/withdrawn)).
 
 ### What's new — 27 November 2026
 
@@ -103,8 +105,19 @@ and marks them «Unverified».
 The tools, documentation and template are under the [MIT licence](LICENSE). Each addon has its own open licence,
 written in its `addon.json` (the official ones are MIT). `catalog.json` is CC0.
 
-Offlined and the Offlined name and logo belong to Álvaro C. Chulvi. This repository is part of the Offlined
-project; see also [WikiClassroom](https://github.com/Aruvaro-Chulvi/WikiClassroom),
-[WikiTrees](https://github.com/Aruvaro-Chulvi/WikiTrees),
-[Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) and
-[Offlined Sea 3D Models](https://github.com/Aruvaro-Chulvi/OfflinedSea3DModels).
+Offlined and the Offlined name and logo belong to Álvaro C. Chulvi.
+
+## Part of the Offlined ecosystem
+
+Offlined is a desktop app fed by several open repositories; the [ecosystem page](https://www.offlined.org/en/ecosystem/) shows how they fit together.
+
+- [Offlined](https://github.com/Aruvaro-Chulvi/OFFLINED) — the desktop app itself (README and issues).
+- [Offlined Addons](https://github.com/Aruvaro-Chulvi/OfflinedAddons) (this repository) — add-ons and their SDK, for the app's **Addons** menu.
+- [Offlined Guided Tours](https://github.com/Aruvaro-Chulvi/OfflinedTours) — guided tours for **Wiki Flight**.
+- [Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) — 3D landmarks for **Wiki Flight**.
+- [Offlined Sea 3D Models](https://github.com/Aruvaro-Chulvi/OfflinedSea3DModels) — 3D shipwrecks and reefs for **Wiki Submarine**.
+- [Offlined Sea Charts](https://github.com/Aruvaro-Chulvi/OfflinedSeaCharts) — OpenStreetMap lighthouses, buoys and beacons for **Seas and Oceans**.
+- [Offlined Seafloor](https://github.com/Aruvaro-Chulvi/OfflinedSeafloor) — GEBCO seafloor relief for **Seas and Oceans**.
+- [WikiClassroom](https://github.com/Aruvaro-Chulvi/OfflinedWikiClassroom) — interactive school courses for **WikiClassroom** (*WikiAula* in the Spanish app).
+- [WikiTrees](https://github.com/Aruvaro-Chulvi/OfflinedWikiTrees) — Wikipedia topic trees for **WikiTrees** (*WikiÁrboles* in the Spanish app).
+- [offlined.org](https://www.offlined.org/) — the website: downloads, guides and news.

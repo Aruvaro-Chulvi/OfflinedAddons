@@ -1,6 +1,6 @@
 # Offlined Addons
 
-*[Read in English](README.md)*
+[English](README.md) · **Español**
 
 **Addons para [Offlined](https://www.offlined.org): herramientas nuevas para la biblioteca y el espacio de trabajo sin conexión, hechas por la
 comunidad, revisadas y firmadas antes de llegar al ordenador de nadie.**
@@ -33,7 +33,8 @@ menú **Addons**. Todos los addons de este repositorio se pueden instalar desde 
 | 🔭 | **[Aprende Astronomía](addons/learn-astronomy/)** | Constelaciones, estrellas, planetas y objetos Messier en un cielo interactivo, con «Esta noche mira…» y minijuegos. | Oficial |
 
 Las apps de oficina (hoja de cálculo, documentos de texto, pizarra y notas de audio) vienen integradas en Offlined 4,
-así que ya no son addons; sus últimas versiones como addon se conservan en [`withdrawn/`](withdrawn/).
+así que ya no son addons; sus últimas versiones como addon se conservan en el historial de git
+([etiqueta `addons-2026-12-03d`](https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/addons-2026-12-03d/withdrawn)).
 
 La lista completa y actualizada está en [`catalog.json`](catalog.json); los paquetes firmados están en la
 [última versión publicada](https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/latest).
@@ -45,7 +46,8 @@ La lista completa y actualizada está en [`catalog.json`](catalog.json); los paq
 - **Compartir en la red local 1.0 (nuevo):** compartir con Jellyfin, del menú Archivos de Offlined 4, pasa a ser un
   addon. Desinstalarlo apaga Jellyfin y guarda su configuración; al volver a instalarlo, todo sigue como estaba.
 - **Escoba y Mus, retirados por ahora:** volverán cuando estén mucho más mejorados. Las copias ya instaladas siguen
-  funcionando; su código está en [`withdrawn/`](withdrawn/).
+  funcionando; su código está en el historial de git
+  ([etiqueta `addons-2026-12-03d`](https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/addons-2026-12-03d/withdrawn)).
 
 ### Novedades del 27 de noviembre de 2026
 
@@ -103,8 +105,19 @@ tras mostrar un aviso y los marca como «No verificado».
 Las herramientas, la documentación y la plantilla están bajo la [licencia MIT](LICENSE). Cada addon tiene su propia
 licencia abierta, indicada en su `addon.json` (los oficiales son MIT). `catalog.json` es CC0.
 
-Offlined, y el nombre y el logotipo de Offlined, pertenecen a Álvaro C. Chulvi. Este repositorio forma parte del proyecto
-Offlined; mira también [WikiClassroom](https://github.com/Aruvaro-Chulvi/WikiClassroom),
-[WikiTrees](https://github.com/Aruvaro-Chulvi/WikiTrees),
-[Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) y
-[Offlined Sea 3D Models](https://github.com/Aruvaro-Chulvi/OfflinedSea3DModels).
+Offlined, y el nombre y el logotipo de Offlined, pertenecen a Álvaro C. Chulvi.
+
+## Parte del ecosistema Offlined
+
+Offlined es una app de escritorio que se nutre de varios repositorios abiertos; la [página del ecosistema](https://www.offlined.org/es/ecosistema/) muestra cómo encajan.
+
+- [Offlined](https://github.com/Aruvaro-Chulvi/OFFLINED) — la propia app de escritorio (README y avisos de problemas).
+- [Offlined Addons](https://github.com/Aruvaro-Chulvi/OfflinedAddons) (este repositorio) — addons y su SDK, para el menú **Addons** de la app.
+- [Offlined Guided Tours](https://github.com/Aruvaro-Chulvi/OfflinedTours) — tours guiados para **Wiki Flight**.
+- [Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) — monumentos en 3D para **Wiki Flight**.
+- [Offlined Sea 3D Models](https://github.com/Aruvaro-Chulvi/OfflinedSea3DModels) — pecios y arrecifes en 3D para **Wiki Submarino**.
+- [Offlined Sea Charts](https://github.com/Aruvaro-Chulvi/OfflinedSeaCharts) — faros, boyas y balizas de OpenStreetMap para **Mares y Océanos**.
+- [Offlined Seafloor](https://github.com/Aruvaro-Chulvi/OfflinedSeafloor) — relieve del fondo marino de GEBCO para **Mares y Océanos**.
+- [WikiClassroom](https://github.com/Aruvaro-Chulvi/OfflinedWikiClassroom) — cursos escolares interactivos para **WikiAula**.
+- [WikiTrees](https://github.com/Aruvaro-Chulvi/OfflinedWikiTrees) — árboles de temas de Wikipedia para **WikiÁrboles**.
+- [offlined.org](https://www.offlined.org/) — la web: descargas, guías y novedades.
