@@ -144,6 +144,7 @@
     renderAll();
     save();
     closeDrawer();
+    MENU.hide();
   }
   function derive() {
     nb = E.neighbours(G.R, G.C);
@@ -526,7 +527,7 @@
     setTimeout(() => { if (G === won) openDlg('winDlg'); }, Math.max(500, wave - 150));
   }
   $('winAgain').onclick = () => { closeDlg('winDlg'); newGame(G.level); };
-  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); MENU.open('new'); };
   $('winClose').onclick = () => closeDlg('winDlg');
 
   // Pointer: click opens, right click / long press / flag mode puts a flag.
@@ -723,6 +724,21 @@
     else if (k === 'p' || (k === ' ' && !e.target.closest('button, input, select, textarea'))) { e.preventDefault(); if (G && !G.over) setPause(!paused); }
   });
 
+  // ── Menú Classic Games (menu.js): portada, nueva partida, estadísticas, ajustes y cómo se juega ─────────
+  const MENU = window.ClassicMenu;
+  function mountMenu() {
+    MENU.mount({
+      lang, t, infoId: 'infoLvl', startBtn: '#genBtn', cols: 4, keys: t('keysHowto'),
+      levels: t('lv').map((name, i) => { const c = E.LEVELS[i + 1]; return { name, art: MENU.ART.grid(c.R, c.C), sub: c.C + '×' + c.R, desc: t('minesN', { n: c.mines }) }; }),
+      now: [{ node: document.querySelector('.sw[data-k=noGuess]').closest('.opt') }],
+      saved: () => (started() && !G.over ? [lvName(G.level), fmtTime(G.time), $('infoPct').textContent].join(' · ') : ''),
+      stats: () => ({ head: [t('played'), t('won'), t('winRate'), t('best'), t('avg')],
+        rows: t('lv').map((_, i) => { const s = statsOf(i + 1); return [s.played, s.won, s.played ? Math.round((s.won / s.played) * 100) + ' %' : t('empty'), hasBest(s) ? fmtTime(s.best) : t('empty'), s.cleanWon ? fmtTime(s.cleanTotal / s.cleanWon) : t('empty')]; }) }),
+      pause: () => { cancelGen(); hideToast(); clearHint(); setPause(true); },
+      resume: () => { setPause(false); focusCursor(); },
+    });
+  }
+
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   async function init() {
     applyTexts();
@@ -740,7 +756,9 @@
       G = saved; derive();
       uiLevel = statLevel = G.level;
       buildBoard(); renderAll();
-    } else newGame(uiLevel);
+    } else { renderLevels(); renderStats(); renderSettings(); renderTools(); } // sin partida a medias: se elige en el menú
+    mountMenu();
+    MENU.open();
   }
   init();
 })();

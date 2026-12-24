@@ -1,25 +1,25 @@
 {
   "id": "chess",
-  "name": "Chess",
-  "version": "1.2.1",
+  "name": "Classic Games Chess",
+  "version": "1.3.0",
   "author": "Álvaro C. Chulvi",
   "description": "Play chess against the computer, with four levels from beginner to master, an optional clock, hints and our own chess engine.",
   "icon": "♟️",
   "license": "MIT",
   "category": "games",
-  "min_offlined": "3.0.0",
+  "min_offlined": "4.0.0",
   "permissions": [],
   "name_i18n": {
-    "en": "Chess",
-    "es": "Ajedrez",
-    "fr": "Échecs",
-    "pt": "Xadrez",
-    "it": "Scacchi",
-    "de": "Schach",
-    "zh": "国际象棋",
-    "hi": "शतरंज",
-    "ar": "شطرنج",
-    "ru": "Шахматы"
+    "en": "Classic Games Chess",
+    "es": "Classic Games Ajedrez",
+    "fr": "Classic Games Échecs",
+    "pt": "Classic Games Xadrez",
+    "it": "Classic Games Scacchi",
+    "de": "Classic Games Schach",
+    "zh": "Classic Games 国际象棋",
+    "hi": "Classic Games शतरंज",
+    "ar": "Classic Games شطرنج",
+    "ru": "Classic Games Шахматы"
   },
   "description_i18n": {
     "en": "Play chess against the computer, with four levels from beginner to master, an optional clock, hints and our own chess engine.",
@@ -32,5 +32,18 @@
     "hi": "कंप्यूटर के ख़िलाफ़ शतरंज खेलें — शुरुआती से मास्टर तक चार स्तर, वैकल्पिक घड़ी, संकेत और हमारा अपना शतरंज इंजन।",
     "ar": "العب الشطرنج ضد الحاسوب بأربعة مستويات من المبتدئ إلى الأستاذ، مع ساعة اختيارية وتلميحات ومحرك شطرنج خاص بنا.",
     "ru": "Играйте в шахматы с компьютером: четыре уровня от новичка до мастера, часы по желанию, подсказки и собственный шахматный движок."
+  },
+  "menu_description": "Chess against the computer",
+  "menu_description_i18n": {
+    "en": "Chess against the computer",
+    "es": "Ajedrez contra el ordenador",
+    "fr": "Échecs contre l'ordinateur",
+    "pt": "Xadrez contra o computador",
+    "it": "Scacchi contro il computer",
+    "de": "Schach gegen den Computer",
+    "zh": "与电脑下国际象棋",
+    "hi": "कंप्यूटर के ख़िलाफ़ शतरंज",
+    "ar": "شطرنج ضد الحاسوب",
+    "ru": "Шахматы против компьютера"
   }
 }

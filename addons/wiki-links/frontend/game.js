@@ -1,8 +1,7 @@
-/* ─────────────────────────────────── 🏁 WIKIRACE ───────────────────────────────────
+/* ─────────────────────────────────── 🏁 EDU GAMES WIKI LINKS ───────────────────────────────────
    Llegar de un artículo de Wikipedia a otro usando SOLO sus enlaces.
-   Addon de Offlined (antes venía dentro de la app, en WikiJuegos). Misma
-   estructura que los addons Aprende: panel lateral (jugador, cifras, Jugar/Progreso/Historial)
-   y el juego a la derecha.
+   Addon de Offlined (antes venía dentro de la app, en WikiJuegos). Pantallas
+   con el estilo Arcade Flow / Edu Games (portada ilustrada, paneles oscuros, pantalla completa).
 
    - Modos: Contrarreloj (récord = menos tiempo), Mínimos saltos (récord =
      menos saltos) y Partida libre (el jugador elige salida y llegada).
@@ -16,7 +15,7 @@
      artículo anterior y cuenta como un salto. Se puede ver un resumen del
      artículo de llegada y buscar texto dentro del artículo (Ctrl+F).
    - Progreso en /api/learn/race/storage (mismo formato y niveles que los
-     juegos de Aprende): XP, racha, récords por modo y dificultad, logros e
+     juegos de Aprende): XP, racha, récords por modo, logros e
      historial de las últimas partidas.
 
    Lo que antes tomaba de la app (BASE_URL, state, toast, showConfirmDialog,
@@ -28,30 +27,30 @@
 // ── Textos ────────────────────────────────────────────────────────────────
 const WR_I18N = {
   es: {
+    menuBack: "Volver", full: "Pantalla completa", fullOff: "Quitar pantalla completa",
     tagline: "Llega de un artículo de Wikipedia a otro usando solo sus enlaces.",
     modeTimed: "Contrarreloj", modeTimedDesc: "Llega cuanto antes.",
     modeHops: "Mínimos saltos", modeHopsDesc: "Llega con los menos clics posibles.",
     modeFree: "Partida libre", modeFreeDesc: "Tú eliges la salida y la llegada.",
-    diff1: "Fácil", diff2: "Medio", diff3: "Difícil",
     from: "Salida", to: "Llegada", fromPh: "Artículo de salida…", toPh: "Artículo de llegada…",
     start: "Empezar", preparing: "Preparando la partida…",
     noWiki: "Wiki Links necesita la Wikipedia descargada en tu idioma.",
-    noPair: "No hay suficientes artículos de esta dificultad en tu Wikipedia. Prueba otra.",
+    noPair: "No hay suficientes artículos de la lista en tu Wikipedia. Prueba la partida libre.",
     pickBoth: "Elige el artículo de salida y el de llegada.", samePick: "La salida y la llegada tienen que ser artículos distintos.",
     notFound: "No se encuentra «{t}» en tu Wikipedia.",
     ambiguous: "«{t}» es una página de desambiguación: elige un artículo más concreto de la lista.",
     rules: "Solo valen los enlaces del artículo: no hay buscador. «Atrás» cuenta como un salto.",
     hops: "Saltos", backTip: "Volver al artículo anterior (cuenta como un salto)",
-    target: "Ver llegada", targetTip: "Resumen del artículo al que tienes que llegar",
+    targetTip: "Resumen del artículo al que tienes que llegar",
     find: "Buscar", findTip: "Buscar en este artículo (Ctrl+F)", findPh: "Buscar en este artículo…", findNone: "Sin resultados",
     giveUp: "Rendirse", giveUpTitle: "¿Rendirse?", giveUpMsg: "Esta partida no contará para tus récords.",
-    giveUpYes: "Rendirme", 
+    giveUpYes: "Rendirme",
     onlyArticles: "En Wiki Links solo cuentan los enlaces a otros artículos.",
     win: "¡Has llegado!", lost: "Partida abandonada", yourPath: "Tu camino",
     newRecord: "¡Nuevo récord!", again: "Otra partida", rematch: "Repetir esta partida",
-    readTarget: "Leer «{t}»", 
+    readTarget: "Leer «{t}»",
     records: "Récords",
-    unlocked: "¡Logro conseguido!", 
+    unlocked: "¡Logro conseguido!",
     resetBtn: "Borrar progreso", resetTitle: "¿Borrar tu progreso de Wiki Links?", resetMsg: "Se borran tu nivel, XP, récords, logros e historial de partidas. No se puede deshacer.", resetDone: "Progreso de Wiki Links borrado.",
     achFirst: "Primera llegada", achFirstD: "Termina tu primera partida.",
     achHops3: "Puntería", achHops3D: "Llega en 3 saltos o menos.",
@@ -64,38 +63,38 @@ const WR_I18N = {
     player: "Jugador", tabProgress: "Progreso",
     levelN: "Nivel {n}", xpTotal: "{n} XP", xpNext: "{n} XP · faltan {m} para subir",
     statStreak: "días seguidos", modeTitle: "Modo de juego", bestStreak: "mejor racha de días",
-    tabHistory: "Historial", statWins: "llegadas", statAchs: "logros",
-    statRaces: "partidas", recordHint: "Tu récord en esta dificultad: {v}", historyEmpty: "Aún no has jugado ninguna partida.",
+    tabHistory: "Historial", statWins: "llegadas",
+    statRaces: "partidas", historyEmpty: "Aún no has jugado ninguna partida.",
     howTo: "Cómo se juega", step1: "Te damos un artículo de salida y uno de llegada.", step2: "Avanza pulsando los enlaces de cada artículo: no hay buscador.",
     step3: "Llega a la meta en el menor tiempo o con los menos saltos posibles.", rank1: "Curioso", rank2: "Lector",
     rank3: "Navegante", rank4: "Rastreador", rank5: "Erudito",
     rank6: "Enciclopedista",
   },
   en: {
+    menuBack: "Back", full: "Full screen", fullOff: "Exit full screen",
     tagline: "Get from one Wikipedia article to another using only its links.",
     modeTimed: "Against the clock", modeTimedDesc: "Get there as fast as you can.",
     modeHops: "Fewest hops", modeHopsDesc: "Get there in as few clicks as possible.",
     modeFree: "Free game", modeFreeDesc: "You choose the start and the finish.",
-    diff1: "Easy", diff2: "Medium", diff3: "Hard",
     from: "Start", to: "Finish", fromPh: "Start article…", toPh: "Finish article…",
     start: "Start", preparing: "Getting the game ready…",
     noWiki: "Wiki Links needs Wikipedia downloaded in your language.",
-    noPair: "There aren't enough articles of this difficulty in your Wikipedia. Try another one.",
+    noPair: "There aren't enough articles from the list in your Wikipedia. Try a free game.",
     pickBoth: "Choose the start and the finish article.", samePick: "The start and the finish must be different articles.",
     notFound: "“{t}” isn't in your Wikipedia.",
     ambiguous: "“{t}” is a disambiguation page: choose a more specific article from the list.",
     rules: "Only the article's links count: there's no search. “Back” counts as a hop.",
     hops: "Hops", backTip: "Go back to the previous article (counts as a hop)",
-    target: "See finish", targetTip: "Summary of the article you have to reach",
+    targetTip: "Summary of the article you have to reach",
     find: "Find", findTip: "Find in this article (Ctrl+F)", findPh: "Find in this article…", findNone: "No results",
     giveUp: "Give up", giveUpTitle: "Give up?", giveUpMsg: "This game won't count towards your records.",
-    giveUpYes: "Give up", 
+    giveUpYes: "Give up",
     onlyArticles: "In Wiki Links only links to other articles count.",
     win: "You made it!", lost: "Game abandoned", yourPath: "Your path",
     newRecord: "New record!", again: "Another game", rematch: "Replay this game",
-    readTarget: "Read “{t}”", 
+    readTarget: "Read “{t}”",
     records: "Records",
-    unlocked: "Achievement unlocked!", 
+    unlocked: "Achievement unlocked!",
     resetBtn: "Reset progress", resetTitle: "Reset your Wiki Links progress?", resetMsg: "Your level, XP, records, achievements and game history will be deleted. This can't be undone.", resetDone: "Wiki Links progress reset.",
     achFirst: "First finish", achFirstD: "Finish your first game.",
     achHops3: "Sharpshooter", achHops3D: "Finish in 3 hops or fewer.",
@@ -108,38 +107,38 @@ const WR_I18N = {
     player: "Player", tabProgress: "Progress",
     levelN: "Level {n}", xpTotal: "{n} XP", xpNext: "{n} XP · {m} to next level",
     statStreak: "day streak", modeTitle: "Game mode", bestStreak: "best day streak",
-    tabHistory: "History", statWins: "finishes", statAchs: "achievements",
-    statRaces: "games", recordHint: "Your record at this difficulty: {v}", historyEmpty: "You haven't played any games yet.",
+    tabHistory: "History", statWins: "finishes",
+    statRaces: "games", historyEmpty: "You haven't played any games yet.",
     howTo: "How to play", step1: "You get a start article and a finish article.", step2: "Move on by clicking the links in each article: there's no search.",
     step3: "Reach the finish in the shortest time or with the fewest hops.", rank1: "Curious", rank2: "Reader",
     rank3: "Navigator", rank4: "Tracker", rank5: "Scholar",
     rank6: "Encyclopedist",
   },
   fr: {
+    menuBack: "Retour", full: "Plein écran", fullOff: "Quitter le plein écran",
     tagline: "Allez d’un article de Wikipédia à un autre en n’utilisant que ses liens.",
     modeTimed: "Contre-la-montre", modeTimedDesc: "Arrivez le plus vite possible.",
     modeHops: "Moins de sauts", modeHopsDesc: "Arrivez en un minimum de clics.",
     modeFree: "Partie libre", modeFreeDesc: "Vous choisissez le départ et l’arrivée.",
-    diff1: "Facile", diff2: "Moyen", diff3: "Difficile",
     from: "Départ", to: "Arrivée", fromPh: "Article de départ…", toPh: "Article d’arrivée…",
     start: "Commencer", preparing: "Préparation de la partie…",
     noWiki: "Wiki Links a besoin de Wikipédia téléchargée dans votre langue.",
-    noPair: "Pas assez d’articles de cette difficulté dans votre Wikipédia. Essayez-en une autre.",
+    noPair: "Pas assez d’articles de la liste dans votre Wikipédia. Essayez la partie libre.",
     pickBoth: "Choisissez l’article de départ et celui d’arrivée.", samePick: "Le départ et l’arrivée doivent être deux articles différents.",
     notFound: "« {t} » n’est pas dans votre Wikipédia.",
     ambiguous: "« {t} » est une page d’homonymie : choisissez un article plus précis dans la liste.",
     rules: "Seuls les liens de l’article comptent : pas de recherche. « Retour » compte comme un saut.",
     hops: "Sauts", backTip: "Revenir à l’article précédent (compte comme un saut)",
-    target: "Voir l’arrivée", targetTip: "Résumé de l’article à atteindre",
+    targetTip: "Résumé de l’article à atteindre",
     find: "Chercher", findTip: "Chercher dans cet article (Ctrl+F)", findPh: "Chercher dans cet article…", findNone: "Aucun résultat",
     giveUp: "Abandonner", giveUpTitle: "Abandonner ?", giveUpMsg: "Cette partie ne comptera pas pour vos records.",
-    giveUpYes: "Abandonner", 
+    giveUpYes: "Abandonner",
     onlyArticles: "Dans Wiki Links, seuls les liens vers d’autres articles comptent.",
     win: "Vous êtes arrivé !", lost: "Partie abandonnée", yourPath: "Votre chemin",
     newRecord: "Nouveau record !", again: "Une autre partie", rematch: "Rejouer cette partie",
-    readTarget: "Lire « {t} »", 
+    readTarget: "Lire « {t} »",
     records: "Records",
-    unlocked: "Succès débloqué !", 
+    unlocked: "Succès débloqué !",
     resetBtn: "Effacer la progression", resetTitle: "Effacer votre progression Wiki Links ?", resetMsg: "Votre niveau, vos XP, records, succès et l’historique des parties seront supprimés. Action irréversible.", resetDone: "Progression Wiki Links effacée.",
     achFirst: "Première arrivée", achFirstD: "Terminez votre première partie.",
     achHops3: "Précision", achHops3D: "Arrivez en 3 sauts ou moins.",
@@ -152,38 +151,38 @@ const WR_I18N = {
     player: "Joueur", tabProgress: "Progrès",
     levelN: "Niveau {n}", xpTotal: "{n} XP", xpNext: "{n} XP · encore {m} pour monter",
     statStreak: "jours d'affilée", modeTitle: "Mode de jeu", bestStreak: "meilleure série de jours",
-    tabHistory: "Historique", statWins: "arrivées", statAchs: "succès",
-    statRaces: "parties", recordHint: "Votre record dans cette difficulté : {v}", historyEmpty: "Vous n’avez encore joué aucune partie.",
+    tabHistory: "Historique", statWins: "arrivées",
+    statRaces: "parties", historyEmpty: "Vous n’avez encore joué aucune partie.",
     howTo: "Comment jouer", step1: "Vous recevez un article de départ et un article d’arrivée.", step2: "Avancez en cliquant sur les liens de chaque article : pas de recherche.",
     step3: "Atteignez l’arrivée le plus vite possible ou en un minimum de sauts.", rank1: "Curieux", rank2: "Lecteur",
     rank3: "Navigateur", rank4: "Pisteur", rank5: "Érudit",
     rank6: "Encyclopédiste",
   },
   pt: {
+    menuBack: "Voltar", full: "Ecrã inteiro", fullOff: "Sair do ecrã inteiro",
     tagline: "Chegue de um artigo da Wikipédia a outro usando só as suas ligações.",
     modeTimed: "Contrarrelógio", modeTimedDesc: "Chegue o mais depressa possível.",
     modeHops: "Menos saltos", modeHopsDesc: "Chegue com o menor número de cliques.",
     modeFree: "Jogo livre", modeFreeDesc: "Escolhe o artigo de partida e o de chegada.",
-    diff1: "Fácil", diff2: "Médio", diff3: "Difícil",
     from: "Partida", to: "Chegada", fromPh: "Artigo de partida…", toPh: "Artigo de chegada…",
     start: "Começar", preparing: "A preparar o jogo…",
     noWiki: "O Wiki Links precisa da Wikipédia transferida no seu idioma.",
-    noPair: "Não há artigos suficientes desta dificuldade na sua Wikipédia. Experimente outra.",
+    noPair: "Não há artigos suficientes da lista na sua Wikipédia. Experimente o jogo livre.",
     pickBoth: "Escolha o artigo de partida e o de chegada.", samePick: "A partida e a chegada têm de ser artigos diferentes.",
     notFound: "«{t}» não está na sua Wikipédia.",
     ambiguous: "«{t}» é uma página de desambiguação: escolha um artigo mais concreto da lista.",
     rules: "Só valem as ligações do artigo: não há pesquisa. «Voltar» conta como um salto.",
     hops: "Saltos", backTip: "Voltar ao artigo anterior (conta como um salto)",
-    target: "Ver chegada", targetTip: "Resumo do artigo a que tem de chegar",
+    targetTip: "Resumo do artigo a que tem de chegar",
     find: "Procurar", findTip: "Procurar neste artigo (Ctrl+F)", findPh: "Procurar neste artigo…", findNone: "Sem resultados",
     giveUp: "Desistir", giveUpTitle: "Desistir?", giveUpMsg: "Este jogo não contará para os seus recordes.",
-    giveUpYes: "Desistir", 
+    giveUpYes: "Desistir",
     onlyArticles: "No Wiki Links só contam as ligações a outros artigos.",
     win: "Chegou!", lost: "Jogo abandonado", yourPath: "O seu caminho",
     newRecord: "Novo recorde!", again: "Outro jogo", rematch: "Repetir este jogo",
-    readTarget: "Ler «{t}»", 
+    readTarget: "Ler «{t}»",
     records: "Recordes",
-    unlocked: "Conquista desbloqueada!", 
+    unlocked: "Conquista desbloqueada!",
     resetBtn: "Apagar progresso", resetTitle: "Apagar o seu progresso no Wiki Links?", resetMsg: "O seu nível, XP, recordes, conquistas e histórico de jogos serão apagados. Não é possível desfazer.", resetDone: "Progresso do Wiki Links apagado.",
     achFirst: "Primeira chegada", achFirstD: "Termine o seu primeiro jogo.",
     achHops3: "Pontaria", achHops3D: "Chegue em 3 saltos ou menos.",
@@ -196,38 +195,38 @@ const WR_I18N = {
     player: "Jogador", tabProgress: "Progresso",
     levelN: "Nível {n}", xpTotal: "{n} XP", xpNext: "{n} XP · faltam {m} para subir",
     statStreak: "dias seguidos", modeTitle: "Modo de jogo", bestStreak: "melhor sequência de dias",
-    tabHistory: "Histórico", statWins: "chegadas", statAchs: "conquistas",
-    statRaces: "jogos", recordHint: "O seu recorde nesta dificuldade: {v}", historyEmpty: "Ainda não jogou nenhum jogo.",
+    tabHistory: "Histórico", statWins: "chegadas",
+    statRaces: "jogos", historyEmpty: "Ainda não jogou nenhum jogo.",
     howTo: "Como se joga", step1: "Recebe um artigo de partida e um de chegada.", step2: "Avance clicando nas ligações de cada artigo: não há pesquisa.",
     step3: "Chegue à meta no menor tempo ou com o menor número de saltos.", rank1: "Curioso", rank2: "Leitor",
     rank3: "Navegador", rank4: "Rastreador", rank5: "Erudito",
     rank6: "Enciclopedista",
   },
   it: {
+    menuBack: "Indietro", full: "Schermo intero", fullOff: "Esci da schermo intero",
     tagline: "Arriva da un articolo di Wikipedia a un altro usando solo i suoi collegamenti.",
     modeTimed: "Contro il tempo", modeTimedDesc: "Arriva il prima possibile.",
     modeHops: "Meno salti", modeHopsDesc: "Arriva con il minor numero di clic.",
     modeFree: "Partita libera", modeFreeDesc: "Scegli tu partenza e arrivo.",
-    diff1: "Facile", diff2: "Media", diff3: "Difficile",
     from: "Partenza", to: "Arrivo", fromPh: "Articolo di partenza…", toPh: "Articolo di arrivo…",
     start: "Inizia", preparing: "Preparazione della partita…",
     noWiki: "Wiki Links ha bisogno di Wikipedia scaricata nella tua lingua.",
-    noPair: "Non ci sono abbastanza articoli di questa difficoltà nella tua Wikipedia. Provane un’altra.",
+    noPair: "Non ci sono abbastanza articoli dell’elenco nella tua Wikipedia. Prova la partita libera.",
     pickBoth: "Scegli l’articolo di partenza e quello di arrivo.", samePick: "Partenza e arrivo devono essere articoli diversi.",
     notFound: "«{t}» non è nella tua Wikipedia.",
     ambiguous: "«{t}» è una pagina di disambiguazione: scegli un articolo più preciso dall’elenco.",
     rules: "Valgono solo i collegamenti dell’articolo: niente ricerca. «Indietro» conta come un salto.",
     hops: "Salti", backTip: "Torna all’articolo precedente (conta come un salto)",
-    target: "Vedi arrivo", targetTip: "Riassunto dell’articolo da raggiungere",
+    targetTip: "Riassunto dell’articolo da raggiungere",
     find: "Cerca", findTip: "Cerca in questo articolo (Ctrl+F)", findPh: "Cerca in questo articolo…", findNone: "Nessun risultato",
     giveUp: "Arrenditi", giveUpTitle: "Arrendersi?", giveUpMsg: "Questa partita non conterà per i tuoi record.",
-    giveUpYes: "Mi arrendo", 
+    giveUpYes: "Mi arrendo",
     onlyArticles: "In Wiki Links contano solo i collegamenti ad altri articoli.",
     win: "Sei arrivato!", lost: "Partita abbandonata", yourPath: "Il tuo percorso",
     newRecord: "Nuovo record!", again: "Un’altra partita", rematch: "Ripeti questa partita",
-    readTarget: "Leggi «{t}»", 
+    readTarget: "Leggi «{t}»",
     records: "Record",
-    unlocked: "Traguardo sbloccato!", 
+    unlocked: "Traguardo sbloccato!",
     resetBtn: "Cancella progressi", resetTitle: "Cancellare i tuoi progressi in Wiki Links?", resetMsg: "Livello, XP, record, traguardi e cronologia delle partite verranno eliminati. Non si può annullare.", resetDone: "Progressi di Wiki Links cancellati.",
     achFirst: "Primo arrivo", achFirstD: "Finisci la tua prima partita.",
     achHops3: "Mira", achHops3D: "Arriva in 3 salti o meno.",
@@ -240,38 +239,38 @@ const WR_I18N = {
     player: "Giocatore", tabProgress: "Progressi",
     levelN: "Livello {n}", xpTotal: "{n} XP", xpNext: "{n} XP · mancano {m} per salire",
     statStreak: "giorni di fila", modeTitle: "Modalità di gioco", bestStreak: "miglior serie di giorni",
-    tabHistory: "Cronologia", statWins: "arrivi", statAchs: "traguardi",
-    statRaces: "partite", recordHint: "Il tuo record a questa difficoltà: {v}", historyEmpty: "Non hai ancora giocato nessuna partita.",
+    tabHistory: "Cronologia", statWins: "arrivi",
+    statRaces: "partite", historyEmpty: "Non hai ancora giocato nessuna partita.",
     howTo: "Come si gioca", step1: "Ricevi un articolo di partenza e uno di arrivo.", step2: "Avanza cliccando sui collegamenti di ogni articolo: niente ricerca.",
     step3: "Raggiungi l’arrivo nel minor tempo o con meno salti possibile.", rank1: "Curioso", rank2: "Lettore",
     rank3: "Navigatore", rank4: "Segugio", rank5: "Erudito",
     rank6: "Enciclopedista",
   },
   de: {
+    menuBack: "Zurück", full: "Vollbild", fullOff: "Vollbild beenden",
     tagline: "Komm nur über Links von einem Wikipedia-Artikel zu einem anderen.",
     modeTimed: "Gegen die Uhr", modeTimedDesc: "Komm so schnell wie möglich ans Ziel.",
     modeHops: "Wenigste Sprünge", modeHopsDesc: "Komm mit so wenigen Klicks wie möglich ans Ziel.",
     modeFree: "Freies Spiel", modeFreeDesc: "Du wählst Start und Ziel.",
-    diff1: "Leicht", diff2: "Mittel", diff3: "Schwer",
     from: "Start", to: "Ziel", fromPh: "Startartikel…", toPh: "Zielartikel…",
     start: "Los", preparing: "Runde wird vorbereitet…",
     noWiki: "Wiki Links braucht die heruntergeladene Wikipedia in deiner Sprache.",
-    noPair: "In deiner Wikipedia gibt es nicht genug Artikel dieser Schwierigkeit. Versuch eine andere.",
+    noPair: "In deiner Wikipedia gibt es nicht genug Artikel aus der Liste. Versuch das freie Spiel.",
     pickBoth: "Wähle Start- und Zielartikel.", samePick: "Start und Ziel müssen verschiedene Artikel sein.",
     notFound: "„{t}“ ist nicht in deiner Wikipedia.",
     ambiguous: "„{t}“ ist eine Begriffsklärungsseite: Wähle einen genaueren Artikel aus der Liste.",
     rules: "Nur die Links des Artikels zählen: keine Suche. „Zurück“ zählt als Sprung.",
     hops: "Sprünge", backTip: "Zurück zum vorigen Artikel (zählt als Sprung)",
-    target: "Ziel ansehen", targetTip: "Zusammenfassung des Zielartikels",
+    targetTip: "Zusammenfassung des Zielartikels",
     find: "Suchen", findTip: "In diesem Artikel suchen (Strg+F)", findPh: "In diesem Artikel suchen…", findNone: "Keine Treffer",
     giveUp: "Aufgeben", giveUpTitle: "Aufgeben?", giveUpMsg: "Diese Runde zählt nicht für deine Rekorde.",
-    giveUpYes: "Aufgeben", 
+    giveUpYes: "Aufgeben",
     onlyArticles: "Bei Wiki Links zählen nur Links zu anderen Artikeln.",
     win: "Geschafft!", lost: "Runde abgebrochen", yourPath: "Dein Weg",
     newRecord: "Neuer Rekord!", again: "Noch eine Runde", rematch: "Diese Runde wiederholen",
-    readTarget: "„{t}“ lesen", 
+    readTarget: "„{t}“ lesen",
     records: "Rekorde",
-    unlocked: "Erfolg freigeschaltet!", 
+    unlocked: "Erfolg freigeschaltet!",
     resetBtn: "Fortschritt löschen", resetTitle: "Fortschritt in Wiki Links löschen?", resetMsg: "Stufe, XP, Rekorde, Erfolge und Rundenverlauf werden gelöscht. Das kann nicht rückgängig gemacht werden.", resetDone: "Fortschritt in Wiki Links gelöscht.",
     achFirst: "Erstes Ziel", achFirstD: "Beende deine erste Runde.",
     achHops3: "Treffsicher", achHops3D: "Komm in 3 Sprüngen oder weniger ans Ziel.",
@@ -284,38 +283,38 @@ const WR_I18N = {
     player: "Spieler", tabProgress: "Fortschritt",
     levelN: "Stufe {n}", xpTotal: "{n} XP", xpNext: "{n} XP · noch {m} bis zur nächsten Stufe",
     statStreak: "Tage in Folge", modeTitle: "Spielmodus", bestStreak: "längste Tagesserie",
-    tabHistory: "Verlauf", statWins: "Zieleinläufe", statAchs: "Erfolge",
-    statRaces: "Runden", recordHint: "Dein Rekord in dieser Schwierigkeit: {v}", historyEmpty: "Du hast noch keine Runde gespielt.",
+    tabHistory: "Verlauf", statWins: "Zieleinläufe",
+    statRaces: "Runden", historyEmpty: "Du hast noch keine Runde gespielt.",
     howTo: "So wird gespielt", step1: "Du bekommst einen Start- und einen Zielartikel.", step2: "Klick dich über die Links jedes Artikels weiter: Es gibt keine Suche.",
     step3: "Erreiche das Ziel in kürzester Zeit oder mit möglichst wenigen Sprüngen.", rank1: "Wissbegieriger", rank2: "Leser",
     rank3: "Navigator", rank4: "Spurensucher", rank5: "Gelehrter",
     rank6: "Enzyklopädist",
   },
   zh: {
+    menuBack: "返回", full: "全屏", fullOff: "退出全屏",
     tagline: "只用文章里的链接，从一篇维基百科文章跳到另一篇。",
     modeTimed: "计时赛", modeTimedDesc: "尽快到达。",
     modeHops: "最少跳转", modeHopsDesc: "用尽量少的点击到达。",
     modeFree: "自由模式", modeFreeDesc: "由你选择起点和终点。",
-    diff1: "简单", diff2: "中等", diff3: "困难",
     from: "起点", to: "终点", fromPh: "起点文章…", toPh: "终点文章…",
     start: "开始", preparing: "正在准备对局…",
     noWiki: "Wiki Links 需要下载你所用语言的维基百科。",
-    noPair: "你的维基百科中这个难度的文章不够。请换一个难度。",
+    noPair: "你的维基百科中列表里的文章不够。请试试自由游玩。",
     pickBoth: "请选择起点文章和终点文章。", samePick: "起点和终点必须是不同的文章。",
     notFound: "你的维基百科中没有“{t}”。",
     ambiguous: "“{t}”是消歧义页：请从列表中选择更具体的文章。",
     rules: "只能使用文章里的链接，不能搜索。“返回”算一次跳转。",
     hops: "跳转", backTip: "回到上一篇文章（算一次跳转）",
-    target: "查看终点", targetTip: "你要到达的文章的摘要",
+    targetTip: "你要到达的文章的摘要",
     find: "查找", findTip: "在本文中查找（Ctrl+F）", findPh: "在本文中查找…", findNone: "没有结果",
     giveUp: "放弃", giveUpTitle: "要放弃吗？", giveUpMsg: "这场对局不会计入你的纪录。",
-    giveUpYes: "放弃", 
+    giveUpYes: "放弃",
     onlyArticles: "在 Wiki Links 中，只有指向其他文章的链接才算数。",
     win: "你到达了！", lost: "对局已放弃", yourPath: "你的路线",
     newRecord: "新纪录！", again: "再来一场", rematch: "重玩这场对局",
-    readTarget: "阅读“{t}”", 
+    readTarget: "阅读“{t}”",
     records: "纪录",
-    unlocked: "获得成就！", 
+    unlocked: "获得成就！",
     resetBtn: "清除进度", resetTitle: "清除你的 Wiki Links 进度？", resetMsg: "你的等级、XP、纪录、成就和对局记录都将被删除。此操作无法撤销。", resetDone: "已清除 Wiki Links 进度。",
     achFirst: "首次到达", achFirstD: "完成你的第一场对局。",
     achHops3: "神准", achHops3D: "在 3 次跳转以内到达。",
@@ -328,38 +327,38 @@ const WR_I18N = {
     player: "玩家", tabProgress: "进度",
     levelN: "第 {n} 级", xpTotal: "{n} 经验", xpNext: "{n} 经验 · 距升级还差 {m}",
     statStreak: "连续天数", modeTitle: "游戏模式", bestStreak: "最长连续天数",
-    tabHistory: "历史", statWins: "到达次数", statAchs: "成就",
-    statRaces: "对局场次", recordHint: "你在这个难度的纪录：{v}", historyEmpty: "你还没有进行过对局。",
+    tabHistory: "历史", statWins: "到达次数",
+    statRaces: "对局场次", historyEmpty: "你还没有进行过对局。",
     howTo: "玩法", step1: "你会得到一篇起点文章和一篇终点文章。", step2: "点击每篇文章里的链接前进：不能搜索。",
     step3: "用最短的时间或最少的跳转到达终点。", rank1: "好奇者", rank2: "读者",
     rank3: "领航员", rank4: "追踪者", rank5: "学者",
     rank6: "百科全书家",
   },
   hi: {
+    menuBack: "वापस", full: "पूरी स्क्रीन", fullOff: "पूरी स्क्रीन से बाहर",
     tagline: "सिर्फ़ लेख के लिंक से विकिपीडिया के एक लेख से दूसरे तक पहुँचें।",
     modeTimed: "समय के विरुद्ध", modeTimedDesc: "जितनी जल्दी हो सके पहुँचें।",
     modeHops: "सबसे कम छलाँग", modeHopsDesc: "जितने कम क्लिक में हो सके पहुँचें।",
     modeFree: "मुक्त खेल", modeFreeDesc: "शुरुआत और मंज़िल आप चुनें।",
-    diff1: "आसान", diff2: "मध्यम", diff3: "कठिन",
     from: "शुरुआत", to: "मंज़िल", fromPh: "शुरुआती लेख…", toPh: "मंज़िल लेख…",
     start: "शुरू करें", preparing: "खेल तैयार हो रहा है…",
     noWiki: "Wiki Links के लिए आपकी भाषा का विकिपीडिया डाउनलोड होना चाहिए।",
-    noPair: "आपके विकिपीडिया में इस कठिनाई के पर्याप्त लेख नहीं हैं। कोई दूसरी चुनें।",
+    noPair: "आपके विकिपीडिया में सूची के पर्याप्त लेख नहीं हैं। मुक्त खेल आज़माएँ।",
     pickBoth: "शुरुआती लेख और मंज़िल लेख चुनें।", samePick: "शुरुआत और मंज़िल अलग-अलग लेख होने चाहिए।",
     notFound: "आपके विकिपीडिया में «{t}» नहीं है।",
     ambiguous: "«{t}» एक बहुविकल्पी पृष्ठ है: सूची से कोई अधिक विशिष्ट लेख चुनें।",
     rules: "सिर्फ़ लेख के लिंक मान्य हैं: खोज नहीं। «पीछे» एक छलाँग गिना जाता है।",
     hops: "छलाँग", backTip: "पिछले लेख पर लौटें (एक छलाँग गिना जाता है)",
-    target: "मंज़िल देखें", targetTip: "जिस लेख तक पहुँचना है उसका सारांश",
+    targetTip: "जिस लेख तक पहुँचना है उसका सारांश",
     find: "खोजें", findTip: "इस लेख में खोजें (Ctrl+F)", findPh: "इस लेख में खोजें…", findNone: "कोई परिणाम नहीं",
     giveUp: "हार मानें", giveUpTitle: "हार मान लें?", giveUpMsg: "यह खेल आपके रिकॉर्ड में नहीं गिना जाएगा।",
-    giveUpYes: "हार मानता हूँ", 
+    giveUpYes: "हार मानता हूँ",
     onlyArticles: "Wiki Links में सिर्फ़ दूसरे लेखों के लिंक गिने जाते हैं।",
     win: "आप पहुँच गए!", lost: "खेल छोड़ दिया गया", yourPath: "आपका रास्ता",
     newRecord: "नया रिकॉर्ड!", again: "एक और खेल", rematch: "यही खेल दोबारा",
-    readTarget: "«{t}» पढ़ें", 
+    readTarget: "«{t}» पढ़ें",
     records: "रिकॉर्ड",
-    unlocked: "उपलब्धि मिली!", 
+    unlocked: "उपलब्धि मिली!",
     resetBtn: "प्रगति मिटाएँ", resetTitle: "अपनी Wiki Links प्रगति मिटाएँ?", resetMsg: "आपका स्तर, XP, रिकॉर्ड, उपलब्धियाँ और खेलों का इतिहास मिट जाएगा। इसे पूर्ववत नहीं किया जा सकता।", resetDone: "Wiki Links प्रगति मिटा दी गई।",
     achFirst: "पहली मंज़िल", achFirstD: "अपना पहला खेल पूरा करें।",
     achHops3: "सटीक निशाना", achHops3D: "3 या कम छलाँग में पहुँचें।",
@@ -372,38 +371,38 @@ const WR_I18N = {
     player: "खिलाड़ी", tabProgress: "प्रगति",
     levelN: "स्तर {n}", xpTotal: "{n} XP", xpNext: "{n} XP · अगले स्तर के लिए {m} बाकी",
     statStreak: "लगातार दिन", modeTitle: "खेल मोड", bestStreak: "सबसे लंबी दिन-लड़ी",
-    tabHistory: "इतिहास", statWins: "पहुँच", statAchs: "उपलब्धियाँ",
-    statRaces: "खेल", recordHint: "इस कठिनाई में आपका रिकॉर्ड: {v}", historyEmpty: "आपने अभी तक कोई खेल नहीं खेला है।",
+    tabHistory: "इतिहास", statWins: "पहुँच",
+    statRaces: "खेल", historyEmpty: "आपने अभी तक कोई खेल नहीं खेला है।",
     howTo: "कैसे खेलें", step1: "आपको एक शुरुआती लेख और एक मंज़िल लेख मिलता है।", step2: "हर लेख के लिंक पर क्लिक करके आगे बढ़ें: खोज नहीं है।",
     step3: "सबसे कम समय में या सबसे कम छलाँग में मंज़िल तक पहुँचें।", rank1: "जिज्ञासु", rank2: "पाठक",
     rank3: "नाविक", rank4: "पथिक", rank5: "विद्वान",
     rank6: "विश्वकोशकार",
   },
   ar: {
+    menuBack: "رجوع", full: "ملء الشاشة", fullOff: "إنهاء ملء الشاشة",
     tagline: "انتقل من مقالة في ويكيبيديا إلى أخرى باستخدام روابطها فقط.",
     modeTimed: "ضد الساعة", modeTimedDesc: "اصل بأسرع ما يمكن.",
     modeHops: "أقل قفزات", modeHopsDesc: "اصل بأقل عدد ممكن من النقرات.",
     modeFree: "لعبة حرة", modeFreeDesc: "أنت تختار البداية والنهاية.",
-    diff1: "سهل", diff2: "متوسط", diff3: "صعب",
     from: "البداية", to: "النهاية", fromPh: "مقالة البداية…", toPh: "مقالة النهاية…",
     start: "ابدأ", preparing: "جارٍ تجهيز الجولة…",
     noWiki: "يحتاج Wiki Links إلى ويكيبيديا منزّلة بلغتك.",
-    noPair: "لا توجد مقالات كافية بهذه الصعوبة في ويكيبيديا لديك. جرّب صعوبة أخرى.",
+    noPair: "لا توجد مقالات كافية من القائمة في ويكيبيديا لديك. جرّب اللعب الحر.",
     pickBoth: "اختر مقالة البداية ومقالة النهاية.", samePick: "يجب أن تكون البداية والنهاية مقالتين مختلفتين.",
     notFound: "«{t}» غير موجودة في ويكيبيديا لديك.",
     ambiguous: "«{t}» صفحة توضيح: اختر مقالة أكثر تحديدًا من القائمة.",
     rules: "تُحتسب روابط المقالة فقط: لا يوجد بحث. «رجوع» تُحتسب قفزة.",
     hops: "القفزات", backTip: "العودة إلى المقالة السابقة (تُحتسب قفزة)",
-    target: "عرض النهاية", targetTip: "ملخص المقالة التي عليك الوصول إليها",
+    targetTip: "ملخص المقالة التي عليك الوصول إليها",
     find: "بحث", findTip: "البحث في هذه المقالة (Ctrl+F)", findPh: "ابحث في هذه المقالة…", findNone: "لا نتائج",
     giveUp: "استسلام", giveUpTitle: "هل تستسلم؟", giveUpMsg: "لن تُحتسب هذه الجولة في أرقامك القياسية.",
-    giveUpYes: "أستسلم", 
+    giveUpYes: "أستسلم",
     onlyArticles: "في Wiki Links تُحتسب الروابط إلى مقالات أخرى فقط.",
     win: "لقد وصلت!", lost: "تم التخلي عن الجولة", yourPath: "طريقك",
     newRecord: "رقم قياسي جديد!", again: "جولة أخرى", rematch: "إعادة هذه الجولة",
-    readTarget: "قراءة «{t}»", 
+    readTarget: "قراءة «{t}»",
     records: "الأرقام القياسية",
-    unlocked: "حصلت على إنجاز!", 
+    unlocked: "حصلت على إنجاز!",
     resetBtn: "مسح التقدم", resetTitle: "مسح تقدمك في Wiki Links؟", resetMsg: "سيُحذف مستواك ونقاط XP والأرقام القياسية والإنجازات وسجل الجولات. لا يمكن التراجع عن ذلك.", resetDone: "تم مسح تقدم Wiki Links.",
     achFirst: "أول وصول", achFirstD: "أنهِ جولتك الأولى.",
     achHops3: "دقة التصويب", achHops3D: "اصل في 3 قفزات أو أقل.",
@@ -416,38 +415,38 @@ const WR_I18N = {
     player: "اللاعب", tabProgress: "التقدم",
     levelN: "المستوى {n}", xpTotal: "{n} نقطة خبرة", xpNext: "{n} نقطة خبرة · بقي {m} للمستوى التالي",
     statStreak: "أيام متتالية", modeTitle: "نمط اللعب", bestStreak: "أطول سلسلة أيام",
-    tabHistory: "السجل", statWins: "مرات الوصول", statAchs: "الإنجازات",
-    statRaces: "الجولات", recordHint: "رقمك القياسي في هذه الصعوبة: {v}", historyEmpty: "لم تخض أي جولة بعد.",
+    tabHistory: "السجل", statWins: "مرات الوصول",
+    statRaces: "الجولات", historyEmpty: "لم تخض أي جولة بعد.",
     howTo: "طريقة اللعب", step1: "تحصل على مقالة بداية ومقالة نهاية.", step2: "تقدّم بالنقر على روابط كل مقالة: لا يوجد بحث.",
     step3: "اصل إلى النهاية في أقصر وقت أو بأقل عدد من القفزات.", rank1: "فضولي", rank2: "قارئ",
     rank3: "ملّاح", rank4: "متتبّع", rank5: "عالِم",
     rank6: "موسوعي",
   },
   ru: {
+    menuBack: "Назад", full: "Во весь экран", fullOff: "Выйти из полноэкранного режима",
     tagline: "Доберитесь от одной статьи Википедии до другой только по её ссылкам.",
     modeTimed: "На время", modeTimedDesc: "Доберитесь как можно быстрее.",
     modeHops: "Меньше переходов", modeHopsDesc: "Доберитесь за минимум кликов.",
     modeFree: "Свободная игра", modeFreeDesc: "Старт и финиш выбираете вы.",
-    diff1: "Лёгкая", diff2: "Средняя", diff3: "Сложная",
     from: "Старт", to: "Финиш", fromPh: "Стартовая статья…", toPh: "Финишная статья…",
     start: "Начать", preparing: "Готовим партию…",
     noWiki: "Для Wiki Links нужна загруженная Википедия на вашем языке.",
-    noPair: "В вашей Википедии недостаточно статей этой сложности. Попробуйте другую.",
+    noPair: "В вашей Википедии недостаточно статей из списка. Попробуйте свободную игру.",
     pickBoth: "Выберите стартовую и финишную статью.", samePick: "Старт и финиш должны быть разными статьями.",
     notFound: "Статьи «{t}» нет в вашей Википедии.",
     ambiguous: "«{t}» — страница значений: выберите из списка более конкретную статью.",
     rules: "Считаются только ссылки статьи: поиска нет. «Назад» считается переходом.",
     hops: "Переходы", backTip: "Вернуться к предыдущей статье (считается переходом)",
-    target: "Финиш", targetTip: "Краткое содержание статьи, до которой нужно добраться",
+    targetTip: "Краткое содержание статьи, до которой нужно добраться",
     find: "Найти", findTip: "Найти в этой статье (Ctrl+F)", findPh: "Найти в этой статье…", findNone: "Ничего не найдено",
     giveUp: "Сдаться", giveUpTitle: "Сдаться?", giveUpMsg: "Эта партия не попадёт в ваши рекорды.",
-    giveUpYes: "Сдаюсь", 
+    giveUpYes: "Сдаюсь",
     onlyArticles: "В Wiki Links считаются только ссылки на другие статьи.",
     win: "Вы добрались!", lost: "Партия прервана", yourPath: "Ваш путь",
     newRecord: "Новый рекорд!", again: "Ещё партия", rematch: "Повторить эту партию",
-    readTarget: "Читать «{t}»", 
+    readTarget: "Читать «{t}»",
     records: "Рекорды",
-    unlocked: "Достижение получено!", 
+    unlocked: "Достижение получено!",
     resetBtn: "Сбросить прогресс", resetTitle: "Сбросить прогресс в Wiki Links?", resetMsg: "Уровень, XP, рекорды, достижения и история партий будут удалены. Это нельзя отменить.", resetDone: "Прогресс Wiki Links сброшен.",
     achFirst: "Первый финиш", achFirstD: "Завершите первую партию.",
     achHops3: "Снайпер", achHops3D: "Доберитесь за 3 перехода или меньше.",
@@ -460,15 +459,15 @@ const WR_I18N = {
     player: "Игрок", tabProgress: "Прогресс",
     levelN: "Уровень {n}", xpTotal: "{n} XP", xpNext: "{n} XP · до следующего уровня {m}",
     statStreak: "дней подряд", modeTitle: "Режим игры", bestStreak: "самая длинная серия дней",
-    tabHistory: "История", statWins: "финиши", statAchs: "достижения",
-    statRaces: "партии", recordHint: "Ваш рекорд на этой сложности: {v}", historyEmpty: "Вы ещё не сыграли ни одной партии.",
+    tabHistory: "История", statWins: "финиши",
+    statRaces: "партии", historyEmpty: "Вы ещё не сыграли ни одной партии.",
     howTo: "Как играть", step1: "Вы получаете стартовую и финишную статью.", step2: "Переходите по ссылкам в каждой статье: поиска нет.",
     step3: "Доберитесь до финиша за минимальное время или за минимум переходов.", rank1: "Любопытный", rank2: "Читатель",
     rank3: "Штурман", rank4: "Следопыт", rank5: "Эрудит",
     rank6: "Энциклопедист",
   },
 };
-if (window.oflCommonFill) oflCommonFill(WR_I18N, {"difficulty": "difficulty", "time": "time", "back": "back", "keepPlaying": "keep_going", "exit": "exit", "achievements": "achievements", "close": "close", "tabPlay": "play"});   // i18n-common.js
+if (window.oflCommonFill) oflCommonFill(WR_I18N, {"time": "time", "back": "back", "keepPlaying": "keep_going", "exit": "exit", "pause": "pause", "paused": "paused", "achievements": "achievements", "close": "close", "tabPlay": "play"});   // i18n-common.js
 
 function _wrLangUI() { const l = String((typeof state !== "undefined" && state.lang) || "en").slice(0, 2); return WR_I18N[l] ? l : "en"; }
 function wrT(k, p) {
@@ -554,7 +553,7 @@ const WR_ACHS = [
   { id: "first",    icon: "🏁", test: s => s.stats.correct >= 1 },
   { id: "hops3",    icon: "🎯", test: s => (s.stats.minHops || 99) <= 3 },
   { id: "fast60",   icon: "⚡", test: s => (s.stats.minTimed || 1e9) < 60 },
-  { id: "hard",     icon: "🧠", test: s => (s.stats.hardWins || 0) >= 1 },
+  { id: "hard",     icon: "🧠", old: true, test: () => false },   // de cuando había dificultades: solo lo ve quien ya lo ganó
   { id: "wins10",   icon: "🏆", test: s => s.stats.correct >= 10 },
   { id: "wins50",   icon: "👑", test: s => s.stats.correct >= 50 },
   { id: "streak7",  icon: "🔥", test: s => (s.streak.best || 0) >= 7 },
@@ -571,13 +570,14 @@ function _wrCheckAchievements() {
 
 // ── Estado de la partida ─────────────────────────────────────────────────
 const WR = {
-  lang: "en", zim: null, mode: "timed", diff: 1,
+  lang: "en", zim: null, mode: "timed",
   free: { from: { value: "", path: "" }, to: { value: "", path: "" } },   // lo escrito en la partida libre
   start: null, target: null,      // {title, path}
   trail: [],                      // [{title, path}] — camino actual (Atrás quita el último)
   visited: [],                    // todos los artículos por los que se ha pasado, en orden
   hops: 0, t0: 0, timer: null, running: false, pending: null,
-  tab: "play", busy: false, msg: null,  // panel lateral
+  screen: "home", busy: false, msg: null,
+  holds: new Set(), awayAt: 0,    // reloj parado: "away" (Offlined minimizado) y "pause"
   find: { marks: [], idx: -1 },
 };
 
@@ -603,7 +603,7 @@ async function _wrResolve(titles) {
   return d;
 }
 
-// Artículos de la lista (por dificultad) que existen en la Wikipedia
+// Artículos de la lista que existen en la Wikipedia
 // descargada. Lo ya comprobado se recuerda por ZIM en el progreso.
 function _wrKnown() {
   const S = _wrStore.settings;
@@ -642,24 +642,23 @@ async function _wrPickArticles(pool, n, avoid) {
 }
 function shuffleWr(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-// "Baraja" por dificultad: una llegada (o salida) no se repite hasta que han
-// salido todas las de esa dificultad; entonces se vuelve a barajar.
-function _wrBag(kind, diff) {
+// "Baraja": una llegada (o salida) no se repite hasta que han salido todas;
+// entonces se vuelve a barajar.
+function _wrBag(kind) {
   const S = _wrStore.settings;
   S.bag = S.bag || {};
-  return (S.bag[kind + diff] = S.bag[kind + diff] || []);
+  return (S.bag[kind] = S.bag[kind] || []);
 }
-async function _wrPickPair(diff) {
-  const byD = d => WR_ARTICLES.filter(r => r[0] === d);
-  const startPool = diff === 1 ? byD(1) : diff === 2 ? [...byD(1), ...byD(2)] : [...byD(2), ...byD(3)];
-  const targetPool = byD(diff);
-  const usedT = _wrBag("t", diff), usedS = _wrBag("s", diff);
-  let targets = await _wrPickArticles(targetPool, 4, new Set(usedT));
-  if (!targets.length && usedT.length) { usedT.length = 0; targets = await _wrPickArticles(targetPool, 4, new Set()); }
+// Una sola dificultad para todos: artículos muy o bastante conocidos, y la salida
+// de otra categoría que la llegada (si no, muchas veces estarían a un salto)
+async function _wrPickPair() {
+  const pool = WR_ARTICLES.filter(r => r[0] < 3);   // los de nivel 3 (poco conocidos) no salen
+  const usedT = _wrBag("t"), usedS = _wrBag("s");
+  let targets = await _wrPickArticles(pool, 4, new Set(usedT));
+  if (!targets.length && usedT.length) { usedT.length = 0; targets = await _wrPickArticles(pool, 4, new Set()); }
   if (!targets.length) return null;
   const target = targets[0];
-  // Fácil: cualquier salida; medio y difícil: de otra categoría (más camino que recorrer)
-  const startCands = startPool.filter(r => diff === 1 || r[1] !== target.cat);
+  const startCands = pool.filter(r => r[1] !== target.cat);
   let starts = await _wrPickArticles(startCands, 3, new Set([target.id, ...usedS]));
   let start = starts.find(s => s.path !== target.path);
   if (!start && usedS.length) {
@@ -694,30 +693,17 @@ const _wr$ = id => document.getElementById(id);
 async function wrOpen() {
   const ov = _wrOverlay();
   ov.classList.remove("hidden");
-  ov.innerHTML = `<div class="wr-center"><div class="wr-spinner"></div></div>`;
+  ov.innerHTML = `<section class="af-page"><div class="wr-spin"></div></section>`;
   await _wrLoadStore();
   WR.lang = _wrWikiLang();
   WR.zim = null;
   try { await _wrResolve([]); } catch {}
   const S = _wrStore.settings;
   WR.mode = S.lastMode || "timed";
-  WR.diff = S.lastDiff || 1;
-  WR.tab = "play";
-  _wrBuildShell();
-  _wrShowHome();
+  document.addEventListener("keydown", _wrOnKey, true);
+  _wrShow("home");
 }
 
-// Salir de la partida en curso: vuelve a la portada del juego
-function wrClose() {
-  _wrStopTimer();
-  WR.running = false;
-  WR.busy = false;
-  document.removeEventListener("keydown", _wrOnKey, true);
-  const ov = document.getElementById("wikiRaceOverlay");
-  _wrBusy(false);
-  _wrBuildShell();
-  _wrShowHome();
-}
 // Mientras dura una carrera, salir del addon la perdería: Offlined pregunta antes (oflAddonBusy)
 function _wrBusy(on) {
   try {
@@ -726,189 +712,147 @@ function _wrBusy(on) {
   } catch {}
 }
 
-function _wrBuildShell() {
-  const tabs = [["play", "tabPlay"], ["progress", "tabProgress"], ["history", "tabHistory"]];
-  _wrOverlay().innerHTML = `
-    <div class="wr-app">
-      <aside class="wr-side">
-        <header class="wr-prof">
-          <span class="wr-prof-avatar" id="wrAvatar"></span>
-          <div class="wr-prof-main">
-            <div class="wr-prof-name" id="wrName"></div>
-            <div class="wr-prof-rank" id="wrRank"></div>
-            <div class="wr-xpbar"><span id="wrXpFill"></span></div>
-            <div class="wr-prof-xp" id="wrXpText"></div>
-          </div>
-        </header>
-        <div class="wr-stats" id="wrStats"></div>
-        <nav class="wr-tabs" id="wrTabs" role="tablist">${tabs.map(([id, k]) =>
-          `<button type="button" class="wr-tab" role="tab" data-tab="${id}">${_wrEsc(wrT(k))}</button>`).join("")}</nav>
-        <div class="wr-side-scroll" id="wrSide"></div>
-      </aside>
-      <main class="wr-main" id="wrMain"></main>
-    </div>`;
-  _wr$("wrTabs").addEventListener("click", e => {
-    const b = e.target.closest("[data-tab]");
-    if (b && !WR.running) { WR.tab = b.dataset.tab; _wrRenderSide(); }
-  });
-  _wrRenderProfile();
+// ── Pantallas (2026-12-22, estilo Arcade Flow / Edu Games): portada → jugar / progreso / cómo se juega → partida → final ──
+const _wrMk = f => `<img src="mk-${f}.webp" alt="">`;
+function _wrPage(title, body, { tabs = "", foot = "" } = {}) {
+  _wrOverlay().innerHTML = `<section class="af-page wr-page">
+    <header class="af-head"><button type="button" class="af-mb af-mb--sm" id="wrPgBack">‹ ${_wrEsc(wrT("menuBack"))}</button><h2>${_wrEsc(title)}</h2>${tabs}</header>
+    <div class="af-body"><div class="af-in">${body}</div></div>${foot ? `<footer class="af-foot">${foot}</footer>` : ""}</section>`;
+  _wr$("wrPgBack").addEventListener("click", _wrGoBack);
+}
+function _wrGoBack() { if (!WR.busy) _wrShow(WR.screen === "result" ? "play" : "home"); }
+function _wrShow(screen, msg) {
+  WR.screen = screen;
+  WR.msg = msg || null;
+  ({ home: _wrRenderHome, play: _wrRenderPlay, progress: _wrRenderProgress, history: _wrRenderHistory, how: _wrRenderHow })[screen]();
 }
 
-// ── Perfil: el usuario de Offlined (nombre y avatar) con su nivel de Wiki Links ─
-function _wrRenderProfile() {
-  const S = _wrStore;
-  if (!S || !_wr$("wrName")) return;
-  const name = (typeof getPref === "function" ? String(getPref("userName", "") || "") : "").trim();
-  _wr$("wrName").textContent = name || wrT("player");
+// ── Jugador: el usuario de Offlined (nombre y avatar) con su nivel del juego ─
+function _wrName() { return String(getPref("userName", "") || "").trim() || wrT("player"); }
+function _wrPutAvatar() {
   const av = _wr$("wrAvatar");
-  if (av && !av.firstChild) {
-    const img = new Image();
-    img.alt = "";
-    img.onerror = () => { av.textContent = (name || "?").slice(0, 1).toUpperCase(); av.classList.add("is-empty"); };
-    img.src = typeof _userAvatarSrc === "function" ? _userAvatarSrc() : `${BASE_URL}/api/user/avatar`;
-    av.appendChild(img);
-  }
-  const lv = _wrLevel(S.xp), r = _wrRank(lv), next = _wrLevelNext(S.xp);
-  _wr$("wrRank").textContent = `${r.icon} ${wrT("rank" + r.n)} · ${wrT("levelN", { n: lv })}`;
-  _wr$("wrXpFill").style.width = _wrLevelPct(S.xp) + "%";
-  _wr$("wrXpText").textContent = next == null ? wrT("xpTotal", { n: S.xp }) : wrT("xpNext", { n: S.xp, m: next });
-  _wr$("wrStats").innerHTML = [
-    ["🔥", _wrStreakNow(), wrT("statStreak")],
-    ["🏁", S.stats.correct || 0, wrT("statWins")],
-    ["🏆", `${S.ach.length}/${WR_ACHS.length}`, wrT("statAchs")],
-  ].map(([i, v, l]) => `<div>${i} <b>${_wrEsc(v)}</b><span>${_wrEsc(l)}</span></div>`).join("");
+  if (!av) return;
+  const img = new Image();
+  img.alt = "";
+  img.onerror = () => { av.textContent = _wrName().slice(0, 1).toUpperCase(); };
+  img.src = _userAvatarSrc();
+  av.appendChild(img);
+}
+function _wrRankLine() { const lv = _wrLevel(_wrStore.xp), r = _wrRank(lv); return `${r.icon} ${wrT("rank" + r.n)} · ${wrT("levelN", { n: lv })}`; }
+function _wrMeHtml() {
+  const st = _wrStreakNow();
+  return `<div class="wr-me"><span class="wr-av" id="wrAvatar"></span><div><b dir="auto">${_wrEsc(_wrName())}</b>
+    <small>${_wrEsc(_wrRankLine())}${st ? ` · 🔥 ${st}` : ""}</small></div></div>`;
 }
 
-// ── Panel lateral: pestañas o, en carrera, el panel de la carrera ────────
-function _wrRenderSide() {
-  const side = _wr$("wrSide"), tabs = _wr$("wrTabs");
-  if (!side || !tabs) return;
-  tabs.classList.toggle("is-hidden", WR.running);
-  side.closest(".wr-app")?.classList.toggle("is-racing", WR.running);
-  tabs.querySelectorAll("[data-tab]").forEach(b => {
-    const on = b.dataset.tab === WR.tab;
-    b.classList.toggle("is-on", on);
-    b.setAttribute("aria-selected", String(on));
-  });
-  side.scrollTop = 0;
-  if (WR.running) return _wrRenderRacePanel(side);
-  ({ play: _wrRenderPlayTab, progress: _wrRenderProgressTab, history: _wrRenderHistoryTab })[WR.tab](side);
+function _wrRenderHome() {
+  _wrOverlay().innerHTML = `<section class="wr-hm">
+    <img class="wr-hm-bg" src="home.webp" alt=""><div class="wr-hm-shade"></div>
+    <div class="wr-hm-menu">
+      <h1 class="wr-logo" aria-label="Edu Games Wiki Links"><small>Edu Games</small><span>Wiki</span><b>Links</b></h1>
+      <p class="wr-hm-tag">${_wrEsc(wrT("tagline"))}</p>
+      <nav class="wr-hm-btns">
+        <button type="button" class="af-mb af-mb--main" data-go="play">▶ ${_wrEsc(wrT("tabPlay"))}</button>
+        <button type="button" class="af-mb" data-go="progress">🏆 ${_wrEsc(wrT("tabProgress"))}</button>
+        <button type="button" class="af-mb" data-go="how">❓ ${_wrEsc(wrT("howTo"))}</button>
+        <button type="button" class="af-mb af-mb--exit" id="wrHomeFs" data-full></button>
+      </nav>
+      ${WR.zim ? "" : `<p class="wr-warn">${_wrEsc(wrT("noWiki"))}</p>`}
+      ${_wrMeHtml()}
+    </div></section>`;
+  _wrPutAvatar();
+  _wrOverlay().querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => _wrShow(b.dataset.go)));
+  _wr$("wrHomeFs").addEventListener("click", _wrFsToggle);
+  _wrFsUi();
 }
 
-function _wrRenderPlayTab(side) {
-  const modes = [["timed", "timer", "modeTimed"], ["hops", "footprints", "modeHops"], ["free", "compass", "modeFree"]];
-  const rec = WR.mode === "free" ? null : _wrStore.records[`${WR.mode}_${WR.diff}`];
-  const recTxt = rec == null ? "" : WR.mode === "timed" ? `${_wrIcon("timer")} ${_wrFmtTime(rec)}` : `${_wrIcon("footprints")} ${rec}`;
-  side.innerHTML = `
-    ${!WR.zim ? `<div class="notice--warn wr-notice">${_wrEsc(wrT("noWiki"))}</div>` : ""}
-    <h3>${_wrEsc(wrT("modeTitle"))}</h3>
-    <div class="wr-modes" role="radiogroup">${modes.map(([m, ic, k]) => `
-      <button type="button" class="wr-mode${WR.mode === m ? " is-on" : ""}" data-mode="${m}" role="radio" aria-checked="${WR.mode === m}">
-        ${_wrIcon(ic)}<span class="wr-mode-text"><span class="wr-mode-name">${_wrEsc(wrT(k))}</span><span class="wr-mode-desc">${_wrEsc(wrT(k + "Desc"))}</span></span>
-      </button>`).join("")}</div>
-    ${WR.mode === "free" ? `
-      <div class="wr-free">${["from", "to"].map(k => `
-        <label class="wr-free-field"><span class="wr-label">${_wrEsc(wrT(k))}</span>
-          <span class="wr-suggest-wrap">
-            <input type="search" id="wrFree_${k}" autocomplete="off" spellcheck="false" placeholder="${_wrEsc(wrT(k + "Ph"))}">
-            <span class="wr-suggest hidden" id="wrSug_${k}" role="listbox"></span>
-          </span>
-        </label>`).join("")}</div>` : `
-      <h3>${_wrEsc(wrT("difficulty"))}</h3>
-      <div class="wr-seg" role="radiogroup">${[1, 2, 3].map(d =>
-        `<button type="button" class="${WR.diff === d ? "is-on" : ""}" data-diff="${d}" role="radio" aria-checked="${WR.diff === d}">${_wrEsc(wrT("diff" + d))}</button>`).join("")}</div>
-      <p class="wr-hint">${recTxt ? `${_wrEsc(wrT("recordHint", { v: "" }))}<b>${recTxt}</b>` : ""}</p>`}
-    ${WR.msg ? `<div class="notice--warn wr-notice">${_wrEsc(WR.msg)}</div>` : ""}
-    <button type="button" class="ui-btn ui-btn--primary wr-start" id="wrStart" ${WR.zim && !WR.busy ? "" : "disabled"}>${_wrIcon("flag")} ${_wrEsc(wrT("start"))}</button>`;
-  side.querySelectorAll(".wr-mode").forEach(b => b.addEventListener("click", () => { WR.mode = b.dataset.mode; WR.msg = null; _wrRenderSide(); }));
-  side.querySelectorAll(".wr-seg [data-diff]").forEach(b => b.addEventListener("click", () => { WR.diff = Number(b.dataset.diff); WR.msg = null; _wrRenderSide(); }));
+// Los récords siguen en las claves «_2» (el antiguo «Medio», el que quedó)
+const _wrRecKey = m => `${m}_2`;
+const _wrRecTxt = m => { const r = _wrStore.records[_wrRecKey(m)]; return r == null ? "" : m === "timed" ? _wrFmtTime(r) : `${r} ${wrT("hops").toLocaleLowerCase()}`; };
+function _wrRenderPlay() {
+  const modes = [["timed", "convencido", "modeTimed"], ["hops", "reflexivo", "modeHops"], ["free", "explicativo", "modeFree"]];
+  _wrPage(wrT("tabPlay"), `
+    <div class="wr-modes" role="radiogroup" aria-label="${_wrEsc(wrT("modeTitle"))}">${modes.map(([m, f, k]) => `
+      <button type="button" class="af-panel wr-mode${WR.mode === m ? " is-on" : ""}" data-mode="${m}" role="radio" aria-checked="${WR.mode === m}">${_wrMk(f)}
+        <span><b>${_wrEsc(wrT(k))}</b><small>${_wrEsc(wrT(k + "Desc"))}</small>${_wrRecTxt(m) ? `<small class="wr-mode-rec">🏆 ${_wrEsc(_wrRecTxt(m))}</small>` : ""}</span></button>`).join("")}</div>
+    ${WR.mode === "free" ? `<div class="af-panel"><div class="wr-free">${["from", "to"].map(k => `
+        <label><span>${k === "to" ? "🏁 " : ""}${_wrEsc(wrT(k))}</span>
+          <span class="wr-sug-wrap"><input type="search" id="wrFree_${k}" autocomplete="off" spellcheck="false" placeholder="${_wrEsc(wrT(k + "Ph"))}">
+            <span class="wr-sug hidden" id="wrSug_${k}" role="listbox"></span></span></label>`).join("")}</div></div>` : ""}`, { foot: `${_wrMeHtml()}<span class="wr-warn" id="wrMsg" role="status">${_wrEsc(WR.msg || (WR.zim ? "" : wrT("noWiki")))}</span>
+      <button type="button" class="af-mb af-mb--main" id="wrStart" ${WR.zim ? "" : "disabled"}>▶ ${_wrEsc(wrT("start"))}</button>` });
+  _wrPutAvatar();
+  const pick = (sel, f) => _wrOverlay().querySelectorAll(sel).forEach(b => b.addEventListener("click", () => {
+    if (WR.busy) return;
+    f(b); _wrShow("play");
+    _wrOverlay().querySelector(`${sel}.is-on`)?.focus();
+  }));
+  pick(".wr-mode", b => { WR.mode = b.dataset.mode; });
   _wr$("wrStart").addEventListener("click", _wrStartFromLobby);
   if (WR.mode === "free") ["from", "to"].forEach(_wrBindSuggest);
 }
 
-function _wrRenderProgressTab(side) {
-  const S = _wrStore, R = S.records, got = new Set(S.ach);
-  const rows = [1, 2, 3].map(d => `<tr><th scope="row">${_wrEsc(wrT("diff" + d))}</th>
-      <td>${R[`timed_${d}`] != null ? _wrFmtTime(R[`timed_${d}`]) : "—"}</td>
-      <td>${R[`hops_${d}`] != null ? R[`hops_${d}`] : "—"}</td></tr>`).join("");
-  const any = S.xp || S.stats.answers || S.ach.length;
-  side.innerHTML = `
-    <h3>${_wrEsc(wrT("records"))}</h3>
-    <table class="wr-rec-table">
-      <thead><tr><th></th><th>${_wrIcon("timer")} ${_wrEsc(wrT("modeTimed"))}</th><th>${_wrIcon("footprints")} ${_wrEsc(wrT("modeHops"))}</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div class="wr-records">
-      <div>🔥 <b>${S.streak.best || 0}</b><span>${_wrEsc(wrT("bestStreak"))}</span></div>
-      <div>🎲 <b>${S.stats.answers || 0}</b><span>${_wrEsc(wrT("statRaces"))}</span></div>
-    </div>
-    <h3>${_wrEsc(wrT("achievements"))} <span class="wr-muted">${got.size}/${WR_ACHS.length}</span></h3>
-    <div class="wr-ach-grid">${WR_ACHS.map(a => {
-      const k = WR_ACH_KEY[a.id];
-      return `<div class="wr-ach${got.has(a.id) ? " is-got" : ""}" title="${_wrEsc(wrT(k) + " — " + wrT(k + "D"))}"><span>${a.icon}</span><small>${_wrEsc(wrT(k))}</small></div>`;
-    }).join("")}</div>
-    ${any ? `<button type="button" class="ui-btn ui-btn--danger ui-btn--sm wr-reset" id="wrReset">${_wrIcon("trash-2")} ${_wrEsc(wrT("resetBtn"))}</button>` : ""}`;
+const _wrTabs = on => `<nav class="af-tabs">${[["progress", "tabProgress"], ["history", "tabHistory"]].map(([id, k]) =>
+  `<button type="button" class="af-mb af-mb--sm${on === id ? " is-on" : ""}" data-tab="${id}"${on === id ? ' aria-current="page"' : ""}>${_wrEsc(wrT(k))}</button>`).join("")}</nav>`;
+const _wrBindTabs = () => _wrOverlay().querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => _wrShow(b.dataset.tab)));
+
+function _wrRenderProgress() {
+  const S = _wrStore, R = S.records, got = new Set(S.ach), next = _wrLevelNext(S.xp);
+  const rows = [["timed", "modeTimed"], ["hops", "modeHops"]].map(([m, k]) => `<tr><th scope="row">${_wrEsc(wrT(k))}</th><td>${_wrEsc(_wrRecTxt(m) || "—")}</td></tr>`).join("");
+  const achs = WR_ACHS.filter(a => !a.old || got.has(a.id));
+  const nums = [["🔥", _wrStreakNow(), "statStreak"], ["⭐", S.streak.best || 0, "bestStreak"], ["🏁", S.stats.correct || 0, "statWins"], ["🎲", S.stats.answers || 0, "statRaces"]];
+  _wrPage(wrT("tabProgress"), `<div class="wr-cols"><div>
+      <div class="af-panel wr-lv"><span class="wr-av" id="wrAvatar"></span><div><b dir="auto">${_wrEsc(_wrName())}</b> <small>${_wrEsc(_wrRankLine())}</small>
+        <div class="wr-xpbar"><span style="width:${_wrLevelPct(S.xp)}%"></span></div><small>${_wrEsc(next == null ? wrT("xpTotal", { n: S.xp }) : wrT("xpNext", { n: S.xp, m: next }))}</small></div></div>
+      <div class="af-panel"><h3>${_wrEsc(wrT("records"))}</h3>
+        <table class="wr-rec"><tbody>${rows}</tbody></table>
+        <div class="wr-nums">${nums.map(([i, v, k]) => `<div class="wr-num"><b>${i} ${v}</b><span>${_wrEsc(wrT(k))}</span></div>`).join("")}</div></div>
+    </div><div class="af-panel"><h3>${_wrEsc(wrT("achievements"))} · ${achs.filter(a => got.has(a.id)).length}/${achs.length}</h3>
+      <div class="wr-achs">${achs.map(a => { const k = WR_ACH_KEY[a.id];
+        return `<div class="wr-ach${got.has(a.id) ? " is-got" : ""}"><i>${a.icon}</i><span><b>${_wrEsc(wrT(k))}</b><small>${_wrEsc(wrT(k + "D"))}</small></span></div>`; }).join("")}</div>
+      ${S.xp || S.stats.answers || S.ach.length ? `<button type="button" class="wr-reset" id="wrReset">${_wrIcon("trash-2")} ${_wrEsc(wrT("resetBtn"))}</button>` : ""}
+    </div></div>`, { tabs: _wrTabs("progress") });
+  _wrPutAvatar(); _wrBindTabs();
   _wr$("wrReset")?.addEventListener("click", _wrResetProgress);
 }
 
 function _wrModeName(m) { return wrT(m === "timed" ? "modeTimed" : m === "hops" ? "modeHops" : "modeFree"); }
 function _wrFmtDay(d) {
-  try {
-    const loc = typeof _prvLocale === "function" ? _prvLocale() : undefined;
-    return new Date(d + "T12:00:00").toLocaleDateString(loc, { day: "numeric", month: "short" });
-  } catch { return d; }
+  try { return new Date(d + "T12:00:00").toLocaleDateString(_prvLocale(), { day: "numeric", month: "short" }); } catch { return d; }
 }
 
-function _wrRenderHistoryTab(side) {
+function _wrRenderHistory() {
   // Solo las carreras de esta Wikipedia (las antiguas no guardaban el idioma)
   const H = (_wrStore.history || []).filter(h => !h.lang || h.lang === WR.lang);
-  if (!H.length) { side.innerHTML = `<p class="wr-empty">${_wrEsc(wrT("historyEmpty"))}</p>`; return; }
-  side.innerHTML = `<div class="wr-hist">${H.map((h, i) => `
-    <button type="button" class="wr-hist-row${h.win ? " is-win" : ""}" data-i="${i}" title="${_wrEsc(wrT("rematch"))}" ${WR.zim ? "" : "disabled"}>
-      <span class="wr-hist-ico" aria-hidden="true">${h.win ? "🏁" : "🏳️"}</span>
-      <span class="wr-hist-main">
-        <span class="wr-hist-route">${_wrEsc(h.from)} <span class="wr-arrow" aria-hidden="true">→</span> ${_wrEsc(h.to)}</span>
-        <span class="wr-hist-meta">${_wrEsc(_wrModeName(h.mode))}${h.mode !== "free" ? " · " + _wrEsc(wrT("diff" + h.diff)) : ""}
-          · ${_wrIcon("footprints")} ${h.hops} · ${_wrIcon("timer")} ${_wrFmtTime(h.secs)} · ${_wrEsc(_wrFmtDay(h.d))}</span>
-      </span>
-    </button>`).join("")}</div>`;
-  side.querySelectorAll(".wr-hist-row").forEach(b => b.addEventListener("click", () => _wrReplay(H[Number(b.dataset.i)])));
+  _wrPage(wrT("tabProgress"), H.length ? `<div class="wr-hist">${H.map((h, i) => `
+    <button type="button" data-i="${i}" title="${_wrEsc(wrT("rematch"))}" ${WR.zim ? "" : "disabled"}><i aria-hidden="true">${h.win ? "🏁" : "🏳️"}</i>
+      <span><b>${_wrEsc(h.from)} <span class="wr-arrow" aria-hidden="true">→</span> ${_wrEsc(h.to)}</b>
+        <span class="wr-hist-meta">${_wrEsc(_wrModeName(h.mode))} · ${_wrIcon("footprints")} ${h.hops} · ${_wrIcon("timer")} ${_wrFmtTime(h.secs)} · ${_wrEsc(_wrFmtDay(h.d))}</span></span>
+      <span class="wr-re">${_wrIcon("rotate-ccw")}</span></button>`).join("")}</div>` : `<div class="af-panel">${_wrEsc(wrT("historyEmpty"))}</div>`, { tabs: _wrTabs("history") });
+  _wrBindTabs();
+  _wrOverlay().querySelectorAll(".wr-hist button").forEach(b => b.addEventListener("click", () => _wrReplay(H[Number(b.dataset.i)])));
 }
 
-// Repetir una carrera del historial (mismo modo, misma dificultad)
+// Repetir una carrera del historial (mismo modo)
 async function _wrReplay(h) {
   if (!h || WR.busy || !WR.zim) return;
-  WR.mode = h.mode; WR.diff = h.diff || 1;
+  WR.mode = h.mode;
   _wrShowPreparing();
   let d = {};
   try { d = await _wrResolve([h.from, h.to]); } catch {}
   const [ra, rb] = d.items || [];
-  WR.tab = "play";
-  if (!ra || !ra.ok) return _wrShowHome(wrT("notFound", { t: h.from }));
-  if (!rb || !rb.ok) return _wrShowHome(wrT("notFound", { t: h.to }));
+  if (!ra || !ra.ok) return _wrLobbyMsg(wrT("notFound", { t: h.from }));
+  if (!rb || !rb.ok) return _wrLobbyMsg(wrT("notFound", { t: h.to }));
   _wrBeginRace({ title: ra.title, path: ra.path }, { title: rb.title, path: rb.path });
 }
 
-// ── Escenario en reposo: qué es y cómo se juega ──────────────────────────
-function _wrShowHome(msg) {
-  WR.busy = false;
-  WR.msg = msg || null;
-  if (msg) WR.tab = "play";
-  _wrRenderProfile();
-  _wrRenderSide();
-  const steps = [["flag", "step1"], ["link", "step2"], ["trophy", "step3"]];
-  _wr$("wrMain").innerHTML = `
-    <div class="wr-home">
-      <div class="wr-home-badge" aria-hidden="true">${_wrIcon("flag")}</div>
-      <h1 class="wr-home-title">Wiki Links</h1>
-      <p class="wr-home-tag">${_wrEsc(wrT("tagline"))}</p>
-      ${!WR.zim ? `<div class="notice--warn wr-notice">${_wrEsc(wrT("noWiki"))}</div>` : ""}
-      <h3>${_wrEsc(wrT("howTo"))}</h3>
-      <ol class="wr-steps">${steps.map(([ic, k], i) =>
-        `<li><span class="wr-step-n">${i + 1}</span>${_wrIcon(ic)}<span>${_wrEsc(wrT(k))}</span></li>`).join("")}</ol>
-      <p class="wr-rules">${_wrIcon("info")} ${_wrEsc(wrT("rules"))}</p>
-    </div>`;
+function _wrRenderHow() {
+  _wrPage(wrT("howTo"), `<ol class="wr-steps">${[["explicativo", "step1"], ["reflexivo", "step2"], ["entusiasta", "step3"]].map(([f, k], i) =>
+    `<li class="af-panel">${_wrMk(f)}<b>${i + 1}</b><span>${_wrEsc(wrT(k))}</span></li>`).join("")}</ol>
+    <div class="af-panel">${_wrIcon("info")} ${_wrEsc(wrT("rules"))}</div>`);
 }
+
+// Un aviso que impide empezar: a la pantalla de jugar, con el motivo abajo
+function _wrLobbyMsg(msg) { WR.busy = false; _wrShow("play", msg); }
 
 // Borrar todo el progreso (nivel, XP, récords, logros, historial). Se
 // conservan los ajustes y la lista de artículos ya comprobados en cada ZIM.
@@ -922,8 +866,7 @@ function _wrResetProgress() {
       fetch(WR_STORE_URL(), { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ data: _wrStore }) }).catch(() => {});
       toast(wrT("resetDone"));
-      _wrRenderProfile();
-      _wrRenderSide();
+      _wrShow("progress");
     },
   });
 }
@@ -963,7 +906,7 @@ function _wrBindSuggest(k) {
 async function _wrStartFromLobby() {
   if (WR.busy) return;
   const S = _wrStore.settings;
-  S.lastMode = WR.mode; S.lastDiff = WR.diff;
+  S.lastMode = WR.mode;
   let pair = null;
   if (WR.mode === "free") {
     const fa = WR.free.from, fb = WR.free.to;
@@ -974,43 +917,55 @@ async function _wrStartFromLobby() {
     try { d = await _wrResolve([fa.path || qa, fb.path || qb]); } catch {}
     const [ra, rb] = d.items || [];
     const why = (r, q) => wrT(r && r.path ? "ambiguous" : "notFound", { t: (r && r.title) || q });
-    if (!ra || !ra.ok) return _wrShowHome(why(ra, qa));
-    if (!rb || !rb.ok) return _wrShowHome(why(rb, qb));
-    if (_wrNorm(ra.path) === _wrNorm(rb.path)) return _wrShowHome(wrT("samePick"));
+    if (!ra || !ra.ok) return _wrLobbyMsg(why(ra, qa));
+    if (!rb || !rb.ok) return _wrLobbyMsg(why(rb, qb));
+    if (_wrNorm(ra.path) === _wrNorm(rb.path)) return _wrLobbyMsg(wrT("samePick"));
     pair = { start: ra, target: rb };
   } else {
     _wrShowPreparing();
-    pair = await _wrPickPair(WR.diff);
-    if (!pair) return _wrShowHome(wrT("noPair"));
+    pair = await _wrPickPair();
+    if (!pair) return _wrLobbyMsg(wrT("noPair"));
   }
   _wrBeginRace({ title: pair.start.title, path: pair.start.path }, { title: pair.target.title, path: pair.target.path });
 }
 function _wrShowPreparing() {
   WR.busy = true;
-  const b = _wr$("wrStart"); if (b) b.disabled = true;
-  _wr$("wrMain").innerHTML = `<div class="wr-center"><div class="wr-spinner"></div><p>${_wrEsc(wrT("preparing"))}</p></div>`;
+  const b = _wr$("wrStart"), m = _wr$("wrMsg");
+  if (b) b.disabled = true;
+  if (m) m.textContent = wrT("preparing"); else toast(wrT("preparing"));
 }
 
-// ── Carrera ──────────────────────────────────────────────────────────────
+// ── Carrera: barra oscura arriba (meta, tiempo, saltos y botones), el camino debajo y el artículo a todo lo ancho ──
 function _wrBeginRace(start, target) {
   WR.start = start; WR.target = target;
-  WR.trail = []; WR.visited = []; WR.hops = 0; WR.t0 = 0; WR.running = true; WR.busy = false; WR.pending = "start";
+  WR.trail = []; WR.visited = []; WR.hops = 0; WR.t0 = 0; WR.running = true; WR.busy = false; WR.pending = "start"; WR.screen = "race";
+  WR.holds.clear(); WR.awayAt = 0;
+  _wr$("oflToast")?.classList.remove("is-on");   // «Preparando la partida…»
+  if (document.hidden) WR.holds.add("away");
   _wrBusy(true);
-  _wrRenderSide();
-  _wr$("wrMain").innerHTML = `
-    <div class="wr-findbar hidden" id="wrFindBar">
-      ${_wrIcon("search")}
+  const timed = WR.mode === "timed", btn = (id, tip, ic, txt) => `<button type="button" class="af-mb af-mb--sm" id="${id}" title="${_wrEsc(tip)}">${_wrIcon(ic)} ${_wrEsc(txt)}</button>`;
+  const cnt = (id, v, k, main) => `<div class="wr-cnt${main ? " is-main" : ""}"><b id="${id}">${v}</b><small>${_wrEsc(wrT(k))}</small></div>`;
+  _wrOverlay().innerHTML = `<section class="wr-race">
+    <header class="wr-bar">
+      ${btn("wrBack", wrT("backTip"), "chevron-left", wrT("back"))}
+      <button type="button" class="wr-goal" id="wrTarget" title="${_wrEsc(wrT("targetTip"))}"><span><small>🏁 ${_wrEsc(wrT("to"))}</small><b dir="auto">${_wrEsc(target.title)}</b></span>${_wrIcon("eye")}</button>
+      ${cnt("wrTime", "0:00", "time", timed)}${cnt("wrHops", 0, "hops", !timed)}
+      <span class="wr-sp"></span>${btn("wrFind", wrT("findTip"), "search", wrT("find"))}
+      <button type="button" class="af-mb af-mb--sm" id="wrPause" title="${_wrEsc(wrT("pause"))} (Esc)" aria-label="${_wrEsc(wrT("pause"))}">☰</button>
+    </header>
+    <ol class="wr-trail" id="wrTrail" aria-label="${_wrEsc(wrT("yourPath"))}"></ol>
+    <div class="wr-find hidden" id="wrFindBar">
       <input type="search" id="wrFindInput" placeholder="${_wrEsc(wrT("findPh"))}" autocomplete="off" spellcheck="false">
-      <span class="wr-find-count" id="wrFindCount"></span>
-      <button type="button" class="wr-icon-btn" id="wrFindPrev" aria-label="↑">${_wrIcon("chevron-up")}</button>
-      <button type="button" class="wr-icon-btn" id="wrFindNext" aria-label="↓">${_wrIcon("chevron-down")}</button>
-      <button type="button" class="wr-icon-btn" id="wrFindClose" aria-label="${_wrEsc(wrT("close"))}">${_wrIcon("x")}</button>
+      <span class="wr-find-n" id="wrFindCount"></span>
+      <button type="button" id="wrFindPrev" aria-label="↑">${_wrIcon("chevron-up")}</button>
+      <button type="button" id="wrFindNext" aria-label="↓">${_wrIcon("chevron-down")}</button>
+      <button type="button" id="wrFindClose" aria-label="${_wrEsc(wrT("close"))}">${_wrIcon("x")}</button>
     </div>
     <div class="wr-stage">
-      <iframe id="wrFrame" class="wr-frame" title="Wiki Links"></iframe>
-      <div class="wr-notice-float hidden" id="wrFloat"></div>
-      <div class="wr-target-pop hidden" id="wrTargetPop"></div>
-    </div>`;
+      <iframe id="wrFrame" class="wr-frame" title="Edu Games Wiki Links"></iframe>
+      <div class="wr-float hidden" id="wrFloat" role="status"></div>
+      <div class="wr-pop hidden" id="wrTargetPop"></div>
+    </div></section>`;
   const frame = _wr$("wrFrame");
   frame.addEventListener("load", _wrOnFrameLoad);
   const fi = _wr$("wrFindInput");
@@ -1019,41 +974,62 @@ function _wrBeginRace(start, target) {
   _wr$("wrFindPrev").addEventListener("click", () => _wrFindStep(-1));
   _wr$("wrFindNext").addEventListener("click", () => _wrFindStep(1));
   _wr$("wrFindClose").addEventListener("click", _wrFindClose);
-  document.removeEventListener("keydown", _wrOnKey, true);
-  document.addEventListener("keydown", _wrOnKey, true);
-  frame.src = _wrUrl(start.path);
-}
-
-// Panel lateral durante la carrera: ruta, contadores, botones y camino
-function _wrRenderRacePanel(side) {
-  const timed = WR.mode === "timed";
-  const clock = WR.t0 ? _wrFmtTime((performance.now() - WR.t0) / 1000) : "0:00";
-  side.innerHTML = `
-    <div class="wr-race-route">
-      <div class="wr-race-pt"><span class="wr-race-lbl">${_wrEsc(wrT("from"))}</span><span class="wr-race-from">${_wrEsc(WR.start.title)}</span></div>
-      <div class="wr-race-pt"><span class="wr-race-lbl">${_wrEsc(wrT("to"))}</span>
-        <button type="button" class="wr-race-to" id="wrTargetBtn" title="${_wrEsc(wrT("targetTip"))}">${_wrIcon("flag")}<span>${_wrEsc(WR.target.title)}</span></button></div>
-    </div>
-    <div class="wr-race-counters">
-      <div class="wr-counter${timed ? " is-main" : ""}">${_wrIcon("timer")}<b id="wrTime">${clock}</b><span>${_wrEsc(wrT("time"))}</span></div>
-      <div class="wr-counter${timed ? "" : " is-main"}">${_wrIcon("footprints")}<b id="wrHops">${WR.hops}</b><span>${_wrEsc(wrT("hops"))}</span></div>
-    </div>
-    <div class="wr-race-actions">
-      <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" id="wrBack" title="${_wrEsc(wrT("backTip"))}" disabled>${_wrIcon("chevron-left")} ${_wrEsc(wrT("back"))}</button>
-      <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" id="wrTarget" title="${_wrEsc(wrT("targetTip"))}">${_wrIcon("eye")} ${_wrEsc(wrT("target"))}</button>
-      <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm" id="wrFind" title="${_wrEsc(wrT("findTip"))}">${_wrIcon("search")} ${_wrEsc(wrT("find"))}</button>
-    </div>
-    <h3>${_wrEsc(wrT("yourPath"))}</h3>
-    <ol class="wr-trail" id="wrTrail"></ol>
-    <p class="wr-rules">${_wrIcon("info")} ${_wrEsc(wrT("rules"))}</p>
-    <button type="button" class="ui-btn ui-btn--danger ui-btn--sm wr-giveup" id="wrGiveUp">${_wrEsc(wrT("giveUp"))}</button>`;
   _wr$("wrBack").addEventListener("click", _wrBack);
   _wr$("wrTarget").addEventListener("click", _wrShowTarget);
-  _wr$("wrTargetBtn").addEventListener("click", _wrShowTarget);
   _wr$("wrFind").addEventListener("click", () => _wrFindOpen());
-  _wr$("wrGiveUp").addEventListener("click", _wrGiveUp);
+  _wr$("wrPause").addEventListener("click", () => _wrPause(true));
   _wrUpdateHud();
+  _wrGo(_wrUrl(start.path));
 }
+
+// ── Pausa: tapa el artículo (no vale leer con el reloj parado) ──
+function _wrPause(on) {
+  if (!WR.running || on === !!_wr$("wrPauseBox")) return;
+  if (!on) { _wr$("wrPauseBox").remove(); _wrHold("pause", false); return; }
+  _wrHold("pause", true);
+  const el = document.createElement("div");
+  el.id = "wrPauseBox";
+  el.className = "af-page wr-pause";
+  el.innerHTML = `<div class="wr-pause-in" role="dialog" aria-modal="true" aria-label="${_wrEsc(wrT("paused"))}"><h2>${_wrEsc(wrT("paused"))}</h2>
+    <p dir="auto">🏁 ${_wrEsc(WR.target.title)}</p>
+    <button type="button" class="af-mb af-mb--main" id="wrResume">▶ ${_wrEsc(wrT("keepPlaying"))}</button>
+    <button type="button" class="af-mb" id="wrPauseFs" data-full></button>
+    <button type="button" class="af-mb" id="wrGiveUp">🏳️ ${_wrEsc(wrT("giveUp"))}</button></div>`;
+  _wrOverlay().appendChild(el);
+  _wr$("wrResume").addEventListener("click", () => _wrPause(false));
+  _wr$("wrPauseFs").addEventListener("click", _wrFsToggle);
+  _wr$("wrGiveUp").addEventListener("click", _wrGiveUp);
+  _wrFsUi();
+  _wr$("wrResume").focus();
+}
+
+// ── Pantalla completa (como Offlined Karts, Sky Defender y Wiki Party). El juego la pide al abrirse; el navegador
+// solo la concede tras un clic o una tecla, así que vale también el primero que se haga dentro. «Salir» la quita. Si
+// Esc la quita a mitad de partida se pone la pausa y, al seguir, vuelve.
+const _wrFS = { on: false, want: true }, _WR_IN_APP = window.parent !== window;
+function _wrFsUi() {
+  const h = _wr$("wrHomeFs"), p = _wr$("wrPauseFs");
+  if (h) h.textContent = _wrFS.on ? `🚪 ${wrT("exit")}` : `⛶ ${wrT("full")}`;
+  if (p) p.textContent = `⛶ ${wrT(_wrFS.on ? "fullOff" : "full")}`;
+}
+function _wrFsSet(on) {
+  _wrFS.want = on;
+  if (_WR_IN_APP) window.parent.postMessage({ action: on ? "requestFullscreen" : "exitFullscreen" }, location.origin);
+  else if (on) { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+function _wrFsToggle() { _wrFsSet(!_wrFS.on); }
+function _wrFsState(on) {
+  if (_wrFS.on && !on && _wrFS.want) { if (WR.running) _wrPause(true); else _wrFS.want = false; }   // la ha quitado Esc, no el botón
+  _wrFS.on = on;
+  _wrFsUi();
+  try { const kb = (_WR_IN_APP ? window.parent : window).navigator.keyboard; if (kb) { if (on) kb.lock(["Escape"]).catch(() => {}); else kb.unlock(); } } catch {}
+}
+window.addEventListener("message", e => { if (_WR_IN_APP && e.source === window.parent && e.data?.type === "fullscreenState") _wrFsState(!!e.data.value); });
+document.addEventListener("fullscreenchange", () => { if (!_WR_IN_APP) _wrFsState(!!document.fullscreenElement); });
+for (const ev of ["click", "keydown"]) window.addEventListener(ev, e => {
+  if (_wrFS.want && !_wrFS.on && e.isTrusted && !["Escape", "f", "F"].includes(e.key) && !e.target?.closest?.("[data-full]")) _wrFsSet(true);
+}, true);
 
 function _wrOnFrameLoad() {
   const frame = document.getElementById("wrFrame");
@@ -1080,39 +1056,43 @@ function _wrOnFrameLoad() {
   }
   WR.visited.push(here);
   WR.pending = null;
-  if (!WR.t0) { WR.t0 = performance.now(); _wrStartTimer(); }
+  if (!WR.t0) { WR.t0 = performance.now(); if (WR.holds.size) WR.awayAt = WR.t0; else _wrStartTimer(); }
   WR.find.marks = []; WR.find.idx = -1;
   _wrDecorateDoc(doc);
   _wrUpdateHud();
   if (_wrNorm(path) === _wrNorm(WR.target.path) || _wrNorm(title) === _wrNorm(WR.target.title)) _wrFinish(true);
   else if (!document.getElementById("wrFindBar")?.classList.contains("hidden")) _wrFindRun(document.getElementById("wrFindInput")?.value || "");
 }
-// Modo oscuro: el mismo tratamiento que la vista de Wikipedia (invertir el
-// artículo y contra-invertir imágenes y vídeos, ver _applyWikiTheme).
+// El artículo se lee siempre en oscuro, con el tema claro también (2026-12-22): se invierte la página y se
+// contra-invierten imágenes y vídeos, como en la vista de Wikipedia de Offlined.
 function _wrApplyTheme(doc) {
-  if (!doc || !doc.documentElement) return;
-  const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  const root = doc.documentElement;
-  let media = doc.getElementById("wr-dark-media");
-  if (dark) {
-    root.style.setProperty("filter", "invert(1) hue-rotate(180deg)", "important");
-    if (!media && typeof _WIKI_DARK_MEDIA_CSS === "string") {
-      media = doc.createElement("style");
-      media.id = "wr-dark-media";
-      media.textContent = _WIKI_DARK_MEDIA_CSS;
-      (doc.head || root).appendChild(media);
-    }
-  } else {
-    root.style.removeProperty("filter");
-    if (media) media.remove();
-  }
+  if (!doc || !doc.documentElement || doc.getElementById("wr-dark")) return;
+  const st = doc.createElement("style");
+  st.id = "wr-dark";
+  st.textContent = "html{filter:invert(1) hue-rotate(180deg)!important;background:#fff!important}" + _WIKI_DARK_MEDIA_CSS;
+  (doc.head || doc.documentElement).appendChild(st);
 }
-new MutationObserver(() => {
-  try { _wrApplyTheme(document.getElementById("wrFrame")?.contentDocument); } catch {}
-}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+// Abrir un artículo sin destello blanco: se oscurece en cuanto llega su contenido, sin esperar a las imágenes
+let _wrThemeTimer = null;
+function _wrGo(url) {
+  const frame = _wr$("wrFrame"), old = frame.contentDocument;
+  frame.classList.add("is-loading");
+  clearInterval(_wrThemeTimer);
+  _wrThemeTimer = setInterval(() => {
+    let doc = null;
+    try { doc = frame.contentDocument; } catch {}
+    if (!frame.isConnected) return clearInterval(_wrThemeTimer);
+    if (!doc || doc === old || !doc.body || doc.URL === "about:blank") return;
+    clearInterval(_wrThemeTimer);
+    _wrApplyTheme(doc);
+    frame.classList.remove("is-loading");
+  }, 20);
+  frame.src = url;
+}
 
 function _wrDecorateDoc(doc) {
   _wrApplyTheme(doc);
+  _wr$("wrFrame").classList.remove("is-loading");
   const st = doc.createElement("style");
   st.textContent = `mark.wr-find{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
     mark.wr-find.is-current{background:#f59e0b}
@@ -1144,7 +1124,7 @@ function _wrOnDocClick(e) {
   WR.hops++;
   WR.pending = "link";
   _wrUpdateHud();
-  document.getElementById("wrFrame").src = url.pathname;
+  _wrGo(url.pathname);
 }
 
 function _wrBack() {
@@ -1154,7 +1134,7 @@ function _wrBack() {
   WR.hops++;
   WR.pending = "back";
   _wrUpdateHud();
-  document.getElementById("wrFrame").src = _wrUrl(prev.path);
+  _wrGo(_wrUrl(prev.path));
 }
 
 function _wrUpdateHud() {
@@ -1166,7 +1146,7 @@ function _wrUpdateHud() {
   if (tr) {
     tr.innerHTML = WR.trail.map((x, i) =>
       `<li class="${i === WR.trail.length - 1 ? "is-here" : ""}">${_wrEsc(x.title)}</li>`).join("");
-    tr.lastElementChild?.scrollIntoView({ block: "nearest" });
+    tr.lastElementChild?.scrollIntoView({ block: "nearest", inline: "end" });
   }
 }
 function _wrStartTimer() {
@@ -1178,10 +1158,15 @@ function _wrStartTimer() {
   }, 250);
 }
 function _wrStopTimer() { if (WR.timer) { clearInterval(WR.timer); WR.timer = null; } }
-// Con Offlined minimizado el reloj se para, y al volver sigue donde iba
-window.wrAway = function () { if (WR.running && WR.t0 && !WR.awayAt) { WR.awayAt = performance.now(); _wrStopTimer(); } };
-window.wrBack = function () { if (WR.awayAt) { WR.t0 += performance.now() - WR.awayAt; WR.awayAt = 0; if (WR.running) _wrStartTimer(); } };
-document.addEventListener("visibilitychange", () => { if (document.hidden) wrAway(); else wrBack(); });
+// El reloj se para con Offlined minimizado y en pausa, y al volver sigue donde iba
+function _wrHold(why, on) {
+  if (!WR.running) return;
+  WR.holds[on ? "add" : "delete"](why);
+  if (!WR.t0) return;
+  if (WR.holds.size) { if (!WR.awayAt) { WR.awayAt = performance.now(); _wrStopTimer(); } }
+  else if (WR.awayAt) { WR.t0 += performance.now() - WR.awayAt; WR.awayAt = 0; _wrStartTimer(); }
+}
+document.addEventListener("visibilitychange", () => _wrHold("away", document.hidden));
 
 let _wrFloatTimer = null;
 function _wrFloat(msg) {
@@ -1194,15 +1179,23 @@ function _wrFloat(msg) {
 }
 
 function _wrOnKey(e) {
-  if (!WR.running) return;
-  const ov = document.getElementById("wikiRaceOverlay");
-  if (!ov || ov.classList.contains("hidden") || ov.offsetParent === null) return;
-  if ((e.ctrlKey || e.metaKey) && (e.key === "f" || e.key === "F")) { e.preventDefault(); e.stopPropagation(); _wrFindOpen(); }
-  else if (e.key === "Escape") {
-    const pop = document.getElementById("wrTargetPop");
-    if (pop && !pop.classList.contains("hidden")) { pop.classList.add("hidden"); e.preventDefault(); return; }
-    if (!document.getElementById("wrFindBar")?.classList.contains("hidden")) { _wrFindClose(); e.preventDefault(); }
+  if (_wr$("oflConfirm")) return;
+  const typing = e.target?.closest?.("input");
+  if (!WR.running) {
+    if (e.key === "Escape" && WR.screen !== "home") { e.preventDefault(); _wrGoBack(); }
+    else if (!typing && /^f$/i.test(e.key) && !e.ctrlKey && !e.metaKey) _wrFsToggle();
+    return;
   }
+  const paused = !!_wr$("wrPauseBox"), vis = id => !_wr$(id)?.classList.contains("hidden");
+  if ((e.ctrlKey || e.metaKey) && /^f$/i.test(e.key)) { e.preventDefault(); e.stopPropagation(); if (!paused) _wrFindOpen(); }
+  else if (e.key === "Escape") {
+    e.preventDefault();
+    if (paused) _wrPause(false);
+    else if (vis("wrTargetPop")) _wr$("wrTargetPop").classList.add("hidden");
+    else if (vis("wrFindBar")) _wrFindClose();
+    else _wrPause(true);
+  } else if (!typing && !e.ctrlKey && !e.metaKey && /^p$/i.test(e.key)) { e.preventDefault(); _wrPause(!paused); }
+  else if (!typing && !e.ctrlKey && !e.metaKey && /^f$/i.test(e.key)) { e.preventDefault(); _wrFsToggle(); }
 }
 
 // ── Buscar dentro del artículo (Ctrl+F) ──────────────────────────────────
@@ -1270,19 +1263,20 @@ function _wrFindStep(dir, first) {
 async function _wrShowTarget() {
   const pop = document.getElementById("wrTargetPop");
   if (!pop) return;
+  if (!pop.classList.contains("hidden")) return pop.classList.add("hidden");
   pop.classList.remove("hidden");
-  pop.innerHTML = `<div class="wr-pop-card"><div class="wr-center"><div class="wr-spinner"></div></div></div>`;
+  pop.innerHTML = `<div class="wr-pop-card"><div class="wr-spin"></div></div>`;
   let info = {};
   try { info = await wtdFetchPreview(_wrUrl(WR.target.path)); } catch {}
   if (pop.classList.contains("hidden")) return;
   const paras = String(info.para || "").split("\n\n").filter(Boolean).map(p => `<p>${_wrEsc(p)}</p>`).join("");
   pop.innerHTML = `<div class="wr-pop-card" role="dialog" aria-modal="true">
-      <div class="wr-pop-head">${_wrIcon("flag")}<strong>${_wrEsc(WR.target.title)}</strong>
-        <button type="button" class="wr-x" id="wrPopClose" aria-label="${_wrEsc(wrT("close"))}">${_wrIcon("x")}</button></div>
+      <div class="wr-pop-head"><b dir="auto">🏁 ${_wrEsc(WR.target.title)}</b>
+        <button type="button" id="wrPopClose" aria-label="${_wrEsc(wrT("close"))}">${_wrIcon("x")}</button></div>
       <div class="wr-pop-body">${info.img ? `<img src="${_wrEsc(info.img)}" alt="" onerror="this.remove()">` : ""}${paras || "—"}</div>
     </div>`;
   pop.querySelector("#wrPopClose").addEventListener("click", () => pop.classList.add("hidden"));
-  pop.addEventListener("click", e => { if (e.target === pop) pop.classList.add("hidden"); }, { once: true });
+  pop.onclick = e => { if (e.target === pop) pop.classList.add("hidden"); };
 }
 
 function _wrGiveUp() {
@@ -1295,14 +1289,13 @@ function _wrGiveUp() {
 }
 
 // ── Final: XP, récords, logros y resumen ─────────────────────────────────
-const WR_BASE_XP = { 1: 20, 2: 35, 3: 55, free: 15 };
+const WR_BASE_XP = { race: 35, free: 15 };
 function _wrFinish(win) {
   if (!WR.running) return;
   WR.running = false;
   _wrBusy(false);
   _wrStopTimer();
-  document.removeEventListener("keydown", _wrOnKey, true);
-  const secs = WR.t0 ? (performance.now() - WR.t0) / 1000 : 0;
+  const secs = WR.t0 ? ((WR.awayAt || performance.now()) - WR.t0) / 1000 : 0;
   const S = _wrStore, today = _wrDay();
   S.stats.answers = (S.stats.answers || 0) + 1;
   const day = S.days[today] || { a: 0, c: 0, xp: 0 };
@@ -1313,13 +1306,12 @@ function _wrFinish(win) {
     S.stats.correct = (S.stats.correct || 0) + 1;
     S.stats.minHops = Math.min(S.stats.minHops || 99, WR.hops);
     if (WR.mode === "timed") S.stats.minTimed = Math.min(S.stats.minTimed || 1e9, secs);
-    if (WR.mode !== "free" && WR.diff === 3) S.stats.hardWins = (S.stats.hardWins || 0) + 1;
     if (WR.mode === "free") S.stats.freeWins = (S.stats.freeWins || 0) + 1;
-    xp = WR_BASE_XP[WR.mode === "free" ? "free" : WR.diff];
+    xp = WR_BASE_XP[WR.mode === "free" ? "free" : "race"];
     xp += WR.hops <= 3 ? 25 : WR.hops <= 5 ? 15 : WR.hops <= 8 ? 5 : 0;
     if (WR.mode === "timed") xp += secs < 60 ? 20 : secs < 180 ? 10 : 0;
     if (WR.mode !== "free") {
-      const key = `${WR.mode}_${WR.diff}`, val = WR.mode === "timed" ? Math.round(secs) : WR.hops;
+      const key = _wrRecKey(WR.mode), val = WR.mode === "timed" ? Math.round(secs) : WR.hops;
       if (S.records[key] == null || val < S.records[key]) { S.records[key] = val; newRecord = true; xp += 10; }
     }
     S.xp += xp;
@@ -1327,7 +1319,7 @@ function _wrFinish(win) {
   }
   S.days[today] = day;
   _wrTouchStreak();
-  S.history = [{ d: today, lang: WR.lang, mode: WR.mode, diff: WR.diff, from: WR.start.title, to: WR.target.title,
+  S.history = [{ d: today, lang: WR.lang, mode: WR.mode, from: WR.start.title, to: WR.target.title,
                  hops: WR.hops, secs: Math.round(secs), win }, ...(S.history || [])].slice(0, 30);
   const fresh = _wrCheckAchievements();
   _wrSave();
@@ -1335,43 +1327,29 @@ function _wrFinish(win) {
 }
 
 function _wrRenderResult(win, secs, xp, newRecord, fresh) {
-  WR.tab = "play";
-  _wrRenderProfile();
-  _wrRenderSide();
-  const path = WR.trail.map((x, i) => `<li class="${i === WR.trail.length - 1 && win ? "is-goal" : ""}">${_wrEsc(x.title)}</li>`).join("");
-  const main = _wr$("wrMain");
-  main.innerHTML = `
-    <div class="wr-result-wrap">
-      <div class="wr-result">
-        <div class="wr-result-icon" aria-hidden="true">${win ? "🏁" : "🏳️"}</div>
-        <h2>${_wrEsc(win ? wrT("win") : wrT("lost"))}</h2>
-        <p class="wr-result-route">${_wrEsc(WR.start.title)} <span class="wr-arrow" aria-hidden="true">→</span> ${_wrEsc(WR.target.title)}</p>
-        <div class="wr-result-stats">
-          <div>${_wrIcon("footprints")}<b>${WR.hops}</b><span>${_wrEsc(wrT("hops"))}</span></div>
-          <div>${_wrIcon("timer")}<b>${_wrFmtTime(secs)}</b><span>${_wrEsc(wrT("time"))}</span></div>
-          ${win ? `<div class="is-xp"><b>+${xp}</b><span>XP</span></div>` : ""}
-        </div>
-        ${newRecord ? `<div class="wr-unlocked">🏆 ${_wrEsc(wrT("newRecord"))}</div>` : ""}
-        ${fresh.map(a => `<div class="wr-unlocked">${a.icon} <b>${_wrEsc(wrT("unlocked"))}</b> ${_wrEsc(wrT(WR_ACH_KEY[a.id]))} — ${_wrEsc(wrT(WR_ACH_KEY[a.id] + "D"))}</div>`).join("")}
-        <h3>${_wrEsc(wrT("yourPath"))}</h3>
-        <ol class="wr-path">${path}</ol>
-        <div class="wr-result-actions">
-          <button type="button" class="ui-btn ui-btn--primary" id="wrAgain">${_wrEsc(wrT("again"))}</button>
-          <button type="button" class="ui-btn ui-btn--secondary" id="wrRematch">${_wrIcon("rotate-ccw")} ${_wrEsc(wrT("rematch"))}</button>
-          <button type="button" class="ui-btn ui-btn--secondary" id="wrRead">${_wrEsc(wrT("readTarget", { t: WR.target.title }))}</button>
-          <button type="button" class="ui-btn ui-btn--ghost" id="wrExit">${_wrEsc(wrT("exit"))}</button>
-        </div>
-      </div>
-    </div>`;
-  _wr$("wrAgain").addEventListener("click", () => _wrShowHome());
-  _wr$("wrRematch").addEventListener("click", () => _wrBeginRace(WR.start, WR.target));
+  WR.screen = "result";
+  const num = (v, l, c = "") => `<div class="wr-num ${c}"><b>${v}</b><span>${_wrEsc(l)}</span></div>`;
+  const news = [...(newRecord ? [`🏆 ${wrT("newRecord")}`] : []), ...fresh.map(a => `${a.icon} ${wrT("unlocked")} ${wrT(WR_ACH_KEY[a.id])}`)];
+  _wrPage(win ? wrT("win") : wrT("lost"), `
+    <div class="af-panel wr-end">${_wrMk(win ? "entusiasta" : "preocupado")}
+      <div><h3 dir="auto">${win ? "🏁" : "🏳️"} ${_wrEsc(WR.target.title)}</h3>
+        <p>${_wrEsc(_wrModeName(WR.mode))}</p></div>
+      <div class="wr-nums">${num(WR.hops, wrT("hops"))}${num(_wrFmtTime(secs), wrT("time"))}${win ? num(`+${xp}`, "XP", "is-xp") : ""}</div></div>
+    ${news.length ? `<p class="wr-news">${news.map(x => `<span>${_wrEsc(x)}</span>`).join("")}</p>` : ""}
+    <div class="af-panel"><h3>${_wrEsc(wrT("yourPath"))}</h3>
+      <ol class="wr-route">${WR.trail.map((x, i) => `<li class="${win && i === WR.trail.length - 1 ? "is-goal" : ""}"><span dir="auto">${_wrEsc(x.title)}</span></li>`).join("")}</ol></div>`,
+    { foot: `<button type="button" class="af-mb af-mb--sm" id="wrRematch">${_wrIcon("rotate-ccw")} ${_wrEsc(wrT("rematch"))}</button>
+      <button type="button" class="af-mb af-mb--sm" id="wrRead">📖 ${_wrEsc(wrT("readTarget", { t: WR.target.title }))}</button>
+      <button type="button" class="af-mb af-mb--main" id="wrAgain">▶ ${_wrEsc(wrT("again"))}</button>` });
+  // «Otra partida» sale directa con el mismo modo; en la libre hay que elegir los artículos
+  _wr$("wrAgain").addEventListener("click", () => (WR.mode === "free" ? _wrShow("play") : _wrStartFromLobby()));
+  _wr$("wrRematch").addEventListener("click", () => { if (!WR.busy) _wrBeginRace(WR.start, WR.target); });
   _wr$("wrRead").addEventListener("click", () => {
+    _wrFsSet(false);   // el artículo se abre en Offlined, detrás del juego
     window.parent.postMessage({ action: "openWikiArticle", url: `${KIWIX_ORIGIN}/content/${WR.zim}/${_wrEncodePath(WR.target.path)}`,
                                 title: WR.target.title }, location.origin);
   });
-  _wr$("wrExit").addEventListener("click", () => wrClose());
+  _wr$("wrAgain").focus({ preventScroll: true });
 }
 
-window.addEventListener("DOMContentLoaded", () => oflReady().then(wrOpen));
-
-
+window.addEventListener("DOMContentLoaded", () => { if (_WR_IN_APP) _wrFsSet(true); oflReady().then(wrOpen); });

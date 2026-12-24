@@ -1,6 +1,5 @@
-/* Aprende Astronomía — el juego: datos del cielo (los de la sección Cielo),
-   mazos, preguntas y conexiones con Offlined. "Localizar sin perderse"
-   (Fácil: 3 candidatas A/B/C) está en locate.js. */
+/* Edu Games Aprende Astronomía — el juego: datos del cielo (los de la sección Cielo),
+   mazos, preguntas y conexiones con Offlined. */
 "use strict";
 
 const ASTRO = { consts: [], byConst: {}, stars: [], named: [], messier: [], solar: [], mw: null, byGid: {} };
@@ -11,7 +10,7 @@ const clean = s => String(s || "").replace(/[‎‏]/g, "").trim();
 // Messier: tipo del catálogo → categoría del juego (los "pos" —asterismos, estrellas dobles— no entran)
 const DSO_KIND = { s: "galaxy", e: "galaxy", i: "galaxy", sfr: "nebula", pn: "nebula", snr: "nebula", rn: "nebula", en: "nebula", oc: "open", gc: "globular" };
 const DSO_ICON = { galaxy: "🌀", nebula: "☁️", open: "✨", globular: "🔮" };
-const NEAR_DEG = { point: { 1: 10, 2: 6, 3: 3 }, const: { 1: 8, 2: 5, 3: 2 } };
+const NEAR_DEG = { point: 6, const: 5 };
 
 // Sistema solar (datos de la NASA, redondeados). o = orden desde el Sol
 const SOLAR = [
@@ -44,7 +43,6 @@ const PLANETS_ORDER = ["mer", "ven", "ter", "mar", "jup", "sat", "ura", "nep"];
 // Constelaciones "famosas": las que conviene aprender primero (filtro por defecto)
 const FAMOUS = ["UMa", "UMi", "Cas", "Ori", "Cyg", "Lyr", "Aql", "Leo", "Sco", "Sgr", "Tau", "Gem", "CMa",
                 "Peg", "And", "Per", "Boo", "Cru", "Cen", "Car"];
-const LETTERS = ["A", "B", "C"];
 
 // ── Hemisferio: el de tu ciudad; sin ciudad, el de la zona horaria; o el que elijas a mano ──
 const SOUTH_TZ = /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate|Port_Moresby|Tahiti|Rarotonga|Easter)|^America\/(Argentina|Sao_Paulo|Santiago|Montevideo|Asuncion|La_Paz|Lima|Bahia|Recife|Fortaleza|Maceio|Belem|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Punta_Arenas|Araguaina|Noronha)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Luanda|Lubumbashi|Blantyre|Dar_es_Salaam|Kigali|Bujumbura)|^Indian\/(Mauritius|Reunion|Antananarivo|Mayotte|Comoro)|^Atlantic\/(St_Helena|Stanley)|^Asia\/(Jakarta|Makassar|Jayapura|Dili)/;
@@ -93,6 +91,7 @@ function refreshSolar(date = new Date()) {
 
 const GAME = {
   id: "astro",
+  exploreIcon: "🌌",
   decks: [
     { id: "constellations", icon: "✨" },
     { id: "stars", icon: "⭐" },
@@ -126,9 +125,6 @@ const GAME = {
     { id: "marathon", icon: "🏃", test: () => ASTRO.messier.every(d => albumHas("messier", d)) },
     { id: "planets",  icon: "🪐", test: () => ASTRO.solar.every(b => isMastered("solar|" + b.id)) },
     { id: "astro15",  icon: "🎓", test: s => levelOf(s.xp) >= 15 },
-  ],
-  mapTools: [
-    { id: "locBtn", icon: "📍", titleKey: "loc_btn", onClick: () => GAME.openLocation() },
   ],
 
   async loadData() {
@@ -198,14 +194,13 @@ const GAME = {
     // Vía Láctea (decorativa, se carga después)
     get("mw.json").then(mw => { ASTRO.mw = mw.features.filter(f => ["ol1", "ol2"].includes(f.id)).map(f => MAP.mg(f.geometry)); MAP.draw(); }).catch(() => {});
   },
-  deckItems(deckId, filter = "all", diff = 3) {
+  deckItems(deckId, filter = "all") {
     let arr = { constellations: ASTRO.consts, stars: ASTRO.named, messier: ASTRO.messier, solar: ASTRO.solar }[deckId] || [];
-    if (deckId === "solar") return arr.filter(i => (i.tier || 3) <= diff);
+    if (deckId === "solar") return arr;
     const h = hemiNow();
     arr = arr.filter(i => visibleFrom(i, h));
     if (filter === "zodiac") arr = arr.filter(isZodiac);
-    if (filter === "famous") return arr.filter(isFamous);   // las famosas, en cualquier dificultad
-    return arr.filter(i => (i.tier || 3) <= diff);
+    return filter === "famous" ? arr.filter(isFamous) : arr;
   },
   itemOf(deckId, id) { return ASTRO.byGid[{ constellations: "const:", stars: "star:", messier: "dso:", solar: "body:" }[deckId] + id]; },
   itemByGid: gid => ASTRO.byGid[gid],
@@ -215,7 +210,6 @@ const GAME = {
 
   // ── Preguntas ──────────────────────────────────────────────────────────
   buildQuestion(deckId, item, mode, nx) {
-    const diff = (Q.s && Q.s.cfg.diff) || 1;
     let T = [];
     if (item.k === "body" && item.sky) refreshSolar(new Date());
     const planetish = PLANETS_ORDER.includes(item.id) || item.kind === "dwarf";
@@ -227,8 +221,6 @@ const GAME = {
     }
     const forced = nx && nx.forced;
     let type = forced && T.includes(forced) ? forced : pick(T);
-    // Fácil: en vez de tocar en cualquier punto del cielo, elegir entre 3 candidatas marcadas
-    if (type === "locate" && diff === 1) { const q3 = pick3Question(deckId, item); if (q3) return q3; }
     const q = { deckId, item, type };
     const pool = this.pool(item);
     const four = (list, nameFn = nm) => shuffle([item, ...distractors(item, list, 3, nameFn)]);
@@ -294,19 +286,18 @@ const GAME = {
     if (item.k === "dso") return ASTRO.messier;
     return ASTRO.solar;
   },
-  evalMap(q, ans, diff) {
+  evalMap(q, ans) {
     const it = q.item;
     let d;
     if (it.k === "const") {
       const hit = constellationAt(ans.lat, ans.lon);
       d = hit === it ? 0 : haversine(ans.lat, ans.lon, ...MAP.nearestPoint(ans.lat, ans.lon, it), R_DEG);
-      return { ok: d <= NEAR_DEG.const[diff], dist: Math.round(d), close: d < 5 };
+      return { ok: d <= NEAR_DEG.const, dist: Math.round(d), close: d < 5 };
     }
     d = haversine(ans.lat, ans.lon, it.ll[0], it.ll[1], R_DEG);
-    return { ok: d <= NEAR_DEG.point[diff], dist: Math.round(d), close: d < 5 };
+    return { ok: d <= NEAR_DEG.point, dist: Math.round(d), close: d < 5 };
   },
   answerLabel(q) {
-    if (q.type === "pick3") return objName(q.item);
     if (q.type === "in_const") return nm(ASTRO.byConst[q.item.c]);
     if (q.type === "kind_dso") return t("dk_" + q.item.kind);
     if (q.type === "kind_body") return t("bk_" + q.item.kind);
@@ -318,7 +309,6 @@ const GAME = {
   playView(cfg) {
     if (cfg.filter === "all" || cfg.filter === "famous") MAP.home(); else MAP.region(cfg.filter);
   },
-  afterShow(q) { if (q.type === "pick3") pick3Show(q); },
   // Preguntas de mapa en el atlas: gira el cielo para que el objetivo quede a la vista, pero no en el centro
   beforeMapQuestion(q) {
     const dec = q.item.ll[0], ra = q.item.ll[1];
@@ -349,8 +339,7 @@ const GAME = {
         const b = e.target.closest("[data-i]"); if (!b) return;
         const c = hits[+b.dataset.i];
         _STORE.settings.loc = { name: c[0], lat: c[2], lon: c[3] }; saveStore();
-        if (typeof renderPlay === "function") renderPlay();
-        dlg.hidden = true; toast(t("loc_saved", { name: c[0] }));
+        dlg.hidden = true; refreshAll(); toast(t("loc_saved", { name: c[0] }));
         if (then) then();
       };
     };
@@ -422,22 +411,23 @@ const GAME = {
     node.addEventListener("click", e => { const b = e.target.closest("[data-obs]"); if (b) postToApp({ action: "openSkyLog", id: b.dataset.obs }); });
     return { node, buttons: [{ id: "note", label: "✍️ " + esc(t("pc_note")), run: () => postToApp({ action: "openSkyLog", newTitle: objName(it) }) }] };
   },
-  filterExtraHtml: () => `<h3>${esc(t("h_hemi"))}</h3><div class="seg" id="hemiSeg">${["north", "south", "both"].map(h =>
-    `<button type="button" data-hemi="${h}">${esc(t("hemi_opt_" + h))}</button>`).join("")}</div><p class="muted small" id="hemiHint"></p>`,
-  renderPlayExtra() {
-    const h = hemiNow(), g = skyGeo(), manual = !!_STORE.settings.hemi;
-    $$("#hemiSeg button").forEach(b => b.classList.toggle("active", b.dataset.hemi === h));
-    $("#hemiHint").innerHTML = manual
-      ? `${esc(t("hemi_manual"))} · <button type="button" class="link-btn" id="hemiAuto">${esc(t("hemi_reset"))}</button>`
-      : esc(g ? t("hemi_auto_loc", { name: g.name }) : t("hemi_auto_tz"));
-    $("#hemiAuto")?.addEventListener("click", () => { delete _STORE.settings.hemi; saveStore(); refreshAll(); });
+  filterExtraHtml() {
+    const h = hemiNow(), g = skyGeo();
+    return `<div><h3>${esc(t("h_hemi"))}</h3><div class="lk-chips" id="hemiSeg">${["north", "south", "both"].map(x =>
+      `<button type="button" class="lk-chip${x === h ? " is-on" : ""}" data-hemi="${x}" aria-pressed="${x === h}">${esc(t("hemi_opt_" + x))}</button>`).join("")}
+      <button type="button" class="lk-chip" id="hemiCity" title="${esc(t("loc_btn"))}" aria-label="${esc(t("loc_btn"))}">📍</button></div>
+      <p class="lk-hint">${_STORE.settings.hemi
+        ? `${esc(t("hemi_manual"))} · <button type="button" class="link-btn" id="hemiAuto">${esc(t("hemi_reset"))}</button>`
+        : esc(g ? t("hemi_auto_loc", { name: g.name }) : t("hemi_auto_tz"))}</p></div>`;
   },
+  // Se llama cada vez que se pinta la pantalla «Jugar»
   bindUi() {
+    $("#hemiCity").addEventListener("click", () => GAME.openLocation());
+    $("#hemiAuto")?.addEventListener("click", () => { delete _STORE.settings.hemi; saveStore(); refreshAll(); });
     $("#hemiSeg").addEventListener("click", e => {
       const b = e.target.closest("[data-hemi]"); if (!b) return;
       if (b.dataset.hemi === autoHemi()) delete _STORE.settings.hemi; else _STORE.settings.hemi = b.dataset.hemi;
       saveStore(); refreshAll();
-      if (!document.body.classList.contains("in-game") && b.dataset.hemi !== "both") MAP.region(b.dataset.hemi);
     });
   },
   onFreeClick(lat, lon) { const c = constellationAt(lat, lon); if (c) showPlaceCard(c); },

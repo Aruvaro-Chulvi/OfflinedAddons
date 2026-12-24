@@ -14,7 +14,7 @@ function nm(obj) {
 
 // ── Mazos (los define cada juego) ────────────────────────────────────────
 function deckById(id) { return GAME.decks.find(d => d.id === id); }
-function deckItems(deckId, filter = "all", diff = 3) { return GAME.deckItems(deckId, filter, diff); }
+function deckItems(deckId, filter = "all") { return GAME.deckItems(deckId, filter); }
 function cardKey(deckId, item) { return deckId + "|" + item.id; }
 function cardItem(key) {
   const i = key.indexOf("|");
@@ -24,7 +24,7 @@ function cardItem(key) {
 
 // ── Guardado (Offlined Data/Database/learn/<juego>.json) ─────────────────
 const STORE_VER = 2;
-let _STORE = {};
+let _STORE = { settings: {} };   // Offlined puede avisar (pantalla completa) antes de cargar lo guardado
 let _saveTimer = null;
 const _storeUrl = () => `/api/learn/${GAME.id}/storage`;
 function freshStore() {

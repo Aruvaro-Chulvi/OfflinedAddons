@@ -1,4 +1,4 @@
-/* Aprende Geografía — el juego: datos (Natural Earth), mazos, preguntas,
+/* Edu Games Aprende Geografía — el juego: datos (Natural Earth), mazos, preguntas,
    modo propio (zona) y conexiones con Offlined. */
 "use strict";
 
@@ -6,8 +6,8 @@ const GEO = { countries: [], byIso: {}, countryGeo: null, items: [], byId: {}, g
 const KIND_ICON = { country: "🗺️", city: "🏙️", peak: "🏔️", range: "⛰️", river: "🌊", lake: "💧",
   sea: "🌊", island: "🏝️", desert: "🏜️", glacier: "🧊", wonder: "🏛" };
 const POINT_KINDS = new Set(["city", "peak", "wonder", "glacier"]);
-// Radio (km) para dar por buena una respuesta en el mapa, según dificultad
-const NEAR_KM = { point: { 1: 400, 2: 250, 3: 150 }, shape: { 1: 120, 2: 70, 3: 35 }, country: { 1: 60, 2: 30, 3: 0 } };
+// Radio (km) para dar por buena una respuesta en el mapa
+const NEAR_KM = { point: 250, shape: 70, country: 30 };
 
 function capName(c) { return c && c.cap ? (c.cap[LANG] || c.cap.en) : ""; }
 function flagImg(iso, cls = "") { return `<img class="${cls}" src="/vendor/flag-icons/flags/4x3/${iso.toLowerCase()}.svg" alt="">`; }
@@ -36,6 +36,7 @@ function contMastered(cont) {
 
 const GAME = {
   id: "geo",
+  exploreIcon: "🗺️",
   decks: [
     { id: "countries", group: "world",   icon: "🗺️", kinds: ["country"] },
     { id: "capitals",  group: "world",   icon: "🏛️", kinds: ["country"] },
@@ -56,7 +57,7 @@ const GAME = {
   filterTitle: "h_region",
   filterLabel: v => t("cont_" + v),
   filterOf: item => item.cont,
-  closeLabel: "100 km",
+  closeLabel: "\u2066100 km\u2069",
   ranks: [{ from: 1, id: "tourist", icon: "🎒" }, { from: 5, id: "traveler", icon: "🧭" },
           { from: 10, id: "explorer", icon: "🗺️" }, { from: 15, id: "cartographer", icon: "📜" }],
   dailyTemplates: [
@@ -94,24 +95,29 @@ const GAME = {
     const geoById = {};
     c.geo.features.forEach(f => { geoById[f.id] = f.geometry; });
     GEO.countries.forEach(x => { GEO.geo["country:" + x.id] = geoById[x.id]; x.gid = "country:" + x.id; });
-    GEO.items = p.items;
-    GEO.items.forEach(x => { GEO.byId[x.id] = x; x.gid = x.id; x.grp = x.cont; });
     Object.assign(GEO.geo, p.geo);
+    // Tres cordilleras vienen dos veces con el mismo código y un solo dibujo: vale la que está en ese dibujo
+    const off = x => GEO.geo[x.id] ? distToGeom(x.ll[0], x.ll[1], GEO.geo[x.id]) : 0;
+    p.items.forEach(x => {
+      x.gid = x.id; x.grp = x.cont;
+      const prev = GEO.byId[x.id];
+      if (!prev || off(x) < off(prev)) GEO.byId[x.id] = x;
+    });
+    GEO.items = Object.values(GEO.byId);
     GEO.base = b;
   },
-  deckItems(deckId, cont = "all", diff = 3) {
+  deckItems(deckId, cont = "all") {
     const d = deckById(deckId);
     let arr = d.kinds.includes("country") ? GEO.countries : GEO.items.filter(i => d.kinds.includes(i.k));
     if (deckId === "capitals") arr = arr.filter(c => c.cap);
-    if (cont !== "all") arr = arr.filter(i => i.cont === cont);
-    return arr.filter(i => (i.tier || 3) <= diff);
+    return cont === "all" ? arr : arr.filter(i => i.cont === cont);
   },
   itemOf(deckId, id) { return deckById(deckId).kinds.includes("country") ? GEO.byIso[id] : GEO.byId[id]; },
   itemByGid(gid) { return gid.startsWith("country:") ? GEO.byIso[gid.slice(8)] : GEO.byId[gid]; },
   wikiTitle: (it, kind = "wiki") => wikiTitleOf(it.gid, kind),
   cardLabel: (deckId, item) => deckId === "capitals" ? capName(item) : nm(item),
   qKindLabel: q => `${KIND_ICON[q.item.k] || ""} ${t("deck_" + q.deckId)}`,
-  fmtDist: km => `${fmtNum(Math.round(km))} km`,
+  fmtDist: km => `\u2066${fmtNum(Math.round(km))} km\u2069`,
 
   // ── Preguntas ──────────────────────────────────────────────────────────
   questionTypes(deckId, item) {
@@ -193,16 +199,16 @@ const GAME = {
     }
     return q;
   },
-  evalMap(q, ans, diff) {
+  evalMap(q, ans) {
     const tgt = q.target || q.item;
     let km, ok;
     if (tgt === q.item && q.item.k === "country") {
       km = countryAt(ans.lat, ans.lon) === q.item.id ? 0 : distToGeom(ans.lat, ans.lon, GEO.geo[q.item.gid]);
-      ok = km <= NEAR_KM.country[diff];
+      ok = km <= NEAR_KM.country;
     } else if (tgt.gid && GEO.geo[tgt.gid] && !POINT_KINDS.has(tgt.k)) {
-      km = distToGeom(ans.lat, ans.lon, GEO.geo[tgt.gid]); ok = km <= NEAR_KM.shape[diff];
+      km = distToGeom(ans.lat, ans.lon, GEO.geo[tgt.gid]); ok = km <= NEAR_KM.shape;
     } else {
-      km = haversine(ans.lat, ans.lon, tgt.ll[0], tgt.ll[1]); ok = km <= NEAR_KM.point[diff];
+      km = haversine(ans.lat, ans.lon, tgt.ll[0], tgt.ll[1]); ok = km <= NEAR_KM.point;
     }
     return { ok, dist: Math.round(km), close: km < 100 };
   },

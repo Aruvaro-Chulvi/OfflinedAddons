@@ -258,6 +258,7 @@
   function go(level, seed) {
     if (!DB) return; // aún cargando el almacén: no hay reserva ni partida donde guardar
     closeDrawer();
+    MENU.hide();
     if (seed === undefined && DB.pool[level] && DB.pool[level].length) {
       const p = DB.pool[level].shift();
       save();
@@ -291,7 +292,8 @@
   }
   $('confirmYes').onclick = () => { closeDlg('confirmDlg'); if (pendingNew) go(pendingNew[0], pendingNew[1]); pendingNew = null; };
   $('confirmNo').onclick = () => { closeDlg('confirmDlg'); pendingNew = null; };
-  $('genCancel').onclick = () => { fg.postMessage({ type: 'cancel' }); fgJob = 0; showGen(false); };
+  // si se cancela y no hay otra partida, el tablero vacío no sirve de nada: de vuelta al menú
+  $('genCancel').onclick = () => { fg.postMessage({ type: 'cancel' }); fgJob = 0; showGen(false); if (!MENU.isOpen() && (!G || G.done)) MENU.open('new'); else if (!MENU.isOpen()) setPause(false); };
 
   // ── Board ───────────────────────────────────────────────────────────────────────────────────────────
   const board = $('board'), cells = [];
@@ -665,7 +667,7 @@
     setTimeout(() => openDlg('winDlg', 'winAgain'), Math.max(350, wave - 150));
   }
   $('winAgain').onclick = () => { closeDlg('winDlg'); go(G.level); };
-  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); const s = $('levels').closest('.sec'); s.classList.remove('closed'); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); MENU.open('new'); };
   $('winClose').onclick = () => closeDlg('winDlg');
 
   // ── Side panel controls ─────────────────────────────────────────────────────────────────────────────
@@ -772,6 +774,24 @@
     else if (k === 'h') hintPress();
   });
 
+  // ── Menú Classic Games (menu.js): portada, nueva partida, estadísticas, ajustes y cómo se juega ─────────
+  const MENU = window.ClassicMenu;
+  // técnicas que caracterizan cada nivel (las del motor, con sus nombres ya traducidos)
+  const LV_TECH = [['full_house', 'hidden_single_box'], ['hidden_single_line', 'naked_single'], ['naked_pair', 'naked_triple'], ['hidden_pair', 'hidden_triple'],
+    ['x_wing', 'xy_wing', 'swordfish'], ['skyscraper', 'two_string_kite', 'w_wing'], ['x_chain', 'xy_chain'], ['cell_forcing', 'forcing_net']];
+  function mountMenu() {
+    MENU.mount({
+      lang, t, infoId: 'infoLvl', startBtn: '#genBtn', cols: 4, rows: true,
+      levels: t('lv').map((name, i) => ({ name, art: MENU.ART.bars(i + 1, 8), desc: LV_TECH[i].map(techName).join(' · ') })),
+      now: [{ node: $('errMode').closest('.opt') }],
+      saved: () => (G && !G.done ? [lvName(G.level), fmtTime(G.time), $('infoPct').textContent].join(' · ') : ''),
+      stats: () => ({ head: [t('played'), t('won'), t('best'), t('avg')],
+        rows: t('lv').map((_, i) => { const s = statsOf(i + 1); return [s.played, s.won, s.best ? fmtTime(s.best) : t('empty'), s.won ? fmtTime(s.total / s.won) : t('empty')]; }) }),
+      pause: () => { if (busy) $('genCancel').onclick(); hideToast(); clearHint(); setPause(true); },
+      resume: () => { setPause(false); $('board').focus({ preventScroll: true }); },
+    });
+  }
+
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   async function init() {
     applyTexts();
@@ -791,9 +811,10 @@
       sel = G.values.findIndex((v, i) => !v && !given[i]); if (sel < 0) sel = 40;
       renderAll();
     } else {
-      renderAll();
-      go(uiLevel);
+      renderAll(); // sin partida a medias no se crea ninguna: se elige en el menú
     }
+    mountMenu();
+    MENU.open();
     setTimeout(refill, 1500);
   }
   init();

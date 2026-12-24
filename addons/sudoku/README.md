@@ -1,8 +1,10 @@
-# 🔢 Sudoku
+# 🔢 Classic Games Sudoku
 
 *[Leer en español](README.es.md)* · **Official Offlined addon** · MIT
 
 Classic 9×9 sudoku inside Offlined, fully offline, with its own puzzle generator.
+
+Part of the **Classic Games** family: a start menu to continue, choose the level and options of a new game, see your statistics or change the settings, and then a clean board with nothing in the way.
 
 ## What it does
 

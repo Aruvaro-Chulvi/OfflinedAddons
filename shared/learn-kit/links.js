@@ -88,7 +88,12 @@ async function articleSummary(art) {
   return out;
 }
 
-function postToApp(msg) { try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch {} }
+// Abre otra parte de Offlined: antes se quita la pantalla completa, que la taparía
+function postToApp(msg) {
+  if (window.parent === window) return;
+  fsSet(false);
+  window.parent.postMessage(msg, location.origin);
+}
 
 // Rellena la zona de enlaces de la ficha (#pcLinks) del elemento indicado
 async function fillPlaceLinks() {
@@ -128,15 +133,35 @@ async function fillPlaceLinks() {
   if (art) {
     try {
       const sm = await articleSummary(art);
-      if (!alive() || (!sm.text && !sm.img)) return;
+      const pic = it.k !== "country" && sm.img;   // en un país, la primera imagen es su bandera, que ya está arriba
+      if (!alive() || (!sm.text && !pic)) return;
       const wk = document.createElement("div");
       wk.className = "pc-wiki";
-      wk.innerHTML = `${sm.img ? `<img src="${esc(sm.img)}" alt="" loading="lazy">` : ""}<p>${esc(sm.text)}</p>`;
+      wk.innerHTML = `${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ""}<p>${esc(sm.text)}</p>`;
       box.before(wk);
     } catch {}
   }
 }
 
 // Lector de artículos dentro del juego
-function openReader(url, title) { $("#readerTitle").textContent = title; $("#readerFrame").src = url; $("#reader").hidden = false; }
-function closeReader() { $("#reader").hidden = true; $("#readerFrame").src = "about:blank"; }
+// Siempre en oscuro: se invierte la página y se contra-invierten imágenes y vídeos, como en la vista de Wikipedia de
+// Offlined. Se hace en cuanto llega el contenido, sin esperar a las imágenes, para que no haya destello blanco.
+const READER_DARK_CSS = "html{filter:invert(1) hue-rotate(180deg)!important;background:#fff!important}" +
+  "img,picture,video,canvas,svg,.mwe-math-fallback-image-inline,.mwe-math-fallback-image-display{filter:invert(1) hue-rotate(180deg)!important}";
+let _readerTimer = null;
+function openReader(url, title) {
+  const f = $("#readerFrame");
+  $("#readerTitle").textContent = title; $("#reader").hidden = false;
+  f.style.visibility = "hidden"; f.src = url;
+  clearInterval(_readerTimer);
+  // sigue mirando mientras el lector esté abierto: al pulsar un enlace, el artículo nuevo también se oscurece
+  _readerTimer = setInterval(() => {
+    let doc = null;
+    try { doc = f.contentDocument; } catch { f.style.visibility = ""; return; }
+    if (!doc || !doc.body || doc.URL === "about:blank" || doc.getElementById("lk-dark")) return;
+    const st = doc.createElement("style"); st.id = "lk-dark"; st.textContent = READER_DARK_CSS;
+    (doc.head || doc.documentElement).appendChild(st);
+    f.style.visibility = "";
+  }, 30);
+}
+function closeReader() { clearInterval(_readerTimer); $("#reader").hidden = true; $("#readerFrame").src = "about:blank"; }

@@ -1,9 +1,11 @@
-# 💣 Buscaminas
+# 💣 Classic Games Buscaminas
 
 *[Read in English](README.md)* · **Addon oficial de Offlined** · MIT
 
 El clásico de despejar minas dentro de Offlined, totalmente sin conexión, con tableros que se resuelven sin
 adivinar.
+
+De la familia **Classic Games**: un menú inicial para continuar, elegir nivel y opciones de una partida nueva, ver tus estadísticas o cambiar los ajustes, y después un tablero limpio, sin nada que estorbe.
 
 ## Cómo se juega
 

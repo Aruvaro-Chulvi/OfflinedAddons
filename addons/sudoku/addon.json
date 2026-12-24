@@ -1,25 +1,25 @@
 {
   "id": "sudoku",
-  "name": "Sudoku",
-  "version": "1.3.0",
+  "name": "Classic Games Sudoku",
+  "version": "1.4.0",
   "author": "Álvaro C. Chulvi",
   "description": "Classic 9×9 sudoku with eight levels, from very easy to deadly, and its own generator that grades every puzzle by the techniques it needs.",
   "icon": "🔢",
   "license": "MIT",
   "category": "games",
-  "min_offlined": "3.0.0",
+  "min_offlined": "4.0.0",
   "permissions": [],
   "name_i18n": {
-    "en": "Sudoku",
-    "es": "Sudoku",
-    "fr": "Sudoku",
-    "pt": "Sudoku",
-    "it": "Sudoku",
-    "de": "Sudoku",
-    "zh": "数独",
-    "hi": "सुडोकू",
-    "ar": "سودوكو",
-    "ru": "Судоку"
+    "en": "Classic Games Sudoku",
+    "es": "Classic Games Sudoku",
+    "fr": "Classic Games Sudoku",
+    "pt": "Classic Games Sudoku",
+    "it": "Classic Games Sudoku",
+    "de": "Classic Games Sudoku",
+    "zh": "Classic Games 数独",
+    "hi": "Classic Games सुडोकू",
+    "ar": "Classic Games سودوكو",
+    "ru": "Classic Games Судоку"
   },
   "description_i18n": {
     "en": "Classic 9×9 sudoku with eight levels, from very easy to deadly, and its own generator that grades every puzzle by the techniques it needs.",
@@ -32,5 +32,18 @@
     "hi": "क्लासिक 9×9 सुडोकू, बहुत आसान से घातक तक आठ स्तर, और अपना जनरेटर जो हर पहेली को ज़रूरी तकनीकों के अनुसार आँकता है।",
     "ar": "سودوكو كلاسيكي 9×9 بثمانية مستويات، من السهل جدًا إلى القاتل، مع مولّد خاص يصنّف كل لغز حسب التقنيات التي يتطلبها.",
     "ru": "Классическое судоку 9×9 с восемью уровнями, от очень лёгкого до смертельного, и собственным генератором, оценивающим каждую задачу по нужным приёмам."
+  },
+  "menu_description": "Classic sudoku, 8 levels",
+  "menu_description_i18n": {
+    "en": "Classic sudoku, 8 levels",
+    "es": "Sudoku clásico, 8 niveles",
+    "fr": "Sudoku classique, 8 niveaux",
+    "pt": "Sudoku clássico, 8 níveis",
+    "it": "Sudoku classico, 8 livelli",
+    "de": "Klassisches Sudoku, 8 Stufen",
+    "zh": "经典数独，8 个难度",
+    "hi": "क्लासिक सुडोकू, 8 स्तर",
+    "ar": "سودوكو كلاسيكي، 8 مستويات",
+    "ru": "Классическое судоку, 8 уровней"
   }
 }

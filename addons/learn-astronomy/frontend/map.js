@@ -9,7 +9,7 @@ const MAP = {
   focus: [], markers: [], lines: [], w: 0, h: 0, dpr: 1,
   center: [90, 10], scale: 300, _anim: null,
 
-  init(theme) {
+  init() {
     const host = document.getElementById("map");
     host.innerHTML = `<canvas id="skyCanvas"></canvas><div class="sky-attr">Hipparcos · IAU · d3-celestial</div>`;
     this.canvas = host.querySelector("canvas");
@@ -24,7 +24,6 @@ const MAP = {
     this.home(false);
     return Promise.resolve();
   },
-  setTheme() { this.draw(); },
   _resize() {
     const r = this.canvas.parentElement.getBoundingClientRect();
     this.dpr = window.devicePixelRatio || 1;
@@ -116,16 +115,6 @@ const MAP = {
     const xy = this._pt(this.m([mk.lon, mk.lat])); if (!xy) return;
     const c = this.ctx;
     if (mk.cls === "pin") { c.font = "22px system-ui"; c.textAlign = "center"; c.fillText("📍", xy[0], xy[1] - 4); return; }
-    if (mk.cls === "letter") {   // candidatas A/B/C de "Localizar sin perderse"
-      // la etiqueta va arriba a la derecha, unida al punto, para no tapar la estrella
-      const bx = xy[0] + 22, by = xy[1] - 22;
-      c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(xy[0] + 8, xy[1] - 8); c.lineTo(bx - 9, by + 9); c.stroke();
-      c.fillStyle = "#1d4ed8"; c.strokeStyle = "#fff"; c.lineWidth = 2;
-      c.beginPath(); c.arc(bx, by, 13, 0, 7); c.fill(); c.stroke();
-      c.font = "700 15px Segoe UI, system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff";
-      c.fillText(mk.text, bx, by + 1); c.textBaseline = "alphabetic"; return;
-    }
     c.font = "600 12px Segoe UI, system-ui"; c.textAlign = "center";
     const tw = c.measureText(mk.text).width + 14;
     c.fillStyle = "rgba(10,15,30,.85)"; c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1;

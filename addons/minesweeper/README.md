@@ -1,8 +1,10 @@
-# 💣 Minesweeper
+# 💣 Classic Games Minesweeper
 
 *[Leer en español](README.es.md)* · **Official Offlined addon** · MIT
 
 The classic mine-clearing game inside Offlined, fully offline, with boards you can solve without guessing.
+
+Part of the **Classic Games** family: a start menu to continue, choose the level and options of a new game, see your statistics or change the settings, and then a clean board with nothing in the way.
 
 ## How to play
 

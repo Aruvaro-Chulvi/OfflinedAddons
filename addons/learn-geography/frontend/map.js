@@ -1,24 +1,20 @@
-/* Aprende Geografía — mapa propio del juego (MapLibre, sin nombres, estilo atlas).
+/* Edu Games Aprende Geografía — mapa propio del juego (MapLibre, sin nombres, estilo atlas).
    Implementa la interfaz MAP que usa el motor común (learn/common/ui.js). */
 "use strict";
 
 const MAP = {
   map: null, markers: [], onPick: null, globe: false, ready: false, focus: [], marks: [], C: null,
 
-  colors(theme) {
-    return theme === "dark" ? {
-      ocean: "#0e2233", land: "#2a2f36", border: "#56606c", river: "#2f6f9a", lake: "#12314a",
-      shade: ["#2a2f36", "#2f4a3a", "#2f6b45", "#3f9a5a"], focus: "#f59e0b", ok: "#22c55e", err: "#ef4444", guess: "#60a5fa",
-    } : {
-      ocean: "#cfe4f2", land: "#f4efe4", border: "#b7ab96", river: "#7fb3d8", lake: "#b9d8ee",
-      shade: ["#f4efe4", "#d9ecd3", "#a9d69e", "#6dbb6a"], focus: "#f59e0b", ok: "#16a34a", err: "#dc2626", guess: "#2563eb",
-    };
+  // siempre en oscuro; tierras y fronteras con contraste para que se distingan los países
+  colors: {
+    ocean: "#0f2740", land: "#3c4652", border: "#8794a3", river: "#3f86b8", lake: "#17405f",
+    shade: ["#3c4652", "#3a5f4b", "#358253", "#45b266"], focus: "#ffd23a", ok: "#22c55e", err: "#ff5a4d", guess: "#7cc4ff",
   },
   src(name) { try { return this.map && this.map.getSource(name) || null; } catch { return null; } },
   _land(C) { return ["match", ["coalesce", ["feature-state", "shade"], 0], 1, C.shade[1], 2, C.shade[2], 3, C.shade[3], C.shade[0]]; },
 
-  init(theme) {
-    const C = this.C = this.colors(theme);
+  init() {
+    const C = this.C = this.colors;
     GEO.countryGeo.features.forEach(f => { f.properties.iso = f.id; });
     const empty = { type: "FeatureCollection", features: [] };
     const style = {
@@ -48,7 +44,7 @@ const MAP = {
                                     attributionControl: false, dragRotate: false, pitchWithRotate: false });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    this.map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: "Natural Earth" }), "bottom-left");
+    this.map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Natural Earth" }), "bottom-left");
     this.map.on("click", e => { if (this.onPick) this.onPick(e.lngLat.lat, e.lngLat.lng); });
     this.map.on("styledata", () => {
       if (this.ready || !this.src("focus")) return;
@@ -57,15 +53,6 @@ const MAP = {
       this.src("marks").setData({ type: "FeatureCollection", features: this.marks });
     });
     return new Promise(res => this.map.on("load", () => { this.ready = true; res(); }));
-  },
-  setTheme(theme) {
-    if (!this.src("countries")) return;
-    const C = this.C = this.colors(theme), m = this.map;
-    m.setPaintProperty("ocean", "background-color", C.ocean);
-    m.setPaintProperty("land", "fill-color", this._land(C));
-    m.setPaintProperty("lakes", "fill-color", C.lake);
-    m.setPaintProperty("rivers", "line-color", C.river);
-    m.setPaintProperty("borders", "line-color", C.border);
   },
   toggleGlobe() {
     this.globe = !this.globe;
@@ -102,7 +89,7 @@ const MAP = {
     let b;
     if (item.k === "country" && item.bb) b = item.bb;
     else if (g && g.type !== "Point") b = geomBounds(g);
-    if (b && (b[2] - b[0]) < 300) this.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: opts.padding || 90, maxZoom: opts.maxZoom || 5.5, duration: 700 });
+    if (b && (b[2] - b[0]) < 300) this.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: opts.padding || { top: 70, right: 90, bottom: 160, left: 90 }, maxZoom: opts.maxZoom || 5.5, duration: 700 });
     else if (b) this.map.flyTo({ center: [item.ll[1], item.ll[0]], zoom: 1.8, duration: 700 });  // cruza la línea de cambio de fecha
     else this.map.flyTo({ center: [item.ll[1], item.ll[0]], zoom: opts.zoom || 4, duration: 700 });
   },

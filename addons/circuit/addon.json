@@ -1,25 +1,25 @@
 {
   "id": "circuit",
-  "name": "Circuit",
-  "version": "1.3.0",
+  "name": "Classic Games Circuit",
+  "version": "1.4.0",
   "author": "Álvaro C. Chulvi",
   "description": "Draw a single closed loop through a grid of dots so that every number shows how many of its sides the loop uses. Six levels, from 5×5 to 15×15, with its own puzzle generator.",
   "icon": "⭕",
   "license": "MIT",
   "category": "games",
-  "min_offlined": "3.0.0",
+  "min_offlined": "4.0.0",
   "permissions": [],
   "name_i18n": {
-    "en": "Circuit",
-    "es": "Circuito",
-    "fr": "Circuit",
-    "pt": "Circuito",
-    "it": "Circuito",
-    "de": "Rundweg",
-    "zh": "回路",
-    "hi": "सर्किट",
-    "ar": "الدائرة",
-    "ru": "Контур"
+    "en": "Classic Games Circuit",
+    "es": "Classic Games Circuito",
+    "fr": "Classic Games Circuit",
+    "pt": "Classic Games Circuito",
+    "it": "Classic Games Circuito",
+    "de": "Classic Games Rundweg",
+    "zh": "Classic Games 回路",
+    "hi": "Classic Games सर्किट",
+    "ar": "Classic Games الدائرة",
+    "ru": "Classic Games Контур"
   },
   "description_i18n": {
     "en": "Draw a single closed loop through a grid of dots so that every number shows how many of its sides the loop uses. Six levels, from 5×5 to 15×15, with its own puzzle generator.",
@@ -32,5 +32,18 @@
     "hi": "बिंदुओं के बीच एक ही बंद सर्किट बनाएँ ताकि हर अंक बताए कि उसकी कितनी भुजाएँ सर्किट में हैं। 5×5 से 15×15 तक छह स्तर, अपने पहेली जनरेटर के साथ।",
     "ar": "ارسم دائرة مغلقة واحدة بين النقاط بحيث يدل كل رقم على عدد أضلاعه التي تمر بها الدائرة. ستة مستويات من 5×5 إلى 15×15 مع مولّد ألغاز خاص.",
     "ru": "Нарисуйте один замкнутый контур по точкам так, чтобы каждое число показывало, сколько его сторон занимает контур. Шесть уровней от 5×5 до 15×15 и собственный генератор."
+  },
+  "menu_description": "Draw one closed loop",
+  "menu_description_i18n": {
+    "en": "Draw one closed loop",
+    "es": "Traza un circuito cerrado",
+    "fr": "Trace une boucle fermée",
+    "pt": "Traça um circuito fechado",
+    "it": "Traccia un circuito chiuso",
+    "de": "Zeichne einen geschlossenen Kreis",
+    "zh": "画出一条闭合回路",
+    "hi": "एक बंद घेरा बनाएँ",
+    "ar": "ارسم دائرة مغلقة واحدة",
+    "ru": "Нарисуйте замкнутый контур"
   }
 }

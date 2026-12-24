@@ -1,4 +1,4 @@
-/* 🔗 Wiki Links — lo que el juego tomaba de Offlined cuando venía dentro de la app:
+/* 🔗 Edu Games Wiki Links — lo que el juego tomaba de Offlined cuando venía dentro de la app:
    tema, idioma, nombre y avatar del jugador, iconos Lucide, avisos, diálogo de
    confirmación y el resumen del artículo de llegada. Va antes de game.js. */
 "use strict";
@@ -7,7 +7,7 @@ const BASE_URL = "";
 const KIWIX_ORIGIN = "/proxy/wiki";   // la Wikipedia descargada, servida por Offlined (mismo origen)
 const _OFL_Q = new URLSearchParams(location.search);
 const state = { lang: (_OFL_Q.get("lang") || "en").slice(0, 2).toLowerCase(), wiki: { zimId: null } };
-// Modo oscuro del artículo: se invierte la página y se contra-invierten imágenes y vídeos (como en Offlined)
+// Artículo en oscuro: se invierte la página y se contra-invierten imágenes y vídeos (como en Offlined)
 var _WIKI_DARK_MEDIA_CSS =
   "img,picture,video,canvas,svg,.mwe-math-fallback-image-inline,.mwe-math-fallback-image-display{filter:invert(1) hue-rotate(180deg)!important}";
 

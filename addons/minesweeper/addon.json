@@ -1,25 +1,25 @@
 {
   "id": "minesweeper",
-  "name": "Minesweeper",
-  "version": "1.2.1",
+  "name": "Classic Games Minesweeper",
+  "version": "1.3.0",
   "author": "Álvaro C. Chulvi",
   "description": "Clear the board without stepping on a mine. Four levels, a first click that is always safe and boards that can be solved by logic alone, without guessing.",
   "icon": "💣",
   "license": "MIT",
   "category": "games",
-  "min_offlined": "3.0.0",
+  "min_offlined": "4.0.0",
   "permissions": [],
   "name_i18n": {
-    "en": "Minesweeper",
-    "es": "Buscaminas",
-    "fr": "Démineur",
-    "pt": "Campo minado",
-    "it": "Campo minato",
-    "de": "Minensuche",
-    "zh": "扫雷",
-    "hi": "माइनस्वीपर",
-    "ar": "كاسحة الألغام",
-    "ru": "Сапёр"
+    "en": "Classic Games Minesweeper",
+    "es": "Classic Games Buscaminas",
+    "fr": "Classic Games Démineur",
+    "pt": "Classic Games Campo minado",
+    "it": "Classic Games Campo minato",
+    "de": "Classic Games Minensuche",
+    "zh": "Classic Games 扫雷",
+    "hi": "Classic Games माइनस्वीपर",
+    "ar": "Classic Games كاسحة الألغام",
+    "ru": "Classic Games Сапёр"
   },
   "description_i18n": {
     "en": "Clear the board without stepping on a mine. Four levels, a first click that is always safe and boards that can be solved by logic alone, without guessing.",
@@ -32,5 +32,18 @@
     "hi": "किसी माइन पर पैर रखे बिना बोर्ड साफ़ करें। चार स्तर, पहला क्लिक हमेशा सुरक्षित, और बोर्ड जो बिना अनुमान केवल तर्क से हल होते हैं।",
     "ar": "نظّف اللوحة دون أن تدوس على لغم. أربعة مستويات، والنقرة الأولى آمنة دائمًا، ولوحات تُحل بالمنطق وحده دون تخمين.",
     "ru": "Разминируйте поле, не наступив на мину. Четыре уровня, всегда безопасный первый клик и поля, которые решаются одной логикой, без угадывания."
+  },
+  "menu_description": "Clear the board, avoid the mines",
+  "menu_description_i18n": {
+    "en": "Clear the board, avoid the mines",
+    "es": "Despeja el tablero sin pisar minas",
+    "fr": "Dégage la grille sans toucher de mine",
+    "pt": "Limpa o tabuleiro sem pisar minas",
+    "it": "Libera il campo senza mine",
+    "de": "Feld räumen, Minen meiden",
+    "zh": "清空棋盘，避开地雷",
+    "hi": "सुरंगों से बचकर बोर्ड साफ़ करें",
+    "ar": "نظّف اللوحة دون لمس الألغام",
+    "ru": "Очистите поле, не задев мин"
   }
 }

@@ -1,0 +1,95 @@
+/* Classic Games — menú común (Sudoku, Calcudoku, Buscaminas, Circuito y Ajedrez). Hermano claro de Arcade Flow y Edu
+   Games: la ilustración detrás, paneles blancos y botones planos inclinados. Siempre claro; el tablero sigue el tema.
+   Se edita en shared/classic-kit y se copia con tools/sync_classic_kit.py. */
+.cg { --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --cg-ink: #1f1f22; --cg-sub: #5d5f66; --cg-line: #d3d4d8;
+  --cg-pan: rgba(255, 255, 255, .9); --cg-main: #2b2b2f;
+  /* los ajustes del juego se mudan aquí: mismos nombres de color, siempre en claro */
+  --btn-bg: #e4e4e7; --btn-fg: #18181b; --btn-hover: #d4d4d8; --sel-line: #2d2d2d; --on: #2b2b2f; --panel: #fff; --bg: #fff; --ink: #1f1f22;
+  --muted: #d3d4d8; --soft: #ececef; --subtle: #5d5f66; --err: #c23434;
+  color-scheme: light; position: fixed; inset: 0; z-index: 15; background: #e4e5e8; color: var(--cg-ink); font-size: 16px; line-height: 1.4; }
+.cg [hidden], .cg[hidden], .side .sec[hidden] { display: none !important; }
+.cg-boot .app { visibility: hidden; }
+body.cg-boot { background: #e4e5e8; }
+.cg button { cursor: pointer; }
+.cg :is(button, input):focus-visible { outline: 2px solid var(--cg-ink); outline-offset: 2px; }
+.cg-b { font: italic 900 17px/1.15 var(--hf); text-align: start; color: var(--cg-ink); background: var(--cg-pan); border: 0; padding: 12px 22px; flex: none;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .12s, background .12s; }
+.cg .cg-b:hover, .cg .cg-b:focus-visible { background: #d9d9dd; outline: none; }
+.cg-b small { display: block; font: 500 13px/1.3 system-ui, "Segoe UI", sans-serif; margin-top: 3px; opacity: .85; }
+.cg-b.go1 { background: var(--cg-main); color: #fff; font-size: 21px; padding: 15px 22px; }
+.cg .cg-b.go1:hover, .cg .cg-b.go1:focus-visible { background: #4a4a50; }
+.cg-b.sm { font-size: 15px; padding: 9px 20px; }
+
+/* Portada */
+.cg-home { position: absolute; inset: 0; background: #e4e5e8 url(home.webp) 50% 50% / cover; }
+.cg-menu { position: absolute; left: clamp(16px, 2.4vw, 48px); top: 0; bottom: 0; width: clamp(260px, 25%, 420px); display: flex; flex-direction: column; gap: 7px;
+  padding: 16px 0; overflow-y: auto; scrollbar-width: none; }
+.cg-menu > :first-child { margin-top: auto; } .cg-menu > :last-child { margin-bottom: auto; }
+.cg-menu .cg-b:hover, .cg-menu .cg-b:focus-visible { transform: translateX(8px); }
+.cg-logo { margin: 0 0 4px; flex: none; font: italic 900 min(84px, 5vw + 10px)/1.05 var(--hf); letter-spacing: -.02em; white-space: nowrap; }
+.cg-logo small { display: block; direction: ltr; font: 800 13px/1 system-ui, "Segoe UI", sans-serif; letter-spacing: .38em; text-transform: uppercase; color: var(--cg-sub); margin: 0 0 8px 3px; }
+.cg-logo span { display: inline-block; padding-inline-end: .06em; }
+:is(html[lang=ar], html[lang=hi]) .cg-logo { letter-spacing: 0; font-style: normal; line-height: 1.35; }
+.cg-tag { margin: 0 0 10px; flex: none; font-weight: 600; font-size: 15px; max-width: 330px; }
+.cg .cg-b.exit { align-self: flex-start; margin-top: 8px; }
+.cg .user { border: 0; padding: 10px 0 0; flex: none; }
+.cg .user .close { display: none; }
+.cg .user .sub { color: var(--cg-sub); font-size: 13px; }
+
+/* Pantallas */
+.cg-page { position: absolute; inset: 0; display: flex; flex-direction: column; background: linear-gradient(rgba(236, 236, 239, .82), rgba(236, 236, 239, .82)), url(home.webp) 50% 50% / cover #e4e5e8; }
+.cg-head { flex: none; display: flex; align-items: center; gap: 20px; padding: 16px clamp(16px, 3vw, 48px) 12px; }
+.cg-head h2 { margin: 0; font: italic 900 clamp(24px, 2.5vw, 38px)/1.1 var(--hf); }
+.cg-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px clamp(16px, 3vw, 48px) 24px; scrollbar-width: thin; }
+.cg-in { max-width: 1320px; margin: 0 auto; display: grid; gap: 14px; }
+.cg-pan { background: var(--cg-pan); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.cg-pan h3 { margin: 0 0 8px; font: italic 900 18px/1.2 var(--hf); }
+.cg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; align-items: start; }
+.cg-lvls { display: grid; gap: 12px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.cg-lv { background: var(--cg-pan); color: inherit; border: 3px solid transparent; border-radius: 12px; padding: 14px; text-align: start; display: flex; flex-direction: column; gap: 8px; }
+.cg-lv:hover { background: #fff; }
+.cg-lv.on { border-color: var(--cg-ink); background: #fff; }
+.cg-lv > svg { height: 84px; width: 100%; flex: none; }
+.cg-lv div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cg-lv b { font: italic 900 19px/1.15 var(--hf); overflow-wrap: anywhere; hyphens: auto; }
+.cg-lv em { font-style: normal; font-size: 13px; color: var(--cg-sub); }
+.cg-lv i { font-style: normal; white-space: pre-wrap; font-size: 14px; line-height: 1.35; }
+.cg-lvls.row .cg-lv { flex-direction: row; align-items: center; gap: 14px; }
+.cg-lvls.row .cg-lv > svg { width: 64px; height: 56px; }
+.cg .pc { fill: none; stroke: #2b2b2f; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.cg-foot { flex: none; display: flex; align-items: center; gap: 20px; padding: 10px clamp(16px, 3vw, 48px); background: rgba(255, 255, 255, .95); border-top: 1px solid var(--cg-line); }
+.cg-foot small { display: block; color: var(--cg-sub); }
+.cg-foot .cg-b { margin-inline-start: auto; padding: 13px 40px; }
+
+/* Controles del juego dentro del menú */
+.cg .opt { font-size: 16px; padding: 10px 0; gap: 16px; border-top: 1px solid var(--cg-line); }
+.cg .help { font-size: 13px; margin: -6px 0 10px; color: var(--cg-sub); max-width: 70ch; }
+.cg .cg-pan > .opt:first-of-type { border-top: 0; }
+.cg .seg { flex-wrap: wrap; padding: 3px; flex: 0 1 auto; }
+.cg .seg button { font-size: 14px; padding: 6px 12px; white-space: nowrap; flex: none; }
+.cg .sw { width: 42px; height: 24px; background: #c4c5ca; } .cg .sw.on { background: var(--on); }
+.cg .sw::after { width: 18px; height: 18px; background: #fff; } .cg .sw.on::after { inset-inline-start: 21px; }
+.cg .colors button { white-space: nowrap; flex: none; flex-direction: row; gap: 8px; padding: 7px 14px; font-size: 14px; }
+.cg .code-form { display: flex !important; margin: 0; max-width: 360px; }
+.cg .code-form input { font-size: 15px; padding: 9px 11px; }
+.cg-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cg-t :is(td, th) { padding: 10px 8px; text-align: center; border-top: 1px solid var(--cg-line); }
+.cg-t thead th { border: 0; color: var(--cg-sub); font-size: 14px; } .cg-t tbody th { text-align: start; }
+.cg-pan ol { margin: 0; padding-inline-start: 22px; max-width: 80ch; } .cg-pan li { margin: 8px 0; }
+.cg-keys { margin: 14px 0 0; color: var(--cg-sub); font-size: 14px; max-width: 90ch; }
+
+/* Panel lateral del juego: solo «Esta partida» y el botón del menú */
+.cg-top { padding: 18px 16px 14px; border-bottom: 1px solid var(--muted); }
+.cg-top small { display: block; direction: ltr; text-align: start; font-size: 10px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--subtle); }
+.cg-top b { display: block; font: italic 900 27px/1.2 "Segoe UI Black", "Arial Black", system-ui, sans-serif; margin: 2px 0 12px; overflow-wrap: anywhere; }
+.cg-top .btn { width: 100%; }
+
+@media (max-width: 1000px) { .cg-lvls { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+@media (max-width: 760px) {
+  .cg-home { background-image: linear-gradient(rgba(236, 236, 239, .6), rgba(236, 236, 239, .6)), url(home.webp); }
+  .cg-menu { right: 16px; width: auto; max-width: 420px; }
+  .cg-lvls { grid-template-columns: 1fr 1fr; } .cg-lvls.row { grid-template-columns: 1fr; }
+  .cg-foot .cg-b { padding: 13px 24px; }
+}
+@media (max-height: 620px) { .cg-logo { font-size: 44px; } .cg-b { padding-block: 9px; } .cg-b.go1 { padding-block: 11px; } .cg-lv > svg { height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .cg-menu .cg-b:hover, .cg-menu .cg-b:focus-visible { transform: none; } }

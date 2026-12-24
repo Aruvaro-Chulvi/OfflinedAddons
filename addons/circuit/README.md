@@ -1,8 +1,10 @@
-# ⭕ Circuit
+# ⭕ Classic Games Circuit
 
 *[Leer en español](README.es.md)* · **Official Offlined addon** · MIT
 
 A loop puzzle in the style of Slitherlink, inside Offlined, fully offline, with its own puzzle generator.
+
+Part of the **Classic Games** family: a start menu to continue, choose the level and options of a new game, see your statistics or change the settings, and then a clean board with nothing in the way.
 
 ## How to play
 

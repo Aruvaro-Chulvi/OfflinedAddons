@@ -178,6 +178,7 @@
     stopWorker();
     closePromo();
     clearSlides();
+    MENU.hide(); clockPaused = document.visibilityState === 'hidden';
     sel = -1; userFlip = false; hintArrow = null; endShown = false;
     rebuild();
     turnStart = performance.now();
@@ -662,7 +663,7 @@
     const on = !!(G && G.clock);
     $('clockTop').hidden = $('clockBot').hidden = !on;
     if (!on) return;
-    const running = !G.result && document.visibilityState === 'visible';
+    const running = !G.result && !clockPaused && document.visibilityState === 'visible';
     for (const [el, c] of [[$('clockBot'), G.me], [$('clockTop'), G.me ^ 1]]) {
       let ms = G.clock.t[c];
       const active = running && pos.side === c;
@@ -936,11 +937,26 @@
   setInterval(() => { if (G && G.clock && !G.result) renderClocks(); }, 200);
   document.addEventListener('visibilitychange', () => {
     const hidden = document.visibilityState === 'hidden';
-    if (!G || !G.clock || G.result) { clockPaused = hidden; if (hidden) save(true); return; }
+    if (!G || !G.clock || G.result) { clockPaused = hidden || MENU.isOpen(); if (hidden) save(true); return; }
     if (hidden) { spendClock(); clockPaused = true; save(true); }
-    else { clockPaused = false; turnStart = performance.now(); }
+    else if (!MENU.isOpen()) { clockPaused = false; turnStart = performance.now(); }
   });
   window.addEventListener('pagehide', () => { if (G && G.clock && !G.result) spendClock(); doSave(); });
+
+  // ── Menú Classic Games (menu.js): portada, nueva partida, estadísticas, ajustes y cómo se juega ─────────
+  const MENU = window.ClassicMenu;
+  function mountMenu() {
+    MENU.mount({
+      lang, t, infoId: 'moves', startBtn: '#newBtn', cols: 4,
+      levels: t('lv').map((name, i) => ({ name, art: MENU.ART.piece('p-' + 'pnrk'[i]), desc: t('lvDesc')[i] })),
+      now: [{ label: t('playAs'), node: $('colors') }, { label: t('clock'), node: $('clockSeg') }],
+      saved: () => (G && !G.result && G.moves.length ? lvName(G.level) + ' · ' + tn('movesN', Math.ceil(G.moves.length / 2)) : ''),
+      stats: () => ({ head: [t('won'), t('draws'), t('lost')], rows: t('lv').map((_, i) => { const s = statsOf(i + 1); return [s.won, s.draw, s.lost]; }) }),
+      // los relojes no corren con el menú abierto
+      pause: () => { if (G) { spendClock(); } clockPaused = true; if (G) save(true); },
+      resume: () => { clockPaused = document.visibilityState === 'hidden'; turnStart = performance.now(); if (G) renderClocks(); },
+    });
+  }
 
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   async function init() {
@@ -960,8 +976,9 @@
       if (pos.status().over) { const st = pos.status(); finish(st.result, st.reason); }
       turnStart = performance.now();
       renderAll();
+      mountMenu(); MENU.open(); // antes de pensar: con el menú abierto los relojes están parados
       if (!G.result && pos.side !== G.me) engineTurn();
-    } else newGame();
+    } else { renderLevels(); renderStats(); renderSettings(); mountMenu(); MENU.open(); } // sin partida a medias: se elige en el menú
   }
   init();
 })();

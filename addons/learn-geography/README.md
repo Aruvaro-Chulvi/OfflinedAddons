@@ -1,4 +1,4 @@
-# 🌍 Learn Geography
+# 🌍 Edu Games Learn Geography (1.1.0)
 
 *[Leer en español](README.es.md)* · **Official Offlined addon** · MIT
 
@@ -7,9 +7,16 @@ wonders, on its own atlas-style map.
 
 ## What it does
 
+- **Title screen, menus and full screen** like the other games in the family. **🚪 Exit**, on the title screen, leaves
+  full screen and shows Offlined's menu again. The F key works too.
+- **While you play, the map fills the screen**: the question, streak and XP on top, the answers in big buttons at the
+  bottom (or keys 1-4). Esc or P pause the game, and the clock stops.
+- **At the end**: stars, hits, record and the list of what you missed, to look at it or practise it again.
+- **Explore the map**: no questions; click a country or a place to open its card.
+- Everything is always dark, Wikipedia articles included.
 - **Topics**: the world (countries, capitals, flags, cities, wonders) and nature (mountains, ranges, rivers, lakes and
   seas, islands, deserts and glaciers), with a continent filter.
-- **Three difficulty levels**: on Easy you pick between options; on the others, you point on the map.
+- **The same difficulty for everyone**: multiple-choice and point-on-the-map questions, from the best known to the least.
 - **Spaced review** (Leitner boxes): what you miss comes back sooner; a daily review with what is due.
 - **Progress**: XP and levels, day streak, daily goal, challenges and achievements.
 - **A card for each place**: its article from your Wikipedia and Wikivoyage, your photos taken nearby, and buttons to
@@ -36,5 +43,5 @@ Messages to Offlined: `openMap` (see a place in Maps), `openImage` (open one of 
 - Geographic data: [Natural Earth](https://www.naturalearthdata.com/) (public domain), prepared with Offlined's
   `scripts/geo_game/build.py`. `data/base.json` (the map's rivers and lakes) comes from there.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT), Offlined's copy.
-- `common/` is the Aprende engine, shared with [Learn Astronomy](../learn-astronomy/): edit it in `shared/learn-kit/`
+- `common/` is the Aprende engine, shared with [Edu Games Learn Astronomy](../learn-astronomy/): edit it in `shared/learn-kit/`
   and copy it with `python tools/sync_learn_kit.py`.

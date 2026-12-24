@@ -1,9 +1,11 @@
-# 🧮 Calcudoku
+# 🧮 Classic Games Calcudoku
 
 *[Read in English](README.md)* · **Addon oficial de Offlined** · MIT
 
 Un rompecabezas de lógica y cálculo dentro de Offlined, totalmente sin conexión y con su propio generador. Misma
 interfaz que el addon de Sudoku.
+
+De la familia **Classic Games**: un menú inicial para continuar, elegir nivel y opciones de una partida nueva, ver tus estadísticas o cambiar los ajustes, y después un tablero limpio, sin nada que estorbe.
 
 ## Cómo se juega
 

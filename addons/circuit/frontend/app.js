@@ -330,6 +330,7 @@
   }
   function go(level, seed) {
     closeDrawer();
+    MENU.hide();
     // se pide otro tablero mientras se esperaba uno de la reserva: ese vuelve a ser solo para la reserva
     if (adopted) { adopted = false; bg.postMessage(Object.assign({ type: 'speed' }, BG_PACE)); }
     if (fgJob) { fg.postMessage({ type: 'cancel' }); fgJob = 0; }
@@ -388,8 +389,10 @@
   }
   $('genCancel').onclick = () => {
     // si se esperaba un tablero de la reserva, sigue haciéndose despacio para la reserva en vez de tirarlo
-    if (adopted) { adopted = false; bg.postMessage(Object.assign({ type: 'speed' }, BG_PACE)); showGen(false); return; }
-    fg.postMessage({ type: 'cancel' }); stopFg();
+    if (adopted) { adopted = false; bg.postMessage(Object.assign({ type: 'speed' }, BG_PACE)); showGen(false); } else { fg.postMessage({ type: 'cancel' }); stopFg(); }
+    // si no hay otra partida, el tablero vacío no sirve de nada: de vuelta al menú
+    if (MENU.isOpen()) return;
+    if (!G || G.done) MENU.open('new'); else setPause(false);
   };
 
   // ── Board (SVG) ─────────────────────────────────────────────────────────────────────────────────────
@@ -858,7 +861,7 @@
     return dur;
   }
   $('winAgain').onclick = () => { closeDlg('winDlg'); go(G.level); };
-  $('winLevel').onclick = () => { closeDlg('winDlg'); openDrawer(); $('levels').closest('.sec').classList.remove('closed'); };
+  $('winLevel').onclick = () => { closeDlg('winDlg'); MENU.open('new'); };
   $('winClose').onclick = () => closeDlg('winDlg');
 
   // ── Side panel ──────────────────────────────────────────────────────────────────────────────────────
@@ -941,6 +944,21 @@
     else if (k === 'p' || (k === ' ' && !e.target.closest('button, select'))) { e.preventDefault(); if (G && !G.done) setPause(!paused); }
   });
 
+  // ── Menú Classic Games (menu.js): portada, nueva partida, estadísticas, ajustes y cómo se juega ─────────
+  const MENU = window.ClassicMenu;
+  function mountMenu() {
+    MENU.mount({
+      lang, t, infoId: 'infoLvl', startBtn: '#genBtn', cols: 6, keys: t('keysHowto'),
+      levels: t('lv').map((name, i) => { const c = E.LEVELS[i + 1]; return { name, art: MENU.ART.grid(c.R, c.C, true), sub: sizeOf(i + 1), desc: techName(TIER_TECH[c.tier]) }; }),
+      now: [{ node: $('errMode').closest('.opt') }],
+      saved: () => (G && !G.done ? [lvName(G.level), fmtTime(G.time), $('infoPct').textContent].join(' · ') : ''),
+      stats: () => ({ head: [t('played'), t('won'), t('best'), t('avg')],
+        rows: t('lv').map((_, i) => { const s = statsOf(i + 1); return [s.played, s.won, s.best ? fmtTime(s.best) : t('empty'), s.won ? fmtTime(s.total / s.won) : t('empty')]; }) }),
+      pause: () => { if (busy) $('genCancel').onclick(); hideToast(); clearHint(); setPause(true); },
+      resume: () => { setPause(false); $('board').focus({ preventScroll: true }); },
+    });
+  }
+
   // ── Start ───────────────────────────────────────────────────────────────────────────────────────────
   async function init() {
     applyTexts();
@@ -958,7 +976,9 @@
       G = saved; derive(); loadHistory();
       uiLevel = statLevel = G.level;
       renderAll();
-    } else { renderAll(); go(uiLevel); }
+    } else renderAll(); // sin partida a medias no se crea ninguna: se elige en el menú
+    mountMenu();
+    MENU.open();
     setTimeout(refill, 1500);
   }
   init();

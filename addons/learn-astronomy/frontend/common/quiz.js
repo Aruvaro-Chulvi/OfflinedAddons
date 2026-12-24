@@ -3,15 +3,13 @@
 "use strict";
 
 const Q = { s: null };   // partida en curso
-const DIFF_MULT = { 1: 1, 2: 1.5, 3: 2 };
 
-// cfg: { mode, deck, filter, diff, keys?, … }
+// cfg: { mode, deck, filter, keys?, … }
 function startSession(cfg) {
   const s = Q.s = {
     cfg, n: 0, correct: 0, combo: 0, bestCombo: 0, xp: 0, queue: [], q: null,
     started: Date.now(), done: false, answered: false, log: [], distSum: 0, prev: null,
   };
-  const diff = cfg.diff || 1;
   const special = GAME.buildQueue ? GAME.buildQueue(cfg) : null;
   if (special) {
     s.queue = special;
@@ -20,14 +18,17 @@ function startSession(cfg) {
     s.queue = cfg.keys.map(k => cardItem(k)).filter(x => x.item);
     s.total = s.queue.length;
   } else {
-    // clásico (10 preguntas): vencidas del mazo, luego nuevas, luego el resto
-    const items = deckItems(cfg.deck, cfg.filter, diff);
+    // clásico (10 preguntas): vencidas del mazo, luego nuevas (primero lo más conocido, con algo de
+    // mezcla; lo raro va llegando según se avanza), luego el resto
+    const items = deckItems(cfg.deck, cfg.filter);
     const today = dayStr();
     const due = [], fresh = [], rest = [];
     for (const it of shuffle(items)) {
       const c = card(cardKey(cfg.deck, it));
       (!c ? fresh : c.due <= today ? due : rest).push(it);
     }
+    const known = new Map(fresh.map(it => [it, (it.tier || 3) + Math.random() * 1.4]));
+    fresh.sort((a, b) => known.get(a) - known.get(b));
     const ordered = [...due, ...fresh, ...rest.sort((a, b) => card(cardKey(cfg.deck, a)).b - card(cardKey(cfg.deck, b)).b)];
     s.queue = ordered.map(item => ({ deckId: cfg.deck, item }));
     s.total = Math.min(10, s.queue.length);
@@ -57,13 +58,12 @@ function answer(ans) {
   if (!q || s.answered) return null;
   s.answered = true;
   const ms = Date.now() - q.t0;
-  const diff = s.cfg.diff || 1;
   let ok = false, dist = null, close = false;
 
   if (q.expects === "choice") ok = !!(q.choices[ans.choiceIdx] || {}).ok;
   else if (q.expects === "order") ok = ans.order.every((x, i) => x === q.answer[i]);
   else if (q.expects === "map") {
-    const r = GAME.evalMap(q, ans, diff);
+    const r = GAME.evalMap(q, ans);
     ok = r.ok; dist = r.dist; close = !!r.close;
     s.distSum += Math.round(dist || 0);
   }
@@ -71,7 +71,7 @@ function answer(ans) {
   let xp = 0;
   if (ok) {
     s.correct++; s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo);
-    xp = Math.round(10 * DIFF_MULT[diff]) + (ms < 3000 ? 5 : ms < 6000 ? 2 : 0) + Math.min(s.combo - 1, 10);
+    xp = 15 + (ms < 3000 ? 5 : ms < 6000 ? 2 : 0) + Math.min(s.combo - 1, 10);
     if (dist === 0) xp += 5;
   } else s.combo = 0;
   s.xp += xp;
@@ -87,14 +87,23 @@ function answer(ans) {
   return { ok, xp, dist, ms, challenges: events };
 }
 
+// Récord de XP por temática, en una partida clásica completa
+// (la clave acaba en «|2» por el antiguo «Medio», el que quedó: así no se pierden esos récords)
+function bestKey(deck) { return `best|${deck}|2`; }
+
 // Fin de partida: récords, retos y logros
 function finishSession() {
   const s = Q.s;
   if (!s) return null;
   s.done = true;
   const m = s.cfg.mode;
-  const res = { mode: m, correct: s.correct, total: s.n, xp: s.xp, bestCombo: s.bestCombo, newRecord: false, challenges: [] };
-  if (m === "review") {
+  // complete: contestada entera; si se termina antes desde la pausa, ni cuenta como repaso del día ni opta al récord
+  const res = { mode: m, correct: s.correct, total: s.log.length, complete: s.log.length >= s.total, xp: s.xp, bestCombo: s.bestCombo, newRecord: false, challenges: [] };
+  if (m === "classic" && res.complete) {
+    const k = bestKey(s.cfg.deck);
+    if (s.xp > (_STORE.records[k] || 0)) { _STORE.records[k] = s.xp; res.newRecord = true; }
+  }
+  if (m === "review" && res.complete) {
     const d = _STORE.days[dayStr()] || {}; d.reviewDone = true; _STORE.days[dayStr()] = d;
     addXP(30); res.xp += 30;
     res.challenges.push(...challengeEvent({ type: "review_done" }));
