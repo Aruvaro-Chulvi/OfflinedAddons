@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "version": "addons-2026-12-24",
-  "generated": "2026-12-24T14:52:00Z",
+  "version": "addons-2026-12-25",
+  "generated": "2026-12-25T17:54:08Z",
   "repository": "https://github.com/Aruvaro-Chulvi/OfflinedAddons",
-  "base_url": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/download/addons-2026-12-24/",
+  "base_url": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/download/addons-2026-12-25/",
   "public_key": "13RbPjlJPu7T0VNjci2128gD/SVbHtw6nZMktYVU9C4=",
   "addons": [
     {
@@ -170,7 +170,7 @@
         "ru": "Конвертирует изображения, аудио, видео, документы, таблицы и PDF в другие форматы, сжимает, разделяет и объединяет PDF. Всё происходит на вашем компьютере."
       },
       "icon": "🔁",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "office",
@@ -179,14 +179,14 @@
         "files"
       ],
       "official": true,
-      "file": "file-converter-1.3.1.zip",
-      "size": 45228,
-      "sha256": "3358a52fc9ad32d0ea2b7c6aa95a7fa893c31ad9e308d23b19cbccf02fe196a8",
-      "content_sha256": "50325ecf52b382e8e1aed968647e64d108b3b047fb91ecbaecaef95ea6291a13",
+      "file": "file-converter-1.3.2.zip",
+      "size": 45330,
+      "sha256": "9e805ae91f950b8678381c18336a3e7dec44c44cfd101fccf973f7ba69f2c4d0",
+      "content_sha256": "4cf816540a1ce30a7da9af96aa9c43ed3d63c19d8931f440a9222ac8a9d0a6e5",
       "files": 2,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/file-converter",
       "published": "2026-12-01",
-      "updated": "2026-12-24"
+      "updated": "2026-12-25"
     },
     {
       "id": "lan-share",
@@ -399,7 +399,7 @@
         "ru": "Создавайте QR-коды для ссылок, Wi‑Fi, контактов, событий и многого другого со своими цветами, формами и логотипом. PNG, SVG или наклейки; коды бессрочные."
       },
       "icon": "🔳",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "author": "Álvaro C. Chulvi",
       "license": "MIT",
       "category": "tools",
@@ -408,14 +408,14 @@
         "contacts"
       ],
       "official": true,
-      "file": "qr-generator-1.4.1.zip",
-      "size": 75863,
-      "sha256": "c89b6fd887ec7d6e681d4b3d0a6f65f0a496667f570cd3db227c087826590764",
-      "content_sha256": "44bee8a478d8fc42c2d82caf2c0136fa67122a15c26242e6810909aeae9a050d",
+      "file": "qr-generator-1.4.2.zip",
+      "size": 75966,
+      "sha256": "027bea39774e2956b1c7553581b11b7a96bdbfb86729e94206c7a7077af667a6",
+      "content_sha256": "b908a150d23c64a1820e7c580142ace1d2ce11ac6073a6f4764d0c02637209cc",
       "files": 7,
       "source": "https://github.com/Aruvaro-Chulvi/OfflinedAddons/tree/main/addons/qr-generator",
       "published": "2026-11-24",
-      "updated": "2026-12-24"
+      "updated": "2026-12-25"
     },
     {
       "id": "sky-guardians",
