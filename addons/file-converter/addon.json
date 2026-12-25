@@ -1,7 +1,7 @@
 {
   "id": "file-converter",
   "name": "File converter",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "author": "Álvaro C. Chulvi",
   "description": "Convert images, audio, video, documents, spreadsheets and PDFs to other formats, and compress, split or join PDFs. Everything happens on your computer.",
   "icon": "🔁",

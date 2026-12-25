@@ -128,6 +128,13 @@ body.drop-over .cv-body { outline: 2px dashed var(--subtle); outline-offset: -8p
   .pk-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .pk-secs { flex-direction: row; overflow-x: auto; border-inline-end: 0; border-bottom: 1px solid var(--muted); }
 }
+
+/* ── Same shapes as Offlined itself: pill buttons, floating notices ── */
+.cv-btn, .cv-sel, .pk-search { border-radius: 999px; }
+.cv-sel { padding: 0 10px; } .pk-search { padding: 0 12px; }
+.cv-x { border-radius: 50%; }
+.cv-bar { height: 6px; }
+#cvToast { background: var(--panel); color: var(--ink); border: 1px solid var(--muted); }
 </style>
 </head>
 <body>

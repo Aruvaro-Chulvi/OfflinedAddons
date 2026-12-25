@@ -319,3 +319,13 @@ select:focus { outline: none; border-color: var(--accent-line); }
   .topbar { padding: 8px 10px; gap: 4px; }
   .types .type span { font-size: 10.5px; }
 }
+
+/* ── Same shapes as Offlined itself: pill buttons, menus, windows ── */
+.btn, .searchbox { border-radius: 999px; }
+.split #pngBtn { border-start-end-radius: 0; border-end-end-radius: 0; }
+.split .size-btn { border-start-start-radius: 0; border-end-start-radius: 0; }
+.icon-btn, .icon-btn.sm { border-radius: 50%; }
+.seg, .seg button { border-radius: 999px; }
+.card, .dlg { border-radius: 14px; }
+.menu button { min-height: 32px; }
+.toast { background: var(--panel); color: var(--ink); border: 1px solid var(--muted); border-radius: 10px; }

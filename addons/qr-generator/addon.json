@@ -1,7 +1,7 @@
 {
   "id": "qr-generator",
   "name": "QR Generator",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "author": "Álvaro C. Chulvi",
   "description": "Make QR codes for links, Wi‑Fi, contacts, events and much more, with your colours, shapes and logo. Save them as PNG or SVG or print labels; they never expire.",
   "icon": "🔳",
