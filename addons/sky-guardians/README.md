@@ -5,7 +5,7 @@
 An arcade air-combat survival game: a giant communication tower and, wave after wave, enemy aircraft coming for it.
 Shoot them down, repair the tower and hold on as long as you can. Play in the **Neon Arena**, the game's own
 synthwave city that needs no downloads, or in **your city**, over a map you have downloaded. Fully offline, built on
-Offlined's **Wiki Flight** engine.
+Offlined's **3D Map Flight** engine.
 
 ## How to play
 
@@ -69,7 +69,7 @@ In a storm enemies miss more and their missiles turn worse, but your radar cuts 
 
 ## Defending a 3D landmark
 
-Instead of the tower you can defend one of the **3D landmarks** you have downloaded in Wiki Flight (Offlined
+Instead of the tower you can defend one of the **3D landmarks** you have downloaded in 3D Map Flight (Offlined
 Landmarks 3D) that lie inside the chosen map, in its real place. It is smaller than the tower, so it is harder to
 spot from afar; with damage it catches fire and darkens. The turrets and searchlights stand around it. Not in the
 daily game or in the Neon Arena (it belongs to «your city»). Those games show 🏛️ in the ranking.
@@ -142,10 +142,10 @@ your playlists (it plays through and starts again). «Original» brings back the
 
 ## Requirements
 
-- **Offlined 4.0 or later** (the addon uses Wiki Flight's add-on mode, new in Offlined 4). The Neon Arena needs an
+- **Offlined 4.0 or later** (the addon uses 3D Map Flight's add-on mode, new in Offlined 4). The Neon Arena needs an
   Offlined 4 build that supports it; with an older one you play in «your city» and the game tells you.
 - Only to play in **your city**: a **fully detailed map (level 14 or more) downloaded in Maps** covering the place
-  of the battle and, to defend a landmark, at least one Wiki Flight 3D landmark inside the map.
+  of the battle and, to defend a landmark, at least one 3D Map Flight 3D landmark inside the map.
 - In Settings › Graphics, «Performance» (the default on integrated graphics) draws less far, with less detail and
   no building shadows in the arena.
 
@@ -159,7 +159,7 @@ your playlists (it plays through and starts again). «Original» brings back the
 
 Reads `/api/users/session` (only to know which Offlined user is playing and their name), `/api/wiki-geo` (towns
 near the chosen point, for «Random place»), `/api/landmarks3d/status` (which 3D landmarks you have) and its own storage `/api/addons/sky-guardians/storage`. It runs inside
-Offlined's Wiki Flight (`/flightsim/`) and uses Offlined's copy of three.js (`/vendor/three-0.169.0/`). Nothing
+Offlined's 3D Map Flight (`/flightsim/`) and uses Offlined's copy of three.js (`/vendor/three-0.169.0/`). Nothing
 else, and nothing from the internet.
 
 ## Licence

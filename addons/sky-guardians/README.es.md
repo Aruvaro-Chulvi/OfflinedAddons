@@ -5,7 +5,7 @@
 Un juego arcade de supervivencia en combate aéreo: una torre de comunicaciones gigante y, oleada tras oleada, los
 aviones enemigos van a por ella. Derríbalos, repara la torre y aguanta todo lo que puedas. Se juega en la **Arena
 Neón**, una ciudad synthwave propia del juego que no necesita descargar nada, o en **tu ciudad**, sobre un mapa que
-tengas descargado. Totalmente sin conexión, hecho sobre el motor de **Wiki Flight** de Offlined.
+tengas descargado. Totalmente sin conexión, hecho sobre el motor de **Mapas 3D en vuelo** de Offlined.
 
 ## Cómo se juega
 
@@ -71,7 +71,7 @@ Con tormenta los enemigos fallan más y sus misiles giran peor, pero tu radar se
 
 ## Defender un monumento 3D
 
-En vez de la torre puedes defender uno de los **monumentos 3D** que tengas descargados en Wiki Flight (Offlined
+En vez de la torre puedes defender uno de los **monumentos 3D** que tengas descargados en «Mapas 3D en vuelo» (Offlined
 Landmarks 3D) dentro del mapa elegido, en su sitio real. Es más pequeño que la torre, así que cuesta más verlo de
 lejos; con el daño se incendia y se ennegrece. Las torretas y los reflectores se colocan a su alrededor. No está en
 la partida diaria ni en la Arena Neón (es de «tu ciudad»). Esas partidas salen con 🏛️ en el ranking.
@@ -144,10 +144,10 @@ o una de tus listas de reproducción (suena entera y vuelve a empezar). «Origin
 
 ## Requisitos
 
-- **Offlined 4.0 o posterior** (el addon usa el modo complemento de Wiki Flight, nuevo en Offlined 4). La Arena Neón
+- **Offlined 4.0 o posterior** (el addon usa el modo complemento de «Mapas 3D en vuelo», nuevo en Offlined 4). La Arena Neón
   necesita un Offlined 4 que ya la admita; con uno anterior se juega en «tu ciudad» y el juego te avisa.
 - Solo para jugar en **tu ciudad**: un **mapa con todo el detalle (nivel 14 o más) descargado en Mapas** que cubra el
-  sitio de la batalla y, para defender un monumento, al menos un monumento 3D de Wiki Flight dentro del mapa.
+  sitio de la batalla y, para defender un monumento, al menos un monumento 3D de «Mapas 3D en vuelo» dentro del mapa.
 - En Ajustes › Gráficos, «Rendimiento» (el de serie en gráficas integradas) dibuja menos lejos, con menos detalle y
   sin sombras de edificios en la arena.
 
@@ -162,7 +162,7 @@ o una de tus listas de reproducción (suena entera y vuelve a empezar). «Origin
 
 Lee `/api/users/session` (solo para saber qué usuario de Offlined juega y su nombre), `/api/wiki-geo` (pueblos cerca
 del punto elegido, para «Sitio al azar»), `/api/landmarks3d/status` (qué monumentos 3D tienes) y su propio almacén `/api/addons/sky-guardians/storage`. Se ejecuta dentro
-de Wiki Flight de Offlined (`/flightsim/`) y usa la copia de three.js de Offlined (`/vendor/three-0.169.0/`). Nada
+de «Mapas 3D en vuelo» de Offlined (`/flightsim/`) y usa la copia de three.js de Offlined (`/vendor/three-0.169.0/`). Nada
 más, y nada de internet.
 
 ## Licencia
