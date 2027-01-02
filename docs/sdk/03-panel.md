@@ -10,7 +10,7 @@ When the user opens your addon, Offlined loads
 /addon-panels/<id>/frontend/panel.html?theme=dark&lang=es
 ```
 
-inside a sandboxed `<iframe>` (`allow-scripts allow-same-origin allow-forms allow-popups allow-modals
+inside a sandboxed `<iframe>` (`allow-scripts allow-same-origin allow-forms allow-modals
 allow-pointer-lock`; pointer lock from Offlined 4) that
 fills the Offlined window under a small title bar with your icon, name, version and author.
 
@@ -42,7 +42,9 @@ Your panel is a separate document, not part of Offlined's page:
   to Offlined.
 - **No shared CSS.** Offlined's colours and styles do not reach inside your iframe. Define your own (below).
 - **No free libraries.** Load what you use — from your folder or from Offlined's `/vendor/` (below).
-- **Same origin.** `fetch("/api/…")` reaches Offlined's own server, exactly as Offlined's page does.
+- **An address of its own.** From Offlined 5.0 your panel lives at `http://<id>.localhost:<port>`. `fetch("/api/…")` with
+  a path like that keeps working, but only for [the endpoints an addon can use](04-storage-and-api.md#calling-offlined).
+  `window.parent` is a stand-in that only passes messages: never write Offlined's address by hand.
 - **No internet.** Offlined's Content Security Policy only allows files from Offlined itself (plus `data:` and
   `blob:` URLs). A script, font or request to another server is blocked by the browser.
 

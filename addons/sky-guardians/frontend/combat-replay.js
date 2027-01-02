@@ -62,7 +62,7 @@ export function initReplay(C) {
     for (const x of C.shots) hide(x.mesh); for (const x of C.eshots) hide(x.mesh); for (const x of C.emissiles) hide(x.mesh);
     for (const k of C.kits) hide(k.mesh); for (const w of C.powers) hide(w.mesh); hide(C.ring.mesh);
     for (const p of Object.values(C.fx)) p.clear();
-    C.flares.length = 0; C.clearBullets();
+    C.flares.length = 0; C.clearBullets(); C.trails.clear();
     C.perkBox.classList.add("sg-hide");
     setRpSpeed(1); rpBar.classList.remove("sg-hide"); document.body.classList.add("sg-replay");
     return true;

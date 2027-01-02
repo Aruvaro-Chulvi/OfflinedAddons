@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Edu Games Wiki Party</title>
+<link rel="stylesheet" href="/s/phone.css">
+</head>
+<body>
+  <header class="m-top"><b>Wiki Party</b><span class="m-top-r"><span id="mMe" class="m-me"></span><button type="button" id="mSnd" class="m-snd">🔇</button></span></header>
+  <!-- Mis colores, siempre a la vista durante la partida -->
+  <div id="mStrip" class="m-strip" hidden></div>
+  <!-- El mando del anfitrión: empezar, pausa, siguiente… (y juega como los demás) -->
+  <div id="mHostBar" class="m-hostbar" hidden></div>
+  <div id="mHostSay" class="m-hostsay" hidden></div>
+  <main>
+    <!-- Entrar -->
+    <section id="mJoin" class="m-screen" hidden>
+      <h1 id="tJoin"></h1>
+      <label class="m-label" for="mCode" id="tCode"></label>
+      <input id="mCode" class="m-input m-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+      <p class="m-label" id="tWho"></p>
+      <ul id="mProfiles" class="m-profiles"></ul>
+      <div id="mBandBox" class="m-bandbox" hidden>
+        <p class="m-label" id="tBand"></p>
+        <div id="mBands" class="m-bands"></div>
+      </div>
+      <div id="mGuestBox" class="m-guest">
+        <label class="m-label" for="mName" id="tName"></label>
+        <input id="mName" class="m-input" maxlength="20" autocomplete="nickname">
+      </div>
+      <button id="mGo" class="m-btn m-btn--primary"></button>
+      <p id="mErr" class="m-err" hidden></p>
+    </section>
+
+    <!-- Esperando -->
+    <section id="mWait" class="m-screen" hidden>
+      <img class="m-face" alt="" src="/s/mk-explicativo.webp">
+      <h1 id="mWaitTitle"></h1>
+      <p id="mWaitText" class="m-subtle"></p>
+      <ul id="mPlayers" class="m-players"></ul>
+      <p id="mTip" class="m-mk-say"></p>
+      <p id="mWake" class="m-tip"></p>
+    </section>
+
+    <!-- Tablero (turno de otro) -->
+    <section id="mBoard" class="m-screen" hidden>
+      <img class="m-face" alt="" src="/s/mk-reflexivo.webp">
+      <h1 id="mBoardTitle"></h1>
+      <p id="mBoardMsg" class="m-subtle"></p>
+      <p id="mBoardCount" class="m-score"></p>
+      <p id="mBoardRank" class="m-rank"></p>
+    </section>
+
+    <!-- Elegir rama (mi turno) o votar la rama de la final -->
+    <section id="mChoose" class="m-screen m-screen--q" hidden>
+      <div class="m-choose-head"><img class="m-face m-face--sm" alt="" src="/s/mk-convencido.webp"><h1 id="tChoose"></h1></div>
+      <div class="m-timer"><div id="mChooseBar"></div></div>
+      <div id="mBranches" class="m-branches"></div>
+      <p id="mVoted" class="m-sent" hidden></p>
+    </section>
+
+    <!-- Fin -->
+    <section id="mEnd" class="m-screen" hidden>
+      <img id="mEndFace" class="m-face m-face--hero" alt="">
+      <h1 id="mEndTitle"></h1>
+      <p id="mEndScore" class="m-score"></p>
+      <div id="mFame" class="m-learned m-fame" hidden></div>
+      <div id="mLearned" class="m-learned" hidden></div>
+    </section>
+
+    <!-- Pregunta -->
+    <section id="mQuestion" class="m-screen m-screen--q" hidden>
+      <div class="m-qtop"><p id="mQMeta" class="m-qmeta"></p><span id="mSecs" class="m-secs"></span></div>
+      <p id="mQText" class="m-qtext"></p>
+      <img id="mQImg" class="m-qimg" alt="" hidden>
+      <p id="mClaim" class="m-claim" hidden></p>
+      <div class="m-timer"><div id="mTimerBar"></div></div>
+      <div id="mOptions" class="m-options"></div>
+      <button id="mSend" class="m-btn m-btn--primary m-send" hidden></button>
+      <p id="mSent" class="m-sent" hidden></p>
+    </section>
+
+    <!-- Resultado -->
+    <section id="mResult" class="m-screen" hidden>
+      <img id="mResFace" class="m-face m-face--hero" alt="">
+      <h1 id="mResTitle"></h1>
+      <p id="mResText" class="m-subtle"></p>
+      <div id="mFact" class="m-fact" hidden><b id="mFactTitle"></b><p id="mFactText"></p></div>
+      <button id="mReadLater" class="m-btn m-readlater" hidden></button>
+      <p id="mScore" class="m-score"></p>
+      <p id="mResRank" class="m-rank"></p>
+    </section>
+
+    <!-- Cerrada -->
+    <section id="mClosed" class="m-screen" hidden>
+      <div class="m-big-icon" aria-hidden="true">👋</div>
+      <h1 id="tClosed"></h1>
+      <p id="tClosedText" class="m-subtle"></p>
+      <button id="mRetry" class="m-btn"></button>
+    </section>
+  </main>
+  <!-- «¡Te toca!» a pantalla completa (o «¡A votar!» en la final) -->
+  <div id="mTurn" class="m-turn" hidden role="alert">
+    <img id="mTurnFace" class="m-face m-face--hero" alt="" src="/s/mk-convencido.webp">
+    <h1 id="mTurnTitle"></h1>
+    <p id="mTurnText"></p>
+  </div>
+  <!-- Pausa -->
+  <div id="mPaused" class="m-paused" hidden><img class="m-face" alt="" src="/s/mk-complicidad.webp"><b id="tPaused"></b></div>
+  <button id="mLeave" class="m-leave" hidden></button>
+  <script src="/s/wp-icons.js"></script>
+  <script src="/s/phone.js"></script>
+</body>
+</html>

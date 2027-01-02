@@ -19,18 +19,19 @@ addon in this repository can be installed from inside Offlined with one click, i
 
 | | Addon | What it does | |
 |---|---|---|---|
-| 🔢 | **[Sudoku](addons/sudoku/)** | Classic sudoku with eight levels, from very easy to deadly, its own generator, hints that explain each technique, sound and effects. | Official |
-| ♟️ | **[Chess](addons/chess/)** | Chess against the computer: four levels, optional clock, hints, sliding pieces with sound and our own engine. | Official |
-| ⭕ | **[Circuit](addons/circuit/)** | Draw one closed loop around the numbers (Slitherlink-style): six levels, its own generator, sound and effects. | Official |
-| 💣 | **[Minesweeper](addons/minesweeper/)** | Clear the board without stepping on a mine: four levels, boards solvable without guessing, sound and effects. | Official |
-| 🧮 | **[Calcudoku](addons/calcudoku/)** | Numbers without repeats and cages with + − × ÷: six levels that differ by the technique they ask for, from 4×4 to 9×9. | Official |
+| 🔢 | **[Classic Games Sudoku](addons/sudoku/)** | Classic sudoku with eight levels, from very easy to deadly, its own generator, hints that explain each technique, sound and effects. | Official |
+| ♟️ | **[Classic Games Chess](addons/chess/)** | Chess against the computer: four levels, optional clock, hints, sliding pieces with sound and our own engine. | Official |
+| ⭕ | **[Classic Games Circuit](addons/circuit/)** | Draw one closed loop around the numbers (Slitherlink-style): six levels, its own generator, sound and effects. | Official |
+| 💣 | **[Classic Games Minesweeper](addons/minesweeper/)** | Clear the board without stepping on a mine: four levels, boards solvable without guessing, sound and effects. | Official |
+| 🧮 | **[Classic Games Calcudoku](addons/calcudoku/)** | Numbers without repeats and cages with + − × ÷: six levels that differ by the technique they ask for, from 4×4 to 9×9. | Official |
 | 🔳 | **[QR Generator](addons/qr-generator/)** | QR codes for links, Wi‑Fi, contacts, events and more: colours, shapes, logo, PNG/SVG and label sheets. | Official |
 | 🔁 | **[File converter](addons/file-converter/)** | Convert images, audio, video, documents, spreadsheets and PDFs; compress, split or join PDFs. Everything on your computer. | Official |
-| 📺 | **[Share on the local network](addons/lan-share/)** | Your videos, music, photos and books on the TV, phone or console at home, with the free Jellyfin app. Offlined sets it all up. | Official |
-| ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival: defend a giant tower against ever stronger waves, in the Neon Arena or over your own maps. Gamepad, keyboard or mouse. | Official |
-| 🔗 | **[Wiki Links](addons/wiki-links/)** | Get from one Wikipedia article to another using only its links, in your downloaded Wikipedia: against the clock, fewest hops or free game. | Official |
-| 🌍 | **[Learn Geography](addons/learn-geography/)** | Countries, capitals, flags, rivers and world wonders on an atlas map, with spaced review, challenges and achievements. | Official |
-| 🔭 | **[Learn Astronomy](addons/learn-astronomy/)** | Constellations, stars, planets and Messier objects on an interactive sky, with "Look tonight…" and minigames. | Official |
+| ✈️ | **[Arcade Flow Sky Defender](addons/sky-guardians/)** | Air-combat survival over a cartoon-style big city: defend a giant communication tower against an attack that never stops, and see how long it stands. | Official |
+| 🏁 | **[Arcade Flow Offlined Karts](addons/offlined-karts/)** | Family kart races on 24 circuits in 16 cartoon sceneries: alone or all together, each driving with their phone and the TV in split screen. Medals, ghosts and cups. | Official |
+| 🎉 | **[Edu Games Wiki Party](addons/wikiparty/)** | A family quiz for the living room: the TV or computer shows the board and up to 8 phones are the buttons, without internet. Or play alone against Michael Knowledge. | Official |
+| 🔗 | **[Edu Games Wiki Links](addons/wiki-links/)** | Get from one Wikipedia article to another using only its links, in your downloaded Wikipedia: against the clock, fewest hops or free game. | Official |
+| 🌍 | **[Edu Games Learn Geography](addons/learn-geography/)** | Countries, capitals, flags, rivers and world wonders on an atlas map, with spaced review, challenges and achievements. | Official |
+| 🔭 | **[Edu Games Learn Astronomy](addons/learn-astronomy/)** | Constellations, stars, planets and Messier objects on an interactive sky, with spaced review, challenges and achievements. | Official |
 
 The office apps (spreadsheet, text documents, whiteboard and audio notes) are built into Offlined 4, so they are no
 longer addons; their last addon versions are kept in the git history
@@ -38,6 +39,15 @@ longer addons; their last addon versions are kept in the git history
 
 The full, current list is [`catalog.json`](catalog.json); the signed packages are in the
 [latest release](https://github.com/Aruvaro-Chulvi/OfflinedAddons/releases/latest).
+
+### What's new — 2 January 2027 (for Offlined 5)
+
+- **Edu Games Wiki Party (new):** a family quiz where up to 8 phones at home are the buttons. You can also play alone.
+- **Arcade Flow Offlined Karts (new):** kart races on 24 circuits, each person driving with their phone.
+- **Arcade Flow Sky Defender 3.0:** a cartoon-style city, a single attack that never stops, and family games for up to 4 people with their phones.
+- In the three of them, the TV can be the screen without cables: open the address shown in the room in its browser.
+- **Share on the local network** is part of Offlined again (Files menu), so it is no longer an addon.
+- These three games need **Offlined 5.0.0**. The other addons keep working from Offlined 4.
 
 ### What's new — 1 December 2026
 

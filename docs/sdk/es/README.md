@@ -36,6 +36,13 @@ Si sabes escribir una página web, sabes escribir un addon. Sin paso de compilac
 
 Un addon que dependa de algo de esto debe poner `"min_offlined": "4.0.0"`.
 
+## Novedades de Offlined 5.0
+
+- **Los addons funcionan aislados**, cada uno en su propia dirección, y solo pueden llamar a
+  [una lista corta de endpoints](04-storage-and-api.md#llamar-a-offlined). Los ya publicados siguen valiendo sin tocarlos.
+- **[Permisos](02-manifest.md#permisos)**: los contactos, los archivos del usuario y las salas de juego hay que
+  declararlos, y se pregunta al usuario la primera vez que el addon los usa.
+
 ## La versión corta
 
 ```

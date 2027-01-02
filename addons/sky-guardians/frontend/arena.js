@@ -1,16 +1,15 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🌆 Arena Neón — el escenario propio de Arcade Flow Sky Defender (sin mapa ni descargas)
-   Un valle de 28 km: la explanada de la torre en el centro, una ciudad synthwave de avenidas hasta ~3,7 km,
-   colinas suaves y un anillo de montañas a 7–10 km con la rejilla de neón por las laderas.
-   Pensado para ir ligero en una gráfica integrada (medido en un APU: 60 fps fijos, 3–5 ms por fotograma):
-   - suelo: una sola malla (~51.000 triángulos) con avenidas, rejilla, anillo de la explanada y el tráfico
-     de luces de las avenidas principales pintados en el sombreador;
-   - edificios: un solo InstancedMesh de cajas (bloques, pisos escalonados y antenas) con las ventanas y el
-     remate de neón de lo alto pintados en el sombreador (alto y color de cada uno, por instancia);
-   - carteles luminosos: 4 InstancedMesh (uno por diseño, dibujados en un lienzo); luces rojas de las antenas,
-     otro InstancedMesh que parpadea. ~7 llamadas de dibujo en total.
-   El motor (fs-main.js, api.start({ arena })) le pregunta el suelo y los edificios a groundAt / buildingAt.
+   🌆 La ciudad de Arcade Flow Sky Defender — el escenario propio (sin mapa ni descargas): el trazado y los choques
+   Un valle de 28 km: la explanada de la torre en el centro, una ciudad de avenidas hasta ~5 km (centro, tres barrios de torres,
+   parques, un río con puentes, un tren elevado, estadio y noria), campos alrededor y un anillo de montañas a 8–11 km.
+   Aquí se decide dónde va cada edificio (siempre lo mismo: la semilla es fija) y se contesta al motor (fs-main.js,
+   api.start({ arena })) por el suelo y los edificios: groundAt / buildingAt. De cómo se ve se encargan city.js (edificios, calles
+   y detalle), facades.js (fachadas y carteles), sky.js (cielo y hora) y toon.js (sombreado de dibujo, como Offlined Karts).
    ═══════════════════════════════════════════════════════════════════════════ */
+import { dress } from "./city.js";
+import { createSky } from "./sky.js";
+import { toon, rng } from "./toon.js";
+
 
 // Dónde «está» la arena: en medio del Atlántico (para el sol, la hora y las estaciones; ahí no hay monumentos 3D)
 export const ARENA_LL = { lat: 33.5, lon: -32 };
@@ -18,30 +17,15 @@ export const ARENA_LL = { lat: 33.5, lon: -32 };
 const SIZE = 28000, CELLS = 160;            // suelo: 28 km de lado, celdas de 175 m
 const BLOCK = 200, STREET = 40;              // manzanas de 200 m con calles de 40 m (las líneas de la rejilla)
 const AVENUE = 800;                          // cada 4 calles, una avenida principal con tráfico de luces
-const AVE_HALF = 45;                         // media anchura libre de las avenidas (90 m): caben los aros «Flow» (r 36 m)
-const CITY_R = 3700, PLAZA_R = 360;          // la ciudad, y el hueco de la explanada (torre y antiaéreos)
-const NEON = ["#ff3fb4", "#29e6ff", "#ff9a3c", "#b45bff", "#3cff9e"];
+const AVE_HALF = 75;                         // media anchura libre de las avenidas (150 m): se vuela y se gira entre los edificios
+const CITY_R = 5200, PLAZA_R = 360;          // la ciudad, y el hueco de la explanada (torre y antiaéreos)
+const RAIL_R = 2400, RAIL_Y = 30, RAIL_W = 7; // tren elevado: radio, altura del tablero y media anchura
+const RIV_W = 85, RIV_A = 260, RIV_F = 0.0011;   // canal: media anchura, y amplitud y frecuencia de sus curvas
 
-// Paletas de la arena (mismo escenario, otros colores): suelo, líneas de la rejilla (ciudad / montañas), neones de los
-// tejados, fachadas, cielo de día y de noche, sol de franjas y los dos acentos (antiaéreos, focos, perfil enemigo)
-export const PALETTES = {
-  sunset: {
-    ground: ["#2a1b3d", "#241a30", "#3e1f48", "#5e2c5c"], lineA: "#19d9ff", lineB: "#ff38bf",
-    neon: ["#ff3fb4", "#29e6ff", "#ff9a3c", "#b45bff", "#3cff9e"], bld: ["#3b3350", "#433a5c", "#352f45", "#4d3f5f", "#2f3448", "#463650"],
-    zenD: "#3a2a7a", horD: "#ff8a7a", zenN: "#0a0620", horN: "#4a1240", sunTop: "#ffe14a", sunBot: "#ff3f8a", accA: "#29e6ff", accB: "#ff3fb4",
-  },
-  midnight: {
-    ground: ["#10142a", "#0e1124", "#1a1f45", "#2b3070"], lineA: "#2fd0ff", lineB: "#6a5cff",
-    neon: ["#2fd0ff", "#6a5cff", "#3cff9e", "#ff3fb4"], bld: ["#232a48", "#2a3156", "#1e2440", "#30375e", "#262b4a"],
-    zenD: "#1a2a6a", horD: "#6a7ad0", zenN: "#02030c", horN: "#141a48", sunTop: "#b8f4ff", sunBot: "#6a5cff", accA: "#2fd0ff", accB: "#6a5cff",
-  },
-  vapor: {
-    ground: ["#2a2440", "#2d2645", "#5a3a78", "#8a5aa0"], lineA: "#5ffbd2", lineB: "#ff7ad9",
-    neon: ["#5ffbd2", "#ff7ad9", "#ffd37a", "#9a8cff"], bld: ["#4a3f66", "#54476f", "#463c5e", "#5e4d7a", "#3f3a5c"],
-    zenD: "#7a6ad8", horD: "#ffb3d9", zenN: "#1a1036", horN: "#6a2a6a", sunTop: "#fff07a", sunBot: "#ff7ad9", accA: "#5ffbd2", accB: "#ff7ad9",
-  },
-};
-export const PALETTE_IDS = Object.keys(PALETTES);
+// Colores del suelo de fuera de la ciudad: llano, laderas, roca y nieve. La ciudad tiene cinco barrios: el centro y cuatro cuñas
+const LAND = ["#8cb854", "#7aa84c", "#a59a86", "#f4f6fa"];
+const CENTER_R = 1050;   // el barrio 0, alrededor de la torre
+const districtOf = (x, z) => (Math.hypot(x, z) < CENTER_R ? 0 : 1 + Math.min(3, Math.floor(((Math.atan2(z, x) + 0.5 + Math.PI * 3) % (Math.PI * 2)) / (Math.PI / 2))));
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -50,55 +34,22 @@ function heightFn(x, z) {
   const r = Math.hypot(x, z), a = Math.atan2(z, x);
   const hills = (Math.sin(x * 0.00031 + 1.3) * Math.sin(z * 0.00027 + 0.4) + 0.5 * Math.sin(x * 0.0009 + z * 0.0007)) * 28 * smooth(CITY_R, CITY_R + 1600, r);
   const shape = 0.55 + 0.45 * Math.sin(a * 5 + 1.1) * (0.6 + 0.4 * Math.sin(a * 13 + 0.7)) + 0.18 * Math.sin(a * 29 + 2.0);
-  const ring = smooth(6800, 10200, r) * (420 + 760 * Math.max(0, shape));
+  const ring = smooth(7900, 11200, r) * (420 + 760 * Math.max(0, shape));
   return hills + ring;
 }
 
-// Generador pseudoaleatorio con semilla (la misma arena siempre)
-function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-
-// Posición y normal en el mundo para los sombreadores (con o sin instancias)
-const VERT = `
-  vec4 sgWp = vec4(transformed, 1.0);
-  vec3 sgWn = objectNormal;
-  #ifdef USE_INSTANCING
-    sgWp = instanceMatrix * sgWp; sgWn = mat3(instanceMatrix) * sgWn;
-  #endif
-  vWP = (modelMatrix * sgWp).xyz; vWN = normalize(mat3(modelMatrix) * sgWn);
-`;
-const addVaryings = (sh, extraV = "", extraF = "", extraMain = "") => {
-  sh.vertexShader = "varying vec3 vWP;\nvarying vec3 vWN;\n" + extraV + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n" + VERT + extraMain);
-  sh.fragmentShader = "varying vec3 vWP;\nvarying vec3 vWN;\nuniform float uNight;\nuniform float uTime;\nuniform vec3 uLineA;\nuniform vec3 uLineB;\n" + extraF + sh.fragmentShader;
-};
-
-// Carteles: 4 diseños synthwave propios (sin marcas), en un lienzo cada uno
-function posterTexture(THREE, kind) {
-  const W = 256, H = 128, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
-  const grad = (y0, y1, a, b) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, a); l.addColorStop(1, b); return l; };
-  g.fillStyle = "#0b0614"; g.fillRect(0, 0, W, H);
-  if (kind === 0) {           // sol de franjas sobre el horizonte
-    g.fillStyle = grad(0, H, "#2a0c4a", "#ff3fb4"); g.fillRect(0, 0, W, H);
-    g.fillStyle = grad(20, 100, "#ffe14a", "#ff4f7a"); g.beginPath(); g.arc(W / 2, 92, 52, Math.PI, 0); g.fill();
-    g.fillStyle = "#2a0c4a"; for (let i = 0; i < 5; i++) g.fillRect(W / 2 - 60, 60 + i * 7, 120, 2 + i * 0.6);
-    g.fillStyle = "#29e6ff"; g.fillRect(0, 92, W, 2);
-  } else {
-    const words = ["NEON", "FLOW", "24 H"], col = ["#29e6ff", "#ff9a3c", "#3cff9e"][kind - 1];
-    g.strokeStyle = col; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16);
-    g.font = "italic 900 64px Arial Black, Impact, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.shadowColor = col; g.shadowBlur = 18; g.fillStyle = col; g.fillText(words[kind - 1], W / 2, H / 2 + 4);
-    g.shadowBlur = 0; g.fillStyle = "#ffffff"; g.globalAlpha = 0.85; g.fillText(words[kind - 1], W / 2, H / 2 + 4); g.globalAlpha = 1;
-  }
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
-  return tx;
-}
-
-// maxH: alto máximo de un edificio entero (pisos y antena incluidos): la mitad de la torre, para que destaque
-// palette: una de PALETTES · shadows: los edificios hacen sombra (en «Rendimiento», no)
-export function createArena(THREE, { seed = 7, maxH = 198, palette = "sunset", shadows = true } = {}) {
-  const PAL = PALETTES[palette] || PALETTES.sunset, NEON = PAL.neon;
+// maxH: alto máximo de un edificio entero (pisos y antena incluidos): por debajo de la torre, para que destaque
+// shadows: los edificios hacen sombra (en «Rendimiento», no)
+export function createArena(THREE, { seed = 7, maxH = 198, shadows = true } = {}) {
+  let t = 0;
   const root = new THREE.Group(); root.name = "sg-arena";
-  const U = { uNight: { value: 0 }, uTime: { value: 0 }, uLineA: { value: new THREE.Color(PAL.lineA) }, uLineB: { value: new THREE.Color(PAL.lineB) } };
+  // ── Trazado de la ciudad: canal (rumbo, distancia al centro y fase) y tres barrios de torres ──
+  const L0 = rng(seed * 17 + 3), rivA = L0() * Math.PI * 2, rivC = Math.cos(rivA), rivS = Math.sin(rivA), rivO = 1420 + L0() * 380, rivP = L0() * 6.28;
+  const river = (x, z) => {   // distancia al eje del canal (la misma cuenta que en el sombreador del suelo)
+    const u = x * rivC + z * rivS, v = -x * rivS + z * rivC, a = u * RIV_F + rivP, k = RIV_A * RIV_F * Math.cos(a);
+    return Math.abs(v - rivO - RIV_A * Math.sin(a)) / Math.sqrt(1 + k * k);
+  };
+  const subA = L0() * 6.28, subs = [0, 1, 2].map(i => { const a = subA + i * 2.094 + (L0() - 0.5) * 0.5, d = 3000 + L0() * 700; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: 750 + L0() * 250 }; });
   const disposables = [];
   const keep = x => { disposables.push(x); return x; };
 
@@ -106,236 +57,206 @@ export function createArena(THREE, { seed = 7, maxH = 198, palette = "sunset", s
   const N = CELLS + 1, H = new Float32Array(N * N), step = SIZE / CELLS, half = SIZE / 2;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = heightFn(-half + i * step, -half + j * step);
   const geo = keep(new THREE.PlaneGeometry(SIZE, SIZE, CELLS, CELLS)); geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
-  const [cLow, cCity, cHigh, cTop] = PAL.ground.map(x => new THREE.Color(x)), c = new THREE.Color();
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), [cLow, cHill, cRock, cSnow] = LAND.map(x => new THREE.Color(x)), c = new THREE.Color();
   for (let k = 0; k < pos.count; k++) {
-    const x = pos.getX(k), z = pos.getZ(k), i = Math.round((x + half) / step), j = Math.round((z + half) / step), h = H[j * N + i];
+    const x = pos.getX(k), z = pos.getZ(k), i = Math.round((x + half) / step), j = Math.round((z + half) / step), h = H[j * N + i], n = 60 * Math.sin(x * 0.004) * Math.sin(z * 0.0047 + 1);
     pos.setY(k, h);
-    c.copy(Math.hypot(x, z) < CITY_R ? cCity : cLow).lerp(cHigh, smooth(60, 500, h)).lerp(cTop, smooth(600, 1100, h));
+    c.copy(cLow).lerp(cHill, smooth(20, 160, h + n)).lerp(cRock, smooth(330, 520, h + n)).lerp(cSnow, smooth(760, 860, h + n * 1.4));
     col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
   }
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  const gMat = keep(new THREE.MeshLambertMaterial({ vertexColors: true }));
-  const F = v => v.toFixed(1);
-  gMat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U); addVaryings(sh);
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <color_fragment>", `#include <color_fragment>
-        float sgD = length(vWP.xz);
-        vec2 sgB = abs(fract(vWP.xz / ${F(BLOCK)} + 0.5) - 0.5) * ${F(BLOCK)};   // distancia al eje de la calle
-        vec2 sgA = abs(fract(vWP.xz / ${F(AVENUE)} + 0.5) - 0.5) * ${F(AVENUE)};  // … y al de la avenida principal
-        float sgCity = 1.0 - smoothstep(${F(CITY_R - 200)}, ${F(CITY_R + 300)}, sgD);
-        float sgIn = sgCity * step(${F(PLAZA_R)}, sgD);
-        float sgStreet = max(1.0 - step(${F(STREET / 2)}, min(sgB.x, sgB.y)), 1.0 - step(${F(AVE_HALF - 4)}, min(sgA.x, sgA.y))) * sgIn;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.06, 0.09), sgStreet);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.11, 0.17), 1.0 - smoothstep(${F(PLAZA_R - 40)}, ${F(PLAZA_R)}, sgD));`)
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        {
-          float camD = distance(vWP, cameraPosition);
-          float sgFade = 1.0 - smoothstep(2500.0, 9000.0, camD);
-          float glow = 0.35 + 0.65 * uNight;
-          vec2 g1 = vWP.xz / ${F(BLOCK)}; vec2 f1 = abs(fract(g1 - 0.5) - 0.5) / max(fwidth(g1), vec2(1e-4));
-          float l1 = 1.0 - min(min(f1.x, f1.y), 1.0);
-          vec2 g2 = vWP.xz / 600.0; vec2 f2 = abs(fract(g2 - 0.5) - 0.5) / max(fwidth(g2), vec2(1e-4));
-          float l2 = 1.0 - min(min(f2.x, f2.y), 1.0);
-          float mtn = smoothstep(150.0, 450.0, vWP.y);                    // en las laderas, la rejilla más viva
-          totalEmissiveRadiance += (l1 * sgIn * uLineA * 0.5 * sgFade
-            + l2 * (1.0 - sgCity) * uLineB * (0.4 + 0.5 * mtn) * (1.0 - smoothstep(9000.0, 16000.0, camD))) * glow;
-          // anillo de luz alrededor de la explanada
-          totalEmissiveRadiance += (1.0 - smoothstep(2.0, 5.0, abs(sgD - ${F(PLAZA_R - 20)}))) * uLineA * (0.6 + 0.6 * uNight);
-          // tráfico de las avenidas principales: dos carriles (faros blancos que van, pilotos rojos que vienen)
-          if (sgIn > 0.0 && camD < 4500.0) {
-            float near = 1.0 - smoothstep(1500.0, 4500.0, camD);
-            vec2 lane = sgA;                                   // .x: distancia a una avenida «norte-sur»; .y: «este-oeste»
-            float onX = 1.0 - step(9.0, lane.y), onZ = 1.0 - step(9.0, lane.x);
-            float sideX = sign(fract(vWP.z / ${F(AVENUE)} + 0.5) - 0.5), sideZ = sign(fract(vWP.x / ${F(AVENUE)} + 0.5) - 0.5);
-            float dx = fract((vWP.x + uTime * 22.0 * sideX) / 36.0), dz = fract((vWP.z - uTime * 22.0 * sideZ) / 36.0);
-            float laneX = step(3.0, lane.y), laneZ = step(3.0, lane.x);
-            float carX = onX * laneX * step(dx, 0.16), carZ = onZ * laneZ * step(dz, 0.16);
-            vec3 cx = mix(vec3(1.0, 0.2, 0.18), vec3(1.0, 0.92, 0.75), step(0.0, sideX));
-            vec3 cz = mix(vec3(1.0, 0.2, 0.18), vec3(1.0, 0.92, 0.75), step(0.0, sideZ));
-            totalEmissiveRadiance += (carX * cx + carZ * cz) * near * (0.5 + 1.3 * uNight);
-            // la avenida, algo más clara (farolas)
-            totalEmissiveRadiance += max(onX, onZ) * vec3(0.9, 0.55, 0.35) * 0.05 * near * uNight;
-          }
-        }`);
-  };
-  const ground = new THREE.Mesh(geo, gMat); ground.receiveShadow = true; ground.name = "sg-arena-ground";
+  const ground = new THREE.Mesh(geo, null); ground.receiveShadow = true; ground.name = "sg-arena-ground";
+  ground.renderOrder = 1;   // después de los edificios: así no se pinta el suelo que tapan (su sombreador es el más caro)
   root.add(ground);
 
   // ── Ciudad ──
-  const R = rng(seed), boxes = [], parts = [], grid = new Map(), tall = [];
-  const addToGrid = (b, bi, bj) => { const key = bi + "," + bj; (grid.get(key) || grid.set(key, []).get(key)).push(b); };
-  const nb = Math.ceil(CITY_R / BLOCK);
-  // [centro, media anchura] en un eje, apartado de la avenida más cercana; null si queda demasiado estrecho
-  const setback = (c, hw) => {
-    const A = Math.round(c / AVENUE) * AVENUE, s = Math.sign(c - A) || 1;
-    if (Math.abs(c - A) - hw >= AVE_HALF) return [c, hw];
-    const far = c + s * hw, near = A + s * AVE_HALF;
-    if ((far - near) * s < 18) return null;
-    return [(far + near) / 2, Math.abs(far - near) / 2];
+  const R = rng(seed), bridges = [], signs = [], boxes = [], parts = [], grid = new Map(), tall = [];
+  const cellKey = (i, j) => (i + 512) * 1024 + j + 512;   // clave numérica: se consulta por cada bala y fotograma
+  const addToGrid = b => {   // en todas las celdas que toca
+    for (let i = Math.floor(b.x0 / BLOCK); i <= Math.floor(b.x1 / BLOCK); i++) for (let j = Math.floor(b.z0 / BLOCK); j <= Math.floor(b.z1 / BLOCK); j++) {
+      const key = cellKey(i, j); (grid.get(key) || grid.set(key, []).get(key)).push(b);
+    }
   };
+  const nb = Math.ceil(CITY_R / BLOCK);
+  // Cuánto de «centro» tiene un punto (0–1): el centro de verdad y los tres barrios de torres
+  const core = (x, z) => { let c = Math.max(0, 1 - Math.hypot(x, z) / 3300); for (const q of subs) c = Math.max(c, 1.0 * (1 - Math.hypot(x - q.x, z - q.z) / (q.r * 1.7))); return c; };
+  // ¿Cabe un edificio aquí? Ni en el canal ni bajo la vía del tren
+  const blocked = (x, z, hw, hd) => {
+    const m = Math.hypot(hw, hd);
+    return river(x, z) < RIV_W + 10 + m || Math.abs(Math.hypot(x, z) - RAIL_R) < RAIL_W + 8 + m;
+  };
+  const special = new Map(), parks = [], bk = (bi, bj) => bi + "," + bj;
+  // Estadio y noria: la manzana libre que mejor les va (lejos de la vía y del canal; la noria, en la orilla)
+  {
+    let st = null, wh = null;
+    for (let bj = -nb; bj < nb; bj++) for (let bi = -nb; bi < nb; bi++) {
+      const x = (bi + 0.5) * BLOCK, z = (bj + 0.5) * BLOCK, r = Math.hypot(x, z), rv = river(x, z), j = L0();
+      if (r < 900 || r > 3400 || Math.abs(r - RAIL_R) < 150) continue;
+      // las manzanas pegadas a una avenida principal, fuera: el estadio y la noria la pisarían
+      if ([x, z].some(c => Math.abs(c - Math.round(c / AVENUE) * AVENUE) < 150)) continue;
+      const a = Math.abs(rv - (RIV_W + 85)) + r * 0.03; if (rv > RIV_W + 75 && (!wh || a < wh.a)) wh = { a, x, z, bi, bj };
+      const b = Math.abs(r - 1500) + j * 500; if (rv > RIV_W + 190 && (!st || b < st.a)) st = { a: b, x, z, bi, bj };
+    }
+    if (wh) special.set(bk(wh.bi, wh.bj), { kind: "wheel", ...wh });
+    if (st && !special.has(bk(st.bi, st.bj))) special.set(bk(st.bi, st.bj), { kind: "stadium", ...st });
+  }
+  // Alto permitido a r m de la torre: bajo a su alrededor (que se vea y se pueda atacar) y libre desde 1,7 km
+  const capAt = r => 60 + (maxH - 60) * smooth(600, 1700, r);
+  // Un edificio de planta w × d y alto h: con sus pisos de arriba, aguja o antena
+  function putBuilding(x, z, w, d, h, allowOct = true) {
+    const y0 = heightFn(x, z) - 2;
+    const neon = R() < 0.6 || h > 110 ? (R() < 0.72 ? 1 : 2) : 0, sty = R();   // 1: el color del barrio · 2: su segundo tono
+    const oct = allowOct && h > 60 && R() < 0.24;           // torres de ocho lados
+    if (oct) w = d = Math.min(w, d);
+    parts.push({ x, z, y: y0, w, d, h: h + 2, top: y0 + h + 2, neon, sty, oct });
+    const b = { x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: y0 + h + 2 };
+    if (oct) { b.cx = x; b.cz = z; b.rr = (w * 0.541) ** 2; }
+    boxes.push(b); addToGrid(b);
+    let topY = y0 + h + 2, tw = w, td = d;
+    // escalonados: los altos, con uno o dos pisos más estrechos encima
+    for (let tier = 0; tier < 2 && h > 80 && R() < (tier ? 0.35 : 0.65); tier++) {
+      const room = y0 + maxH - topY - 8; if (room < 14) break;   // sin pasarse del tope
+      tw *= 0.55 + 0.2 * R(); td = oct ? tw : td * (0.55 + 0.2 * R());
+      const th = Math.min(room, 14 + (h * 0.3) * R());
+      parts.push({ x, z, y: topY, w: tw, d: td, h: th, top: topY + th, neon: neon || (R() < 0.5 ? 2 : 0), sty, oct });
+      const bt = { x0: x - tw / 2, z0: z - td / 2, x1: x + tw / 2, z1: z + td / 2, top: topY + th };
+      if (oct) { bt.cx = x; bt.cz = z; bt.rr = (tw * 0.541) ** 2; }
+      boxes.push(bt); addToGrid(bt);
+      topY += th;
+    }
+    const ah = 18 + 22 * R(), sp = Math.min(34, y0 + maxH - topY);
+    if (!oct && h > 70 && sp > 16 && R() < 0.22) {                     // aguja: tejado en pirámide
+      parts.push({ x, z, y: topY, w: tw, d: td, h: sp, top: topY + sp, neon: neon || 1, sty, spire: true });
+      const bs = { x0: x - tw * 0.3, z0: z - td * 0.3, x1: x + tw * 0.3, z1: z + td * 0.3, top: topY + sp * 0.7 };
+      boxes.push(bs); addToGrid(bs);
+      if (h > 95) tall.push({ x, z, w, d, base: y0, topY: y0 + h });
+    } else if (topY - y0 > 200 && topY - y0 + ah <= maxH) {           // antena con luz roja
+      parts.push({ x, z, y: topY, w: 1.6, d: 1.6, h: ah, top: topY + ah, neon: 0, mast: true });
+      tall.push({ x, z, y: topY + ah, w, d, base: y0, topY: y0 + h });
+    } else if (h > 95) tall.push({ x, z, w, d, base: y0, topY: y0 + h });
+  }
+  // Cañones: los tramos de avenida (de cruce a cruce) que llevan una pared de rascacielos a cada lado
+  const canyons = new Map();   // "eje,avenida,tramo" → { ax, k, sg, r, on }
+  const segOf = (ax, k, sg) => {
+    const key = ax + "," + k + "," + sg; let q = canyons.get(key);
+    if (!q) {
+      const mid = (sg + 0.5) * AVENUE, r = Math.hypot(k * AVENUE, mid), h = rng(seed * 101 + ax * 7919 + (k + 40) * 613 + (sg + 40) * 31)();
+      canyons.set(key, q = { ax, k, sg, r, on: h < (r > 900 && r < 4300 ? 0.66 : 0.12) });
+    }
+    return q;
+  };
+  const mod4 = v => ((v % 4) + 4) % 4, AVE_W = AVE_HALF + 2;
   for (let bj = -nb; bj < nb; bj++) for (let bi = -nb; bi < nb; bi++) {
     const cx = (bi + 0.5) * BLOCK, cz = (bj + 0.5) * BLOCK, r = Math.hypot(cx, cz);
     if (r > CITY_R || r < PLAZA_R + BLOCK * 0.45) continue;
-    const k = r / CITY_R, dens = 0.92 - 0.55 * k, lot = (BLOCK - STREET) / 2;
+    if (special.has(bk(bi, bj))) continue;
+    const cc = core(cx, cz), cap = capAt(r);
+    const nx = mod4(bi) === 0 || mod4(bi) === 3, nz = mod4(bj) === 0 || mod4(bj) === 3;
+    if (nx || nz) {
+      // Manzana pegada a una avenida: la pared del cañón (o edificios medianos, si ese tramo no lo es)
+      const kx = Math.round(cx / AVENUE), kz = Math.round(cz / AVENUE), sx = Math.sign(cx - kx * AVENUE), sz = Math.sign(cz - kz * AVENUE);
+      const canyon = (nx && segOf(0, kx, Math.floor(cz / AVENUE)).on) || (nz && segOf(1, kz, Math.floor(cx / AVENUE)).on);
+      const x0 = nx ? kx * AVENUE + sx * AVE_W : cx - 80, x1 = nx ? kx * AVENUE + sx * 180 : cx + 80;
+      const z0 = nz ? kz * AVENUE + sz * AVE_W : cz - 80, z1 = nz ? kz * AVENUE + sz * 180 : cz + 80;
+      const bx = (x0 + x1) / 2, bz = (z0 + z1) / 2, W = Math.abs(x1 - x0), D = Math.abs(z1 - z0);
+      const H1 = () => (canyon ? cap * (0.45 + 0.55 * Math.min(1, cc * 1.4)) * (0.72 + 0.28 * R()) : Math.min(cap, 24 + 90 * R() * (0.4 + cc)));
+      // a lo largo de la avenida, un bloque entero o dos con una rendija; en las esquinas, uno
+      const alongX = nz && !nx, alongZ = nx && !nz, split = (alongX || alongZ) && R() < (canyon ? 0.5 : 0.8), hl = (160 - 14) / 2, off = (hl + 14) / 2;
+      for (const o of split ? [-off, off] : [0]) {
+        if (!canyon && R() > 0.86) continue;
+        const x = bx + (alongX ? o : 0), z = bz + (alongZ ? o : 0), w = split && alongX ? hl : W, d = split && alongZ ? hl : D;
+        if (blocked(x, z, w / 2, d / 2)) continue;
+        const h1 = H1(); putBuilding(x, z, w, d, h1, false);
+        // rótulos verticales en la fachada que da a la avenida
+        if (h1 > 70 && R() < 0.62) {
+          const onX = nx && (!nz || R() < 0.5), hs = Math.min(h1 * 0.62, 40 + 70 * R()), ws = hs / 4, y = 26 + (h1 - hs - 34) * R();
+          const along = (R() - 0.5) * ((onX ? d : w) - ws - 8);
+          signs.push(onX ? { x: x - sx * (w / 2 + 0.7), z: z + along, y: y + hs / 2, rot: sx > 0 ? -Math.PI / 2 : Math.PI / 2, w: ws, h: hs } : { x: x + along, z: z - sz * (d / 2 + 0.7), y: y + hs / 2, rot: sz > 0 ? Math.PI : 0, w: ws, h: hs });
+        }
+      }
+      continue;
+    }
+    const k = r / CITY_R, dens = Math.min(0.94, 0.88 - 0.42 * k + 0.4 * cc), lot = (BLOCK - STREET) / 2;
+    if (R() < 0.2 && r > 700 && !blocked(cx, cz, 60, 60)) { parks.push({ x: cx, z: cz }); continue; }
     for (let q = 0; q < 4; q++) {
       if (R() > dens) continue;
       const lx = cx + (q & 1 ? lot / 2 : -lot / 2), lz = cz + (q & 2 ? lot / 2 : -lot / 2);
-      let w = lot * (0.62 + 0.3 * R()), d = lot * (0.62 + 0.3 * R());
-      let h = 18 + 150 * (1 - k) * (1 - k) * R() + 25 * R();
-      if (R() < 0.05 * (1 - k)) h = maxH * (0.62 + 0.18 * R());     // algún rascacielos, más cerca del centro
-      h = Math.min(h, maxH * 0.8);
-      let x = lx + (lot - w) * (R() - 0.5) * 0.8, z = lz + (lot - d) * (R() - 0.5) * 0.8;
-      // Junto a una avenida principal, el edificio se retira hasta dejarla de 90 m (si no cabe, la parcela queda vacía)
-      const fx = setback(x, w / 2), fz = setback(z, d / 2);
-      if (!fx || !fz) continue;
-      [x, w] = [fx[0], fx[1] * 2]; [z, d] = [fz[0], fz[1] * 2];
-      const y0 = heightFn(x, z) - 2;
-      const neon = R() < 0.55 ? NEON[(R() * NEON.length) | 0] : null;
-      parts.push({ x, z, y: y0, w, d, h: h + 2, top: y0 + h + 2, neon });
-      const b = { x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, top: y0 + h + 2 };
-      boxes.push(b); addToGrid(b, bi, bj);
-      let topY = y0 + h + 2, tw = w, td = d;
-      // escalonados: los altos, con uno o dos pisos más estrechos encima
-      for (let tier = 0; tier < 2 && h > 80 && R() < (tier ? 0.35 : 0.65); tier++) {
-        const room = y0 + maxH - topY - 8; if (room < 14) break;   // sin pasarse del tope
-        tw *= 0.55 + 0.2 * R(); td *= 0.55 + 0.2 * R();
-        const th = Math.min(room, 14 + (h * 0.35) * R());
-        parts.push({ x, z, y: topY, w: tw, d: td, h: th, top: topY + th, neon: neon || (R() < 0.5 ? NEON[(R() * NEON.length) | 0] : null) });
-        const bt = { x0: x - tw / 2, z0: z - td / 2, x1: x + tw / 2, z1: z + td / 2, top: topY + th };
-        boxes.push(bt); addToGrid(bt, bi, bj);
-        topY += th;
-      }
-      const ah = 18 + 22 * R();
-      if (topY - y0 > maxH * 0.72 && topY - y0 + ah <= maxH) {           // antena con luz roja
-        parts.push({ x, z, y: topY, w: 1.6, d: 1.6, h: ah, top: topY + ah, neon: null, mast: true });
-        tall.push({ x, z, y: topY + ah, w, d, base: y0, topY });
-      } else if (topY - y0 > maxH * 0.48) tall.push({ x, z, w, d, base: y0, topY });
+      const w = lot * (0.62 + 0.3 * R()), d = lot * (0.62 + 0.3 * R());
+      let h = 14 + 80 * Math.pow(cc, 1.5) * R() + 26 * R();     // dentro de las manzanas, barrio bajo
+      if (R() < 0.12 * cc) h = maxH * (0.35 + 0.35 * R());       // … con algún rascacielos suelto
+      const x = lx + (lot - w) * (R() - 0.5) * 0.8, z = lz + (lot - d) * (R() - 0.5) * 0.8;
+      if (blocked(x, z, w / 2, d / 2)) continue;
+      putBuilding(x, z, w, d, Math.min(h, cap));
     }
   }
-  const bGeo = keep(new THREE.BoxGeometry(1, 1, 1)); bGeo.translate(0, 0.5, 0);
-  const bMat = keep(new THREE.MeshLambertMaterial({ color: 0xffffff }));
-  bMat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U);
-    addVaryings(sh, "attribute float aTop;\nattribute vec3 aNeon;\nvarying float vTop;\nvarying vec3 vNeon;\n", "varying float vTop;\nvarying vec3 vNeon;\n", "vTop = aTop; vNeon = aNeon;\n");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        {
-          float camD = distance(vWP, cameraPosition);
-          float side = 1.0 - step(0.5, abs(vWN.y));
-          vec2 cell = vec2((abs(vWN.x) > 0.5 ? vWP.z : vWP.x) / 7.0, vWP.y / 4.2);
-          vec2 fc = fract(cell);
-          float win = step(0.18, fc.x) * step(fc.x, 0.78) * step(0.32, fc.y) * step(fc.y, 0.82) * step(3.5, vWP.y) * step(vWP.y, vTop - 4.0);
-          float hsh = fract(sin(dot(floor(cell) + floor(vWP.xz / 97.0), vec2(12.9898, 78.233))) * 43758.5453);
-          float near = 1.0 - smoothstep(1800.0, 5000.0, camD);
-          diffuseColor.rgb *= 1.0 - 0.35 * side * win * near;
-          vec3 wc = mix(vec3(1.0, 0.72, 0.42), vec3(0.35, 0.9, 1.0), step(0.86, hsh));
-          totalEmissiveRadiance += side * win * step(0.5, hsh) * wc * (0.08 + 0.9 * uNight) * mix(0.35, 1.0, near);
-          // remate de neón: una franja en lo alto (más gruesa de lejos, para que no parpadee)
-          float th = 2.4 + camD * 0.0022;
-          float band = step(vTop - 1.0 - th, vWP.y) * step(vWP.y, vTop - 1.0);
-          totalEmissiveRadiance += band * vNeon * (0.55 + 0.9 * uNight);
-        }`);
-  };
-  const city = new THREE.InstancedMesh(bGeo, bMat, parts.length); city.name = "sg-arena-city";
-  const aTop = new Float32Array(parts.length), aNeon = new Float32Array(parts.length * 3);
-  const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-  const facades = PAL.bld.map(x => new THREE.Color(x)), mastC = new THREE.Color("#1d1b24");
-  parts.forEach((b, i) => {
-    m4.compose(p.set(b.x, b.y, b.z), q0, s.set(b.w, b.h, b.d));
-    city.setMatrixAt(i, m4); city.setColorAt(i, b.mast ? mastC : facades[(R() * facades.length) | 0]);
-    aTop[i] = b.mast ? -1e4 : b.top;
-    if (b.neon) { c.set(b.neon); aNeon[i * 3] = c.r; aNeon[i * 3 + 1] = c.g; aNeon[i * 3 + 2] = c.b; }
-  });
-  bGeo.setAttribute("aTop", new THREE.InstancedBufferAttribute(aTop, 1));
-  bGeo.setAttribute("aNeon", new THREE.InstancedBufferAttribute(aNeon, 3));
-  city.castShadow = !!shadows; city.receiveShadow = true;
-  city.computeBoundingSphere();
-  root.add(city);
-
-  // ── Luces rojas de las antenas (todas a la vez, como las de verdad) ──
-  const masts = tall.filter(t => t.y);
-  const lGeo = keep(new THREE.SphereGeometry(2.6, 8, 6)), lMat = keep(new THREE.MeshBasicMaterial({ color: 0xff2a2a, fog: true }));
-  const lights = new THREE.InstancedMesh(lGeo, lMat, Math.max(1, masts.length)); lights.count = masts.length;
-  masts.forEach((t, i) => { m4.makeTranslation(t.x, t.y + 1.5, t.z); lights.setMatrixAt(i, m4); });
-  lights.computeBoundingSphere(); root.add(lights);
-
-  // ── Carteles luminosos: en la fachada de los edificios altos, mirando hacia la torre ──
-  const posters = [], pGeo = keep(new THREE.PlaneGeometry(1, 1));
-  const spots = tall.filter(() => R() < 0.45).slice(0, 48);
-  const byKind = [[], [], [], []];
-  for (const t of spots) {
-    // la fachada que mira al centro
-    const ax = Math.abs(t.x) > Math.abs(t.z), sx = ax ? -Math.sign(t.x) : 0, sz = ax ? 0 : -Math.sign(t.z);
-    const face = ax ? t.w / 2 : t.d / 2, wide = (ax ? t.d : t.w) * 0.8, hgt = Math.min(wide * 0.5, 26);
-    const y = t.base + (t.topY - t.base) * (0.5 + 0.2 * R());
-    byKind[(R() * 4) | 0].push({ x: t.x + sx * (face + 0.6), z: t.z + sz * (face + 0.6), y, rot: Math.atan2(sx, sz), wide, hgt });
+  // Lo que cruza los cañones por arriba: pasarelas, rascacielos con un hueco para atravesarlos y galerías cubiertas
+  const crossings = [];   // { kind, x, z, y, ax }
+  {
+    const topOf = (x, z) => { let m = 0; const L = grid.get(cellKey(Math.floor(x / BLOCK), Math.floor(z / BLOCK))); if (L) for (const b of L) if (b.bot === undefined && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) m = Math.max(m, b.top); return m; };
+    const O = rng(seed * 53 + 11), list = [...canyons.values()].filter(q => q.on && q.r > 900 && q.r < 4600).sort((a, b) => a.r - b.r || a.ax - b.ax || a.k - b.k || a.sg - b.sg);
+    const over = (kind, q, off, len, y, h, sty) => {   // una pieza de lado a lado de la avenida, a off m del cruce
+      const v = q.sg * AVENUE + off, u = q.k * AVENUE, W = AVE_W * 2 + 3, x = q.ax ? v : u, z = q.ax ? u : v, w = q.ax ? len : W, d = q.ax ? W : len;
+      parts.push({ x, z, y, w, d, h, top: y + h, neon: O() < 0.5 ? 1 : 2, sty, cross: kind });
+      const b = { x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2, bot: y, top: y + h }; boxes.push(b); addToGrid(b);
+      crossings.push({ kind, x, z, y, ax: q.ax });
+    };
+    const walls = (q, off) => { const v = q.sg * AVENUE + off, u = q.k * AVENUE, e = AVE_HALF + 12; return Math.min(q.ax ? topOf(v, u - e) : topOf(u - e, v), q.ax ? topOf(v, u + e) : topOf(u + e, v)); };
+    list.forEach((q, i) => {
+      const kind = i % 5;
+      if (kind === 1) { const m = Math.min(walls(q, 440), walls(q, 470)); if (m > 190) { over("arch", q, 456, 62, 112, m - 118, O()); return; } }
+      if (kind === 3) { const m = Math.min(walls(q, 256), walls(q, 543)); if (m > 125) { over("tunnel", q, 400, 356, 100, 16, 0.99); return; } }
+      for (const off of [256, 543]) { const m = walls(q, off); if (m > 130 && O() < 0.55) over("bridge", q, off, 13, 105 + O() * Math.min(190, m - 125), 9, 0.99); }
+    });
   }
-  byKind.forEach((L, kind) => {
-    if (!L.length) return;
-    const tx = keep(posterTexture(THREE, kind)), mat = keep(new THREE.MeshBasicMaterial({ map: tx, fog: true, side: THREE.DoubleSide }));
-    const im = new THREE.InstancedMesh(pGeo, mat, L.length);
-    L.forEach((b, i) => { m4.compose(p.set(b.x, b.y, b.z), q0.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.rot), s.set(b.wide, b.hgt, 1)); im.setMatrixAt(i, m4); });
-    q0.identity();
-    im.computeBoundingSphere(); root.add(im); posters.push(im);
-  });
-
-
-  let t = 0;
-  // ── Cielo synthwave: los colores del motor, teñidos con los de la paleta (antes de aplicarlos: niebla incluida) ──
-  const sk = { zD: new THREE.Color(PAL.zenD), hD: new THREE.Color(PAL.horD), zN: new THREE.Color(PAL.zenN), hN: new THREE.Color(PAL.horN), z: new THREE.Color(), h: new THREE.Color(), sunL: new THREE.Color(PAL.sunTop).lerp(new THREE.Color(PAL.sunBot), 0.4) };
-  const sunDir = new THREE.Vector3(0.3, 0.1, -1).normalize();
-  function skyTint(SKY, dir) {
-    const n = SKY.night || 0;
-    sk.z.copy(sk.zD).lerp(sk.zN, n); sk.h.copy(sk.hD).lerp(sk.hN, n);
-    SKY.zen.lerp(sk.z, 0.8); SKY.hor.lerp(sk.h, 0.8); if (SKY.hemS) SKY.hemS.lerp(sk.z, 0.35);
-    if (SKY.sun) SKY.sun.lerp(sk.sunL, 0.45);
-    sunDir.copy(dir);
-    return { hideSun: true };   // el sol lo pone la arena: el de franjas
+  const onAvenue = (x, z, m) => [x, z].some(c => Math.abs(c - Math.round(c / AVENUE) * AVENUE) < AVE_HALF + m);
+  // Pilares de la vía del tren, y las pilonas de los puentes (cuatro por puente, a los lados de la avenida)
+  const RAIL_N = 156;
+  for (let i = 0; i < RAIL_N; i++) {
+    const a = i / RAIL_N * Math.PI * 2, x = Math.cos(a) * RAIL_R, z = Math.sin(a) * RAIL_R;
+    if (!onAvenue(x, z, 3)) parts.push({ x, z, y: -1, w: 4, d: 4, h: RAIL_Y + 1, top: RAIL_Y, neon: 0, mast: true });
   }
-  // ── Sol de franjas (como el de la portada): un disco lejano, detrás de las montañas, que sigue al sol de verdad ──
-  const sunMat = keep(new THREE.ShaderMaterial({
-    uniforms: { uTop: { value: new THREE.Color(PAL.sunTop) }, uBot: { value: new THREE.Color(PAL.sunBot) }, uOp: { value: 1 } },
-    transparent: true, depthWrite: false, fog: false,
-    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform vec3 uTop; uniform vec3 uBot; uniform float uOp; varying vec2 vUv;
-      void main() {
-        vec2 q = vUv * 2.0 - 1.0; float r = length(q); if (r > 1.0) discard;
-        float y = vUv.y;
-        if (y < 0.55) { float s = fract(y * 9.0); if (s < mix(0.55, 0.06, y / 0.55)) discard; }
-        vec3 c = mix(uBot, uTop, smoothstep(0.05, 0.95, y)) * 1.5;
-        gl_FragColor = vec4(c, smoothstep(1.0, 0.97, r) * uOp);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }));
-  const sunGeo = keep(new THREE.PlaneGeometry(1, 1));
-  const sun = new THREE.Mesh(sunGeo, sunMat); sun.frustumCulled = false; sun.renderOrder = -1; sun.name = "sg-arena-sun";
-  root.add(sun);
-  function placeSun(camera) {
-    const D = Math.min(15000, camera.far * 0.9);
-    const d = sunDir.y < -0.03 ? sunDir.clone().setY(-0.03).normalize() : sunDir;
-    sun.visible = sunDir.y > -0.22;
-    sunMat.uniforms.uOp.value = THREE.MathUtils.smoothstep(sunDir.y, -0.22, -0.02);
-    sun.position.copy(camera.position).addScaledVector(d, D);
-    sun.position.y = Math.max(sun.position.y, camera.position.y + sunDir.y * D);
-    sun.scale.setScalar(D * 0.26);
-    sun.quaternion.copy(camera.quaternion);
+  for (let k = -6; k <= 6; k++) for (const ax of [0, 1]) {
+    const lim = Math.sqrt(Math.max(0, (CITY_R - 100) ** 2 - (k * AVENUE) ** 2)); let from = null;
+    for (let v = -lim; v <= lim; v += 10) {
+      const x = ax ? k * AVENUE : v, z = ax ? v : k * AVENUE, wet = river(x, z) < RIV_W;
+      if (wet && from === null) from = v;
+      if (!wet && from !== null) {
+        bridges.push({ ax: 1 - ax, k: k * AVENUE, a: from - 8, b: v + 8 });
+        if (v - from < 420) for (const e of [from - 6, v - 4]) for (const sd of [-1, 1]) {
+          const px = ax ? k * AVENUE + sd * (AVE_HALF + 3) : e, pz = ax ? e : k * AVENUE + sd * (AVE_HALF + 3);
+          parts.push({ x: px, z: pz, y: -1, w: 6, d: 6, h: 47, top: 46, pylon: true, ax: 1 - ax, end: e < (from + v) / 2 ? 1 : -1 });
+          addToGrid({ x0: px - 3, z0: pz - 3, x1: px + 3, z1: pz + 3, top: 46 });
+        }
+        from = null;
+      }
+    }
+  }
+  // Choques del estadio (una pieza redonda) y de la noria (el disco, de canto, partido en cuadros que siguen su orientación)
+  for (const o of special.values()) {
+    if (o.kind === "stadium") addToGrid({ x0: o.x - 77, z0: o.z - 77, x1: o.x + 77, z1: o.z + 77, cx: o.x, cz: o.z, rr: 77 * 77, top: 31 });
+    else for (let u = -48; u <= 48; u += 8) { const x = o.x + u * rivC, z = o.z + u * rivS; addToGrid({ x0: x - 5, z0: z - 5, x1: x + 5, z1: z + 5, top: 60 + Math.sqrt(Math.max(0, 52 * 52 - u * u)) }); }
   }
 
-  // ── Puertas «Flow»: aros de neón sobre las avenidas principales, a baja altura. Cruzarlos da turbo y sube la racha ──
-  const GATE_N = 8, GATE_R = 36;
-  const gGeo = keep(new THREE.TorusGeometry(GATE_R, 1.8, 6, 36));
-  const gMatA = keep(new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.accA).multiplyScalar(1.6), fog: true }));
-  const gMatB = keep(new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.accB).multiplyScalar(1.4), fog: true }));
-  const gates = [], gR = rng(seed * 31 + 5);
+  // ── El aspecto: el cielo con su hora y la ciudad vestida ──
+  const sky = createSky(THREE); root.add(sky.group);
+  const look = dress(THREE, { root, keep, parts, parks, special, signs, tall, crossings, bridges, shadows, heightFn, river, riv: { c: rivC, s: rivS, o: rivO, p: rivP }, rivA, districtOf, seed, maxH, ground,
+    K: { BLOCK, AVENUE, AVE_HALF, CITY_R, PLAZA_R, RAIL_R, RAIL_Y, RAIL_W, RIV_W, RIV_A, RIV_F } });
+
+  // ── Puertas «Flow»: aros a franjas sobre las avenidas principales, a baja altura. Cruzarlos da turbo y sube la racha ──
+  const GATE_MAX = 4200;
+  const GATE_N = 11, GATE_R = 36;
+  // Aros a franjas, como los arcos de los circuitos de Karts: amarillo y blanco o turquesa y blanco
+  const gGeo = keep(new THREE.TorusGeometry(GATE_R, 2.4, 8, 48));
+  const gMat = (a, b) => { const cv = document.createElement("canvas"); cv.width = 32; cv.height = 4; const q = cv.getContext("2d"); q.fillStyle = a; q.fillRect(0, 0, 32, 4); q.fillStyle = b; q.fillRect(0, 0, 16, 4);
+    const tx = keep(new THREE.CanvasTexture(cv)); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.repeat.set(12, 1); return keep(toon(THREE, { map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.55 })); };
+  const gMatA = gMat("#ffc21a", "#fffaf0"), gMatB = gMat("#18b8c4", "#fffaf0");
+  const gates = []; let gR = rng(seed * 31 + 5);
   function gateSpot(g) {
     for (let tries = 0; tries < 40; tries++) {
-      const along = gR() < 0.5, k = Math.round((gR() * 2 - 1) * 4) * AVENUE, tt = (gR() * 2 - 1) * (CITY_R - 300);
+      const along = gR() < 0.5, k = Math.round((gR() * 2 - 1) * 5) * AVENUE, tt = (gR() * 2 - 1) * GATE_MAX;
       const x = along ? tt : k, z = along ? k : tt, r = Math.hypot(x, z);
-      if (r < 700 || r > CITY_R - 250 || Math.abs(tt) < 300) continue;
+      if (r < 700 || r > GATE_MAX || Math.abs(tt) < 300 || Math.abs(r - RAIL_R) < 130) continue;
       if (gates.some(o => o !== g && o.on && Math.hypot(o.x - x, o.z - z) < 900)) continue;
       g.x = x; g.z = z; g.y = heightFn(x, z) + 55 + gR() * 30; g.nx = along ? 1 : 0; g.nz = along ? 0 : 1;
       g.mesh.position.set(g.x, g.y, g.z); g.mesh.rotation.set(0, along ? Math.PI / 2 : 0, 0);
@@ -346,9 +267,10 @@ export function createArena(THREE, { seed = 7, maxH = 198, palette = "sunset", s
     const g = { mesh: new THREE.Mesh(gGeo, i % 2 ? gMatB : gMatA), on: true, cd: 0, x: 0, y: 0, z: 0, nx: 1, nz: 0, flash: 0 };
     g.mesh.name = "sg-flow-gate"; gates.push(g); gateSpot(g); root.add(g.mesh);
   }
-  const lastP = new THREE.Vector3(), _q = new THREE.Vector3(); let haveLast = false, gatesOn = false;
-  /** Cada fotograma con la partida en marcha: pos = la nave; onPass(gate) al cruzar una */
-  function updateGates(dt, pos, onPass) {
+  const lasts = [], _q = new THREE.Vector3(); let gatesOn = false;
+  /** Cada fotograma con la partida en marcha: pos = la nave; onPass(gate) al cruzar una. who: qué nave es (en familia, una llamada por cada una, con dt solo en la primera) */
+  function updateGates(dt, pos, onPass, who = 0) {
+    const L = lasts[who] || (lasts[who] = { p: new THREE.Vector3(), on: false }), lastP = L.p, haveLast = L.on;
     for (const g of gates) {
       if (!g.on) { if ((g.cd -= dt) <= 0) { g.on = true; gateSpot(g); g.mesh.visible = gatesOn; } continue; }
       const s = 1 + 0.06 * Math.sin(t * 3 + g.x * 0.01) + g.flash * 0.6; g.mesh.scale.setScalar(s);
@@ -360,10 +282,27 @@ export function createArena(THREE, { seed = 7, maxH = 198, palette = "sunset", s
       const lat = Math.hypot((_q.x - g.x) * g.nz, (_q.z - g.z) * g.nx, _q.y - g.y);
       if (lat < GATE_R) { g.flash = 1; onPass && onPass(g); }
     }
-    if (pos) { lastP.copy(pos); haveLast = true; }
+    if (pos) { lastP.copy(pos); L.on = true; }
   }
-  function showGates(on) { gatesOn = !!on; haveLast = false; for (const g of gates) g.mesh.visible = gatesOn && g.on; }
+  // Al empezar, las puertas donde siempre: la partida es la misma para todos
+  function resetGates() { gR = rng(seed * 31 + 5); for (const g of gates) g.on = false; for (const g of gates) { gateSpot(g); g.on = true; g.cd = g.flash = 0; g.mesh.scale.setScalar(1); } }
+  function showGates(on) { gatesOn = !!on; lasts.length = 0; for (const g of gates) g.mesh.visible = gatesOn && g.on; }
   showGates(false);
+
+  // ── Si la torre sufre, los barrios se quedan sin luz ──
+  const OFF_AT = [0, 80, 60, 40, 20];   // vida de la torre por debajo de la que se va la luz de cada barrio (el centro, nunca)
+  const life = { on: [1, 1, 1, 1, 1], want: [1, 1, 1, 1, 1], flick: [0, 0, 0, 0, 0] };
+  /** min: minutos de partida, con decimales (mueve la hora) · hp: vida de la torre (0–100) */
+  function cityLife(dt, min, hp) {
+    sky.set(min);
+    for (let i = 0; i < 5; i++) {
+      const w = i && hp < OFF_AT[i] ? 0.05 : 1;
+      if (w !== life.want[i]) { life.want[i] = w; life.flick[i] = 1.6; }
+      if (life.flick[i] > 0) { life.flick[i] -= dt; life.on[i] = life.flick[i] <= 0 ? w : Math.sin(t * 47 + i) + Math.sin(t * 31) > 0.2 ? 1 : 0.05; }   // parpadea antes de irse o de volver
+    }
+    look.power(life.on);
+  }
+  function resetLife() { life.on.fill(1); life.want.fill(1); life.flick.fill(0); sky.set(0); look.power(life.on); resetGates(); }
 
   // ── Lo que pregunta el motor ──
   function groundAt(X, Z) {
@@ -375,18 +314,41 @@ export function createArena(THREE, { seed = 7, maxH = 198, palette = "sunset", s
     return u + v < 1 ? a + (b - a) * u + (cc - a) * v : d + (cc - d) * (1 - u) + (b - d) * (1 - v);
   }
   function buildingAt(X, Y, Z) {
-    const L = grid.get(Math.floor(X / BLOCK) + "," + Math.floor(Z / BLOCK)); if (!L) return null;
+    const dr = Math.abs(Math.hypot(X, Z) - RAIL_R);
+    if (dr < RAIL_W + 1 && Y < RAIL_Y + 4 && (Y > RAIL_Y - 3 || Y < -1e8)) return RAIL_Y + 4;      // la vía: se puede pasar por debajo
+    const L = grid.get(cellKey(Math.floor(X / BLOCK), Math.floor(Z / BLOCK))); if (!L) return null;
     let top = null;
-    for (const b of L) if (X >= b.x0 && X <= b.x1 && Z >= b.z0 && Z <= b.z1 && Y <= b.top) top = Math.max(top ?? -Infinity, b.top);
+    for (const b of L) if (inBox(b, X, Y, Z)) top = Math.max(top ?? -Infinity, b.top);
     return top;
   }
+  // ¿Dentro de esta caja? bot: las que están en el aire (pasarelas): se pasa por debajo. Y < −1e8: solo se pregunta por el tejado
+  function inBox(b, X, Y, Z) {
+    return X >= b.x0 && X <= b.x1 && Z >= b.z0 && Z <= b.z1 && Y <= b.top && (b.bot === undefined || Y >= b.bot || Y < -1e8)
+      && (!b.rr || (X - b.cx) ** 2 + (Z - b.cz) ** 2 <= b.rr);
+  }
+  /** Por qué cara se ha entrado en el edificio de este punto: { x, y, z (normal hacia fuera), pen (metros hasta salir), all (todas las caras, de la más cercana a la más lejana) } o null */
+  function wallAt(X, Y, Z) {
+    const face = c => ({ x: c[0][0], y: c[0][1], z: c[0][2], pen: c[0][3], all: c });
+    if (Math.abs(Math.hypot(X, Z) - RAIL_R) < RAIL_W + 1 && Y < RAIL_Y + 4 && Y > RAIL_Y - 3) return face([Y > RAIL_Y + 0.5 ? [0, 1, 0, RAIL_Y + 4 - Y] : [0, -1, 0, Y - RAIL_Y + 3]]);
+    const L = grid.get(cellKey(Math.floor(X / BLOCK), Math.floor(Z / BLOCK))); if (!L) return null;
+    let out = null;
+    for (const b of L) if (inBox(b, X, Y, Z)) {
+      const c = [];
+      if (b.rr) { const r = Math.hypot(X - b.cx, Z - b.cz) || 1; c.push([(X - b.cx) / r, 0, (Z - b.cz) / r, Math.sqrt(b.rr) - r]); }
+      else c.push([-1, 0, 0, X - b.x0], [1, 0, 0, b.x1 - X], [0, 0, -1, Z - b.z0], [0, 0, 1, b.z1 - Z]);
+      c.push([0, 1, 0, b.top - Y]); if (b.bot !== undefined) c.push([0, -1, 0, Y - b.bot]);
+      c.sort((p, q) => p[3] - q[3]);
+      if (!out || c[0][3] > out.pen) out = face(c);
+    }
+    return out;
+  }
+  const one = [null];
   return {
-    root, groundAt, buildingAt, count: parts.length, palette: PAL, skyTint, updateGates, showGates,
-    update(night, dt = 0, camera = null) {
-      U.uNight.value = night || 0; t += dt; U.uTime.value = t % 3600;
-      lights.visible = (t % 1.6) < 0.5;   // parpadeo de las antenas
-      if (camera) placeSun(camera);
-    },
-    dispose() { root.removeFromParent(); for (const x of disposables) x.dispose(); city.dispose(); lights.dispose(); for (const im of posters) im.dispose(); },
+    root, groundAt, buildingAt, wallAt, crossings, AVENUE, AVE_HALF, count: parts.length, look: look.count, cityLife, resetLife, updateGates, showGates, sky,
+    /** Los colores y la luz de la hora, en el cielo del motor (HOOK.sky) */
+    skyTint: (SKY, atm) => sky.tint(SKY, atm),
+    /** cams: la cámara, o la lista de las de la pantalla partida (el detalle de cerca se pone alrededor de cada una) */
+    update(dt = 0, cams = null) { t += dt; if (!cams) return; if (!Array.isArray(cams)) { one[0] = cams; cams = one; } look.update(dt, sky.D, cams); },
+    dispose() { root.removeFromParent(); for (const x of disposables) x.dispose(); look.dispose(); sky.dispose(); },
   };
 }

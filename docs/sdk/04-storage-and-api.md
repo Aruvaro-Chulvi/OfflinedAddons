@@ -62,20 +62,29 @@ Up to 200 MB per file. Tell the user where it went, for example «Saved to Expor
 
 ## Calling Offlined
 
-Your panel shares its origin with Offlined's server, so it can call Offlined's own `/api/…` endpoints with a
-plain `fetch()`:
+Your panel can call some of Offlined's own `/api/…` endpoints with a plain `fetch()`:
 
 ```js
 const status = await fetch("/api/status").then((r) => r.json());
 ```
 
+From Offlined 5.0, these are the ones an addon can use. Any other answers `403`:
+
+| Endpoint | |
+|---|---|
+| `GET /api/status`, `GET /api/parental/status` | Whether Offlined is ready; whether parental control is on. |
+| `GET /api/users/session`, `GET /api/user/avatar`, `GET /api/prefs` | Who is playing: the profile's name, colour and picture, language and theme. Nothing else. |
+| `GET /api/wiki`, `GET /api/wikivoyage`, `GET /proxy/wiki/…` | The installed Wikipedia and its sister wikis. |
+| `/api/addons/<id>/storage` | Your own data (above). |
+| `POST /api/exports/save-file` | A file for the user (above). |
+| With a [permission](02-manifest.md#permissions) | Contacts, files or game rooms. |
+
 Read this before relying on it:
 
 - These are **Offlined's internal endpoints, not a versioned public API.** They can change between versions. Set
   `min_offlined`, prefer read-only calls, and test your addon with each new Offlined.
-- **Everything you call is reviewed.** The automatic check lists every endpoint with personal data your addon
-  uses (mail, contacts, calendar, the Safe, photos, chats…), and the maintainer checks that your addon really needs
-  it. Say why in your README.
+- **Everything you call is reviewed.** The automatic check compares it with the permissions you declare, and the
+  maintainer checks that your addon really needs them. Say why in your README.
 - Endpoints that download from the internet are blocked by Offlined's parental control and by its «total
   offline mode»; your addon must cope with that.
 

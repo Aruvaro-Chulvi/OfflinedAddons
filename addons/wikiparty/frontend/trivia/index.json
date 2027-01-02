@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "cats": {
+  "space": {
+   "n": 301,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "art": {
+   "n": 316,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "geo": {
+   "n": 305,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "health": {
+   "n": 301,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "history": {
+   "n": 340,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "life": {
+   "n": 306,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "peoples": {
+   "n": 313,
+   "langs": [
+    "es",
+    "en"
+   ]
+  },
+  "science": {
+   "n": 305,
+   "langs": [
+    "es",
+    "en"
+   ]
+  }
+ }
+}

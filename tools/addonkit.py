@@ -52,8 +52,8 @@ SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 RESERVED_IDS = {"music-player", "learn-geo", "learn-astro", "pomodoro", "offlined", "addons", "sdk", "test", "example", "hello-world", "my-addon"}
 
 REQUIRED = ("id", "name", "version", "author", "description", "icon", "license", "min_offlined")
-OPTIONAL = ("category", "permissions", "name_i18n", "description_i18n", "homepage", "image", "author_url", "enabled")
-FORBIDDEN = ("_dir", "signed", "_has_panel", "_has_image")
+OPTIONAL = ("category", "permissions", "name_i18n", "description_i18n", "menu_description", "menu_description_i18n", "homepage", "image", "author_url", "enabled")
+FORBIDDEN = ("_dir", "signed", "_has_panel", "_has_image", "_needs_app")
 
 # What a package may contain. Anything else (programs, scripts for the system,
 # archives) is refused: an addon is a web page that runs inside Offlined.
@@ -78,14 +78,24 @@ def semver(v: str) -> Tuple[int, int, int]:
     return tuple(int(x) for x in m.groups())  # type: ignore[return-value]
 
 
+def retired_ids() -> set:
+    """Addons kept in the repository but no longer published (tools/retired.json: {id: reason})."""
+    try:
+        return set(json.loads((ROOT / "tools" / "retired.json").read_text("utf-8")))
+    except FileNotFoundError:
+        return set()
+
+
 def addon_dirs(only: Optional[Iterable[str]] = None) -> List[Path]:
     if not ADDONS_DIR.is_dir():
         return []
     dirs = sorted(d for d in ADDONS_DIR.iterdir() if d.is_dir() and not d.name.startswith("."))
     if only:
         wanted = {Path(x).name for x in only}
-        dirs = [d for d in dirs if d.name in wanted]
-    return dirs
+        return [d for d in dirs if d.name in wanted]
+    gone = retired_ids()
+    # A «.parked» file in its folder: unfinished work that must not be published yet
+    return [d for d in dirs if d.name not in gone and not (d / ".parked").exists()]
 
 
 def load_manifest(d: Path) -> dict:

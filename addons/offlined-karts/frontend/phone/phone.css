@@ -1,0 +1,76 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #1c1d1f; color: #ececea; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+[hidden] { display: none !important; }
+.ph-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+.ph-box { width: min(420px, 92vw); text-align: center; padding: 18px; overflow-y: auto; max-height: 100%; }
+.ph-logo { font-size: 48px; }
+h1 { margin: 4px 0 16px; font-size: 26px; }
+h2 { margin: 8px 0; font-size: 26px; }
+.ph-lbl { display: block; text-align: left; font-size: 13px; color: #a2a5a9; margin: 12px 0 4px; }
+.ph-in { width: 100%; font: inherit; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid #3a3c40; background: #26282b; color: #fff; }
+.ph-code { text-transform: uppercase; letter-spacing: 8px; text-align: center; font-size: 26px; font-weight: 700; }
+.ph-btn { margin-top: 16px; width: 100%; font: inherit; font-size: 19px; font-weight: 700; padding: 14px; border: 0; border-radius: 12px; background: #3e4045; color: #fff; }
+.ph-main { background: #d7d8d6; color: #1c1d1f; }
+.ph-err { color: #f0a35a; }
+.ph-profiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+.ph-prof { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 22px; background: #26282b; border: 2px solid transparent; color: #fff; font: inherit; }
+.ph-prof.on { border-color: #fff; }
+.ph-prof i { width: 30px; height: 30px; border-radius: 50%; display: block; background-size: cover; background-position: center; }
+.ph-dot { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; flex: none; }
+.ph-sub { color: #a2a5a9; }
+.ph-small { font-size: 12px; line-height: 1.3; }
+.ph-opt { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 12px 0; font-size: 17px; }
+.ph-opt input { width: 24px; height: 24px; }
+
+/* Siempre apaisado. Si el móvil está en vertical (o tiene bloqueada la rotación), html.rot gira 90° estas pantallas;
+   --w y --h son su ancho y alto ya apaisados (los pone phone.js) y --st/--sr/--sb/--sl, los márgenes seguros */
+html { --st: env(safe-area-inset-top); --sr: env(safe-area-inset-right); --sb: env(safe-area-inset-bottom); --sl: env(safe-area-inset-left); }
+html.rot { --st: env(safe-area-inset-right); --sr: env(safe-area-inset-bottom); --sb: env(safe-area-inset-left); --sl: env(safe-area-inset-top); }
+.land { position: fixed; inset: auto; left: 0; top: 0; width: var(--w); height: var(--h); padding: var(--st) var(--sr) var(--sb) var(--sl); }
+.rot .land { left: 100%; transform-origin: 0 0; transform: rotate(90deg); }
+#bg { padding: 0; }
+.land .ph-box { width: min(760px, 96%); padding: 8px; } .land .ph-sub { color: #e6e4ea; margin: 6px 0; } .land .ph-opt { justify-content: flex-start; text-align: start; margin: 8px 0; font-size: 15px; line-height: 1.2; } .land .ph-opt input { flex: none; }
+.ph-cols { display: grid; grid-template-columns: 5fr 9fr; gap: 0 16px; align-items: center; } .ph-cols > p { grid-column: 1 / -1; }
+.ph-me { display: flex; align-items: center; gap: 10px; } .ph-me h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* El mando. --u = 1 % del alto; --r = recorrido del volante. No cambia de lado con el idioma: el dedo no lee */
+.ph-drive { display: block; overflow: hidden; }
+.ph-top { position: absolute; left: calc(var(--sl) + 14px); right: calc(var(--sr) + 10px); top: calc(var(--st) + 6px); height: 40px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+.ph-top b { font-size: 34px; font-style: italic; font-weight: 900; line-height: 1; } .ph-top span { font-size: 18px; font-weight: 700; color: #e6e4ea; }
+#dMsg { position: absolute; left: 50%; top: calc(var(--st) + 52px); transform: translateX(-50%); max-width: 46%; text-align: center; font-size: 24px; font-weight: 900; font-style: italic; line-height: 1.15; color: #ffd23a; pointer-events: none; }
+/* Volante: toda la mitad izquierda vale; el carril se va a donde se apoya el pulgar */
+.ph-steer { position: absolute; left: 0; top: 0; width: 48%; height: 100%; }
+#rail { --k: calc(var(--u) * 21); position: absolute; left: calc(var(--sl) + var(--u) * 7); bottom: calc(var(--sb) + var(--u) * 14); width: calc(var(--r) * 2 + var(--k)); height: var(--k); border-radius: var(--k); border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: calc(var(--u) * 6); color: rgba(255,255,255,.45); pointer-events: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: calc(var(--k) - 8px); height: calc(var(--k) - 8px); margin: calc(var(--k) / -2 + 4px) 0 0 calc(var(--k) / -2 + 4px); border-radius: 50%; background: var(--me, #d94a3a); border: 3px solid #fff; opacity: .45; }
+.ph-steer.on #rail { border-color: rgba(255,255,255,.65); background: rgba(255,255,255,.12); } .ph-steer.on #knob { opacity: .9; }
+/* Pedales redondos bajo el pulgar derecho: --x y --y = centro desde la esquina, --d = diámetro */
+.ph-pads button { position: absolute; width: calc(var(--u) * var(--d)); height: calc(var(--u) * var(--d)); right: calc(var(--sr) + var(--u) * (var(--x) - var(--d) / 2)); bottom: calc(var(--sb) + var(--u) * (var(--y) - var(--d) / 2)); border-radius: 50%; padding: 0; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; color: rgba(255,255,255,.88); background: rgba(var(--k), .16); border: 2px solid rgba(var(--k), .65); }
+.ph-pads svg { width: 38%; height: 38%; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } .ph-pads span { font-weight: 800; white-space: nowrap; font-size: calc(var(--u) * 4.2); pointer-events: none; }
+#bGas { --x: 25; --y: 25; --d: 38; --k: 120,230,140; } #bBrake { --x: 63; --y: 21; --d: 31; --k: 255,110,90; } .ph-drive.auto #bBrake { --x: 27; --y: 26; --d: 42; }
+.ph-pads button.on { background: rgba(var(--k), .7); border-color: #fff; color: #fff; }
+.ph-count { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 140px; font-weight: 900; font-style: italic; background: rgba(0,0,0,0.35); pointer-events: none; }
+.ph-big { font-size: 72px; font-weight: 900; }
+/* «Tu kart»: vista previa y opciones */
+.ph-kart { width: 100%; background: rgba(34,30,44,.88); border-radius: 16px; padding: 8px 12px; text-align: start; }
+.ph-kart h3 { margin: 0; font-size: 17px; float: inline-start; }
+#kPrev { display: block; height: 76px; width: auto; margin: 0 auto; }
+.ph-krow { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+.ph-krow > span { width: 78px; flex: none; font-size: 13px; line-height: 1.15; color: #d3d0da; overflow-wrap: anywhere; }
+.ph-sw { display: flex; flex-wrap: wrap; gap: 5px; }
+.ph-sw button { width: 27px; height: 27px; color: #fff; border-radius: 50%; border: 3px solid #4a4d55; padding: 0; cursor: pointer; }
+.ph-sw button.on { border-color: #ffffff; }
+.ph-stk button { background: #3a3d44; font-size: 16px; line-height: 1; border-radius: 10px; }
+.ph-num { display: flex; align-items: center; gap: 12px; }
+.ph-num button { width: 40px; height: 32px; border-radius: 10px; border: 0; background: #3e4045; color: #fff; font-size: 22px; font-weight: 800; }
+.ph-num b { font-size: 24px; min-width: 2ch; text-align: center; }
+
+/* el color de la pantalla según el puesto (oro, plata, bronce), sobre el fondo */
+body.p1 .ph-drive { background: linear-gradient(rgba(255,200,50,.38), transparent 55%); }
+body.p2 .ph-drive { background: linear-gradient(rgba(205,220,235,.34), transparent 55%); }
+body.p3 .ph-drive { background: linear-gradient(rgba(215,125,60,.38), transparent 55%); }
+.ph-medal { font-size: 26px; font-weight: 800; margin: 4px 0 10px; }
+.ph-vote { font: inherit; font-size: 22px; font-weight: 800; padding: 16px 28px; border-radius: 16px; border: 0; background: #e8e8e8; color: #1d1f22; }
+.ph-vote.on { background: #3aa35b; color: #fff; }
+
+/* el botón de la cámara (arriba, pequeño, para no tocarlo sin querer) */
+.ph-cam { margin-left: auto; pointer-events: auto; font: inherit; font-size: 16px; font-weight: 800; padding: 6px 12px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.16); color: #fff; }

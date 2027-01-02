@@ -1,0 +1,49 @@
+{
+  "id": "wikiparty",
+  "name": "Edu Games Wiki Party",
+  "version": "0.24.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "A family quiz for the living room: the TV or computer shows the board and up to 8 phones are the buttons, without internet. Or play alone against Michael Knowledge.",
+  "icon": "🎉",
+  "license": "MIT",
+  "category": "games",
+  "min_offlined": "5.0.0",
+  "permissions": ["rooms"],
+  "name_i18n": {
+    "en": "Edu Games Wiki Party",
+    "es": "Edu Games Wiki Party",
+    "fr": "Edu Games Wiki Party",
+    "pt": "Edu Games Wiki Party",
+    "it": "Edu Games Wiki Party",
+    "de": "Edu Games Wiki Party",
+    "zh": "Edu Games Wiki Party",
+    "hi": "Edu Games Wiki Party",
+    "ar": "Edu Games Wiki Party",
+    "ru": "Edu Games Wiki Party"
+  },
+  "description_i18n": {
+    "en": "A family quiz for the living room: the TV or computer shows the board and up to 8 phones are the buttons, without internet. Or play alone against Michael Knowledge.",
+    "es": "Un concurso familiar para el salón: la tele o el ordenador muestra el tablero y hasta 8 móviles son los pulsadores, sin internet. O juega solo contra Michael Knowledge.",
+    "fr": "Un quiz familial pour le salon : la télé ou l'ordinateur affiche le plateau et jusqu'à 8 téléphones servent de buzzers, sans internet. Ou seul contre Michael Knowledge.",
+    "pt": "Um concurso familiar para a sala: a TV ou o computador mostra o tabuleiro e até 8 telemóveis são os botões, sem internet. Ou jogue a solo contra Michael Knowledge.",
+    "it": "Un quiz di famiglia per il salotto: la TV o il computer mostra il tabellone e fino a 8 telefoni fanno da pulsanti, senza internet. O da soli contro Michael Knowledge.",
+    "de": "Ein Familienquiz fürs Wohnzimmer: Fernseher oder Computer zeigt das Spielbrett, bis zu 8 Handys sind die Buzzer, ohne Internet. Oder allein gegen Michael Knowledge.",
+    "zh": "客厅里的家庭问答：电视或电脑显示棋盘，最多 8 部手机作为抢答器，无需互联网。也可以单人对战 Michael Knowledge。",
+    "hi": "बैठक के लिए पारिवारिक क्विज़: टीवी या कंप्यूटर बोर्ड दिखाता है और 8 तक फ़ोन बटन बनते हैं, बिना इंटरनेट के। या अकेले Michael Knowledge के ख़िलाफ़ खेलें।",
+    "ar": "مسابقة عائلية لغرفة المعيشة: يعرض التلفاز أو الحاسوب اللوحة، وتصبح حتى 8 هواتف أزرارًا للإجابة، من دون إنترنت. أو العب منفردًا ضد Michael Knowledge.",
+    "ru": "Семейная викторина для гостиной: телевизор или компьютер показывает поле, а до 8 телефонов служат кнопками, без интернета. Или играйте одни против Michael Knowledge."
+  },
+  "menu_description": "Family quiz with your phones",
+  "menu_description_i18n": {
+    "en": "Family quiz with your phones",
+    "es": "Concurso familiar con los móviles",
+    "fr": "Quiz en famille avec les mobiles",
+    "pt": "Concurso em família com telemóveis",
+    "it": "Quiz in famiglia con i telefoni",
+    "de": "Familienquiz mit den Handys",
+    "zh": "用手机玩的家庭问答",
+    "hi": "फ़ोन से परिवार का क्विज़",
+    "ar": "مسابقة عائلية بالهواتف",
+    "ru": "Семейная викторина на телефонах"
+  }
+}

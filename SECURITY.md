@@ -2,7 +2,7 @@
 
 *Español abajo.*
 
-Addons run inside Offlined with the same access as the app, so security reports matter a lot to us.
+From Offlined 5.0 addons run isolated from the app; before, they had its same access. Security reports matter a lot to us.
 
 ## Reporting
 
@@ -29,7 +29,7 @@ supported.
 
 ## Español
 
-Los addons funcionan dentro de Offlined con el mismo acceso que la propia app: los avisos de seguridad nos
+Desde Offlined 5.0 los addons funcionan aislados de la app; antes tenían su mismo acceso. Los avisos de seguridad nos
 importan mucho. **No abras una issue pública**: avisa en privado desde
 [**Security → Report a vulnerability**](https://github.com/Aruvaro-Chulvi/OfflinedAddons/security/advisories/new),
 con el addon y su versión, qué podría hacer alguien con el fallo y cómo reproducirlo. Si se confirma, el addon se

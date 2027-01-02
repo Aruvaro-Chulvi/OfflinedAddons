@@ -1,0 +1,65 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root { --me: #d94a3a; --yel: #ffd23a; --pan: #221b2f; --soft: #352c46; --muted: #cfc8dc; }
+html, body { margin: 0; height: 100%; background: #17121f; color: #fff; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: #fff; border: 0; }
+.sc { position: fixed; inset: 0; display: flex; justify-content: center; align-items: safe center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow-y: auto; touch-action: pan-y; }
+.box { width: min(440px, 92vw); padding: 18px 0; text-align: center; }
+h1 { margin: 0 0 14px; font-size: 34px; font-weight: 900; line-height: 1; font-style: italic; } h1 b { color: var(--yel); } h1 small { display: block; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--yel); font-style: normal; margin-bottom: 6px; }
+h2 { margin: 0 0 6px; font-size: 28px; border-bottom: 6px solid var(--me); display: inline-block; padding: 0 12px 4px; }
+label { display: block; text-align: start; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+input:not([type=checkbox]) { width: 100%; font: inherit; font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid #55496b; background: var(--pan); color: #fff; user-select: text; -webkit-user-select: text; }
+.code { text-transform: uppercase; letter-spacing: 8px; text-align: center; font-size: 26px !important; font-weight: 800; }
+.btn { width: 100%; margin-top: 16px; padding: 15px; font-size: 20px; font-weight: 800; border-radius: 12px; background: var(--soft); } .btn.main { background: #d7d8d6; color: #1c1d1f; } .btn.on { background: var(--soft); color: #fff; }
+.err { color: #ffc27a; }
+#profiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+#profiles button { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 22px; background: var(--pan); border: 2px solid transparent; } #profiles button.on { border-color: var(--yel); }
+#profiles i { width: 30px; height: 30px; border-radius: 50%; background-size: cover; background-position: center; }
+#waitTx { color: var(--muted); } #how { text-align: start; background: var(--pan); border-radius: 12px; padding: 12px 16px; margin: 10px 0; list-style: none; } #how li { margin: 6px 0; } #how b { color: var(--yel); }
+.opt { display: flex; align-items: center; gap: 12px; font-size: 17px; color: #fff; } .opt input { width: 26px; height: 26px; accent-color: var(--yel); flex: none; }
+#endBig { font-size: 74px; font-weight: 900; font-style: italic; color: var(--yel); line-height: 1.1; } #endTx { font-size: 18px; color: var(--muted); } #endRec { display: inline-block; background: var(--yel); color: #1d1628; font-weight: 900; padding: 6px 16px; margin: 6px 0; }
+
+/* Siempre apaisado. Si el móvil está en vertical (o tiene bloqueada la rotación), html.rot gira 90° estas pantallas;
+   --w y --h son su ancho y alto ya apaisados, y --st/--sr/--sb/--sl los márgenes seguros (los pone phone.js) */
+html { --st: env(safe-area-inset-top); --sr: env(safe-area-inset-right); --sb: env(safe-area-inset-bottom); --sl: env(safe-area-inset-left); }
+html.rot { --st: env(safe-area-inset-right); --sr: env(safe-area-inset-bottom); --sb: env(safe-area-inset-left); --sl: env(safe-area-inset-top); }
+.land { position: fixed; inset: auto; left: 0; top: 0; width: var(--w); height: var(--h); padding: var(--st) var(--sr) var(--sb) var(--sl); touch-action: pan-x pan-y; }
+.rot .land { left: 100%; transform-origin: 0 0; transform: rotate(90deg); }
+#bg { padding: 0; }
+.land .box { width: min(560px, 92%); padding: 8px 0; } .land #how { margin: 6px 0; padding: 8px 16px; background: rgba(34,27,47,.85); } .land #how li { margin: 3px 0; } .land #waitTx { margin: 6px 0; } .land #waitTx, .land #endTx { color: #fff; } .land .opt { margin: 8px 0 0; } .land .btn { max-width: 440px; }
+
+/* El mando. La palanca y los botones no cambian de lado con el idioma: el dedo no lee. --u = 1 % del alto */
+.fly { display: block; direction: ltr; overflow: hidden; touch-action: none; }
+.top { position: absolute; left: calc(var(--sl) + 14px); right: calc(var(--sr) + 10px); top: calc(var(--st) + 6px); height: 34px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.bars { flex: 0 0 calc(var(--u) * 30); display: grid; gap: 4px; } .bars i, #gT { height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--v, 100%), rgba(255,255,255,.2) 0); } #gS { --c: #5ab8ff; } #gH, #gT { --c: #7ee08a; } #gH.low, #gT.low { --c: #ff5040; }
+#dKills { white-space: nowrap; font-size: 14px; } #dPerks { font-size: 14px; white-space: nowrap; overflow: hidden; min-width: 0; }
+.tw { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; } .tw svg { width: 22px; height: 22px; } #gT { width: calc(var(--u) * 22); } #dTime { min-width: 42px; font-variant-numeric: tabular-nums; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#bCam { pointer-events: auto; touch-action: none; width: 46px; height: 34px; padding: 0; border-radius: 10px; background: rgba(255,255,255,.1); flex: none; } #bCam svg { width: 22px; height: 22px; display: block; margin: auto; } #bCam.on { background: rgba(255,255,255,.4); }
+.mid { position: absolute; left: 50%; top: calc(var(--st) + 48px); transform: translateX(-50%); z-index: 3; display: grid; justify-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: 46%; text-align: center; } #dMsg { font-weight: 800; color: #ffc27a; line-height: 1.2; }
+#bPerk { pointer-events: auto; background: var(--yel); color: #1d1628; font-weight: 900; padding: 10px 18px; border-radius: 12px; animation: pulse 1s infinite alternate; } @keyframes pulse { to { filter: brightness(1.25); } }
+
+/* Palanca: toda la mitad izquierda vale; el aro se va a donde se apoya el pulgar */
+#stick { position: absolute; left: 0; top: 0; width: 46%; height: 100%; touch-action: none; }
+#ring { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); left: calc(var(--sl) + var(--u) * 12); bottom: calc(var(--sb) + var(--u) * 12); border-radius: 50%; border: 2px solid rgba(255,255,255,.28); background: rgba(255,255,255,.05); pointer-events: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: var(--me); border: 3px solid #fff; opacity: .4; }
+#stick.on #ring { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.1); } #stick.on #knob { opacity: .9; }
+
+/* Botones redondos en arco alrededor del pulgar derecho: --x y --y = centro desde la esquina, --d = diámetro */
+.pads button { position: absolute; width: calc(var(--u) * var(--d)); height: calc(var(--u) * var(--d)); right: calc(var(--sr) + var(--u) * (var(--x) - var(--d) / 2)); bottom: calc(var(--sb) + var(--u) * (var(--y) - var(--d) / 2)); border-radius: 50%; padding: 0; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; color: rgba(255,255,255,.85); background: rgba(var(--k), .16); border: 2px solid rgba(var(--k), .6); }
+.pads svg { width: 38%; height: 38%; flex: none; pointer-events: none; } .pads span, .pads em { font-style: normal; font-weight: 800; white-space: nowrap; pointer-events: none; } .pads span { font-size: calc(var(--u) * 3.1); } .pads em { color: var(--yel); font-size: calc(var(--u) * 3.9); } .pads em:empty { display: none; }
+#bGun { --x: 21; --y: 21; --d: 33; --k: 255,110,90; } #bSec { --x: 52; --y: 18; --d: 25; --k: 255,200,80; }
+#bBoost { --x: 14; --y: 51; --d: 22; --k: 120,230,140; } #bBrake { --x: 14; --y: 75; --d: 20; --k: 220,215,235; }
+#bFlare { --x: 43; --y: 45; --d: 21; --k: 255,225,140; } #bLock { --x: 38; --y: 69; --d: 19; --k: 220,215,235; }
+.pads button.on { background: rgba(var(--k), .7); border-color: #fff; color: #fff; } .pads button.empty { opacity: .4; } #bGun.hot { --k: 150,140,165; }
+#bFlare.alert { color: #1d1628; background: var(--yel); border-color: #fff; animation: alert .7s infinite alternate; } #bFlare.alert em { color: #1d1628; } @keyframes alert { to { opacity: .45; } }
+.fly.down .pads, .fly.down #stick { opacity: .4; }
+
+/* Las ventajas, sobre los botones: la palanca queda libre para seguir volando mientras se elige */
+.fly.pick .mid { left: auto; right: calc(var(--sr) + 52% + 20px); transform: none; }
+#perks { position: absolute; right: calc(var(--sr) + 10px); top: calc(var(--st) + 46px); bottom: calc(var(--sb) + 8px); width: 52%; z-index: 4; display: grid; gap: 8px; } #perks button { display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: center; align-content: center; text-align: start; padding: 6px 14px; border-radius: 14px; background: #2b2339; border: 2px solid var(--yel); min-height: 0; overflow: hidden; }
+#perks i { font-style: normal; font-size: 22px; } #perks b { font-size: 16px; } #perks small { color: var(--yel); } #perks span { grid-column: 1 / -1; font-size: 13px; line-height: 1.25; color: var(--muted); }
+/* v2.1: la energía del turbo, en el aro de su botón; y las menciones del final */
+#bBoost::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#7ff0ff var(--e, 0%), rgba(255,255,255,.14) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); pointer-events: none; }
+#bBoost.full { color: #fff; border-color: #7ff0ff; }
+#endAw { white-space: pre-line; font-size: 18px; font-weight: 700; color: var(--yel); margin: 8px 0 0; }

@@ -21,6 +21,8 @@ answers these questions is approved much faster.
 
 - **Requests.** Every `fetch()`/`XMLHttpRequest`: where, why, what it sends. The check lists the endpoints with
   personal data (🔎). Each one must be needed for what the addon visibly does.
+- **Permissions.** `permissions` asks only for what the addon really uses (`contacts`, `files`, `rooms`), and the README says
+  why. Offlined blocks anything undeclared, and always the Safe, mail, chats and settings.
 - **Writes and deletions.** Nothing changes or deletes the user's data unless the user asked for it in the addon.
 - **Nothing hidden.** No obfuscated or minified own code, no long encoded strings, no `eval`/`new Function` on
   data, no code fetched and run at runtime, no `window.parent` tricks.

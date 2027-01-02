@@ -69,6 +69,8 @@ one: try it with the addon (install, sign in on a TV or phone, folders, PIN, *Re
 
 ## Official addons
 
+`tools/retired.json` lists addons whose code stays here but which are no longer published (for example, because Offlined now includes them): `publish.py` leaves them out and notes them as «Withdrawn».
+
 `tools/official.json` lists the addons made by Offlined; the catalogue marks them «Official». The office apps
 (spreadsheet, notes, whiteboard, audio-notes) are built into Offlined 4 and were withdrawn from the catalogue on
 27 November 2026; their last addon versions are in the git history (for example, tag `addons-2026-12-03d`).

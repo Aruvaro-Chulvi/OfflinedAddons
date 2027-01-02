@@ -61,20 +61,29 @@ Hasta 200 MB por archivo. Dile al usuario dónde ha ido, por ejemplo «Guardado 
 
 ## Llamar a Offlined
 
-Tu panel comparte origen con el servidor de Offlined, así que puede llamar a los endpoints `/api/…` de Offlined con un
-simple `fetch()`:
+Tu panel puede llamar a algunos de los endpoints `/api/…` de Offlined con un simple `fetch()`:
 
 ```js
 const status = await fetch("/api/status").then((r) => r.json());
 ```
 
+Desde Offlined 5.0, estos son los que puede usar un addon. Cualquier otro responde `403`:
+
+| Endpoint | |
+|---|---|
+| `GET /api/status`, `GET /api/parental/status` | Si Offlined está listo; si el control parental está puesto. |
+| `GET /api/users/session`, `GET /api/user/avatar`, `GET /api/prefs` | Quién juega: nombre, color y foto del perfil, idioma y tema. Nada más. |
+| `GET /api/wiki`, `GET /api/wikivoyage`, `GET /proxy/wiki/…` | La Wikipedia instalada y sus wikis hermanas. |
+| `/api/addons/<id>/storage` | Tus propios datos (arriba). |
+| `POST /api/exports/save-file` | Un archivo para el usuario (arriba). |
+| Con un [permiso](02-manifest.md#permisos) | Contactos, archivos o salas de juego. |
+
 Lee esto antes de fiarte de ello:
 
 - Son **endpoints internos de Offlined, no una API pública con versiones.** Pueden cambiar entre versiones. Define
   `min_offlined`, prefiere las llamadas de solo lectura y prueba tu addon con cada nuevo Offlined.
-- **Todo lo que llames se revisa.** La comprobación automática lista cada endpoint con datos personales que use tu addon
-  (correo, contactos, calendario, la Caja fuerte, fotos, chats…), y el mantenedor comprueba que tu addon realmente lo
-  necesita. Explica el porqué en tu README.
+- **Todo lo que llames se revisa.** La comprobación automática lo compara con los permisos que declaras, y el
+  mantenedor comprueba que tu addon realmente los necesita. Explica el porqué en tu README.
 - Los endpoints que descargan de internet los bloquean el control parental de Offlined y su «modo sin conexión
   total»; tu addon debe saber manejarlo.
 

@@ -16,5 +16,7 @@
   "description_i18n": {
     "en": "A tiny example addon: a counter that remembers its value and follows Offlined's theme and language.",
     "es": "Un addon de ejemplo: un contador que recuerda su valor y sigue el tema y el idioma de Offlined."
-  }
+  },
+  "menu_description": "A counter that remembers",
+  "menu_description_i18n": { "en": "A counter that remembers", "es": "Un contador que se acuerda" }
 }

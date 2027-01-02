@@ -1,0 +1,49 @@
+{
+  "id": "offlined-karts",
+  "name": "Arcade Flow Offlined Karts",
+  "version": "0.7.0",
+  "author": "Álvaro C. Chulvi",
+  "description": "Family kart races on 24 circuits in 16 cartoon sceneries: alone or all together, each driving with their phone and the TV in split screen. Medals, ghosts and cups.",
+  "icon": "🏁",
+  "license": "MIT",
+  "category": "games",
+  "min_offlined": "5.0.0",
+  "permissions": ["rooms"],
+  "name_i18n": {
+    "en": "Arcade Flow Offlined Karts",
+    "es": "Arcade Flow Offlined Karts",
+    "fr": "Arcade Flow Offlined Karts",
+    "pt": "Arcade Flow Offlined Karts",
+    "it": "Arcade Flow Offlined Karts",
+    "de": "Arcade Flow Offlined Karts",
+    "zh": "Arcade Flow Offlined Karts",
+    "hi": "Arcade Flow Offlined Karts",
+    "ar": "Arcade Flow Offlined Karts",
+    "ru": "Arcade Flow Offlined Karts"
+  },
+  "description_i18n": {
+    "en": "Family kart races on 24 circuits in 16 cartoon sceneries: alone or all together, each driving with their phone and the TV in split screen. Medals, ghosts and cups.",
+    "es": "Carreras de karts en familia por 24 circuitos en 16 escenarios de dibujo animado: solo o todos juntos, con el móvil de mando. Medallas, fantasmas y copas.",
+    "fr": "Courses de karts en famille sur 24 circuits dans 16 décors de dessin animé : seul ou tous ensemble, le téléphone sert de manette. Médailles, fantômes et coupes.",
+    "pt": "Corridas de karts em família em 24 circuitos e 16 cenários de desenho animado: sozinho ou todos juntos, com o telemóvel como comando. Medalhas, fantasmas e taças.",
+    "it": "Gare di kart in famiglia su 24 circuiti in 16 scenari da cartone animato: da soli o tutti insieme, con il telefono come controller. Medaglie, fantasmi e coppe.",
+    "de": "Kartrennen für die Familie auf 24 Strecken in 16 Cartoon-Landschaften: allein oder alle zusammen, mit dem Handy als Controller. Medaillen, Geister und Pokale.",
+    "zh": "全家一起的卡丁车比赛：16 种卡通场景、24 条赛道，可以独自跑或全家同场，用手机当手柄。有奖牌、幽灵和奖杯赛。",
+    "hi": "परिवार के लिए कार्ट रेस: 16 कार्टून नज़ारों में 24 ट्रैक, अकेले या सब साथ, फ़ोन ही कंट्रोलर है और टीवी पर बँटी स्क्रीन। पदक, भूत और कप।",
+    "ar": "سباقات كارتينغ عائلية على 24 حلبة في 16 مشهدًا كرتونيًا: وحدك أو مع الجميع، والهاتف هو أداة التحكم والتلفاز بشاشة مقسّمة. ميداليات وأشباح وكؤوس.",
+    "ru": "Семейные гонки на картах: 24 трассы в 16 мультяшных пейзажах, в одиночку или все вместе, с телефоном вместо геймпада. Медали, призраки соперников и кубки."
+  },
+  "menu_description": "Family kart races, phones as controllers",
+  "menu_description_i18n": {
+    "en": "Family kart races, phones as controllers",
+    "es": "Karts en familia, con el móvil de mando",
+    "fr": "Karts en famille, téléphone en manette",
+    "pt": "Karts em família, telemóvel de comando",
+    "it": "Kart in famiglia, telefono come comando",
+    "de": "Familien-Kartrennen, Handy als Lenkrad",
+    "zh": "全家卡丁车赛，手机当手柄",
+    "hi": "परिवार की कार्ट रेस, फ़ोन से चलाएँ",
+    "ar": "سباقات كارتينغ عائلية، والهاتف هو المقود",
+    "ru": "Семейный картинг, телефон — руль"
+  }
+}

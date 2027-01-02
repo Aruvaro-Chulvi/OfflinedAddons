@@ -1,0 +1,668 @@
+/* 🏁 Offlined Karts — botones planos y grises (sin sombras, sin azul), como Offlined */
+:root {
+  --bg: #f4f3f0; --panel: #ffffff; --text: #232427; --muted: #6c6f74; --line: #dcdad5;
+  --btn: #e6e5e1; --btn-h: #dad8d3; --main: #4a4d52; --main-h: #3b3e42; --main-t: #ffffff;
+  --good: #2e9d57; --bad: #c46a1d;
+}
+[data-theme="dark"] {
+  --bg: #1c1d1f; --panel: #26282b; --text: #ececea; --muted: #a2a5a9; --line: #3a3c40;
+  --btn: #34363a; --btn-h: #3e4045; --main: #d7d8d6; --main-h: #ffffff; --main-t: #1c1d1f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+[hidden] { display: none !important; }
+.rc-screen { position: absolute; inset: 0; }
+
+.rc-btn { font: inherit; border: 0; border-radius: 8px; padding: 8px 14px; background: var(--btn); color: var(--text); cursor: pointer; }
+.rc-btn:hover:not(:disabled) { background: var(--btn-h); }
+.rc-btn:disabled { opacity: 0.45; cursor: default; }
+.rc-btn--main { background: var(--main); color: var(--main-t); }
+.rc-btn--main:hover:not(:disabled) { background: var(--main-h); }
+.rc-btn--big { font-size: 17px; padding: 12px 22px; font-weight: 600; }
+.rc-subtle { color: var(--muted); font-size: 13px; }
+.rc-err { color: var(--bad); }
+
+/* portada */
+.rc-load { max-width: 640px; margin: 0 auto; padding: 48px 24px; text-align: center; height: 100%; overflow-y: auto; }
+.rc-logo { font-size: 56px; }
+
+.rc-lead { color: var(--muted); margin: 0 0 22px; }
+
+.rc-h2row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rc-h2row h2 { margin: 0; font-size: 17px; }
+.rc-lb-main .rc-h2row { margin: 18px 0 8px; }
+.rc-opts { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.segTodSel button { min-width: 36px; }
+
+.rc-lapsel { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.rc-lapsel .rc-seg button { min-width: 38px; }
+.rc-list { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+
+/* elegir circuito */
+
+.rc-seg { display: flex; background: var(--btn); border-radius: 8px; padding: 3px; gap: 3px; }
+.rc-seg button { flex: 1; border: 0; background: none; color: var(--text); font: inherit; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.rc-seg button.on { background: var(--main); color: var(--main-t); }
+.rc-seg--small button { padding: 4px 0; min-width: 34px; }
+
+/* preparando */
+.rc-load { padding-top: 18vh; }
+.rc-bar { height: 8px; background: var(--btn); border-radius: 4px; overflow: hidden; margin: 18px 0 10px; }
+.rc-bar i { display: block; height: 100%; width: 0; background: var(--main); transition: width 0.2s; }
+
+/* portada */
+
+/* sala */
+.rc-qr { width: 260px; height: 260px; margin: 0 auto; background: #fff; border-radius: 10px; padding: 6px; }
+.rc-qr svg { width: 100%; height: 100%; display: block; }
+.rc-url { font-family: ui-monospace, Consolas, monospace; font-size: 15px; word-break: break-all; }
+.rc-code { font-size: 30px; letter-spacing: 6px; }
+.rc-small { font-size: 12px; }
+.rc-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; min-height: 60px; }
+.rc-pl { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.rc-pl i { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 2px solid #fff; }
+.rc-pl span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-pl.off { opacity: 0.5; }
+.rc-pl button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+.rc-empty { color: var(--muted); font-size: 14px; }
+.rc-check { display: flex; align-items: center; gap: 8px; margin: 12px 0 18px; }
+
+/* carrera */
+.rc-race { background: #000; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rc-hud { position: absolute; inset: 0; pointer-events: none; color: #fff; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.rc-hud-top { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-size: 30px; font-variant-numeric: tabular-nums; background: rgba(20,22,25,0.4); padding: 2px 14px; border-radius: 10px; }
+.rc-mini { position: absolute; right: 16px; top: 60px; width: 170px; height: 170px; background: rgba(20,22,25,0.45); border-radius: 12px; }
+.rc-board { position: absolute; display: flex; align-items: center; justify-content: center; gap: 24px; background: #1d1f22; }
+.rc-board canvas { height: 80%; aspect-ratio: 1; }
+.rc-board ol { margin: 0; padding: 0 0 0 28px; font-size: 22px; }
+.rc-board li { margin: 6px 0; }
+.rc-board li i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; }
+.rc-mini.center { right: auto; left: 50%; top: 50%; width: 140px; height: 140px; transform: translate(-50%, -50%); }
+.rc-view { position: absolute; overflow: hidden; border: 2px solid rgba(0,0,0,0.6); }
+.rc-view .v-tl { position: absolute; left: 14px; top: 10px; display: flex; align-items: baseline; gap: 10px; }
+.rc-view .v-pos { font-size: 58px; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 5px #231d2b; paint-order: stroke fill; text-shadow: none; transition: transform 0.15s; }
+.rc-view .v-pos sup { font-size: 0.45em; vertical-align: 0.9em; margin-left: 1px; }
+.rc-view .v-pos.p1 { color: #ffd23a; } .rc-view .v-pos.p2 { color: #dfe5ee; } .rc-view .v-pos.p3 { color: #e59a5a; }
+.rc-view .v-pos.bump { transform: scale(1.3); }
+.rc-view .v-name { font-size: 17px; padding: 2px 10px; border-radius: 12px; text-shadow: none; }
+.rc-view .v-lap { position: absolute; left: 16px; top: 62px; font-size: 17px; }
+/* velocímetro redondo */
+.rc-view .v-spd { position: absolute; right: 12px; bottom: 8px; width: 108px; height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.rc-view .v-spd svg { position: absolute; inset: 0; transform: rotate(135deg); }
+.rc-view .v-spd .gb { fill: none; stroke: rgba(20,22,28,0.55); stroke-width: 11; stroke-dasharray: 188.5 251.3; stroke-linecap: round; }
+.rc-view .v-spd .gf { fill: none; stroke: #fff; stroke-width: 7; stroke-dasharray: 0 251.3; stroke-linecap: round; transition: stroke 0.2s; }
+.rc-view .v-spd.fast .gf { stroke: #ffcf3a; }
+.rc-view .v-spd b { position: relative; font-size: 32px; font-weight: 900; line-height: 1; -webkit-text-stroke: 4px #231d2b; paint-order: stroke fill; text-shadow: none; }
+.rc-view .v-spd small { position: relative; font-size: 12px; opacity: 0.9; }
+.rc-view.single .v-spd { width: 130px; height: 130px; } .rc-view.single .v-spd b { font-size: 40px; }
+/* alguien te pisa los talones (fantasma, pero se nota) */
+.rc-view .v-behind { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 16px; font-weight: 700; padding: 4px 12px 4px 8px; border-radius: 14px; background: rgba(20,22,28,0.7); text-shadow: none; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.rc-view .v-behind i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+/* «¡Última vuelta!» */
+.rc-view .v-msg.last { background: #d8332a; color: #fff; font-weight: 900; font-size: 34px; animation: rc-flash 0.5s steps(2) 4; }
+@keyframes rc-flash { 50% { background: #ffd23a; color: #231d2b; } }
+.rc-view .v-prog { position: absolute; left: 16px; right: 130px; bottom: 18px; height: 7px; background: rgba(255,255,255,0.25); border-radius: 4px; overflow: hidden; }
+.rc-view .v-prog i { display: block; height: 100%; width: 0; background: #fff; }
+.rc-view .v-msg { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-size: 26px; background: rgba(20,22,25,0.55); padding: 6px 18px; border-radius: 10px; text-shadow: none; white-space: nowrap; }
+.rc-view .v-off { position: absolute; right: 14px; top: 12px; font-size: 14px; background: rgba(160,60,40,0.8); padding: 3px 8px; border-radius: 8px; text-shadow: none; }
+.rc-view.single .v-name, .rc-view.single .v-pos { display: none; }
+.rc-view.single .v-lap { top: 52px; }
+/* cuenta atrás: número gordo con contorno de tinta (como el resto del juego) y el semáforo arriba */
+.rc-count { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: clamp(90px, 16vh, 180px); font-weight: 900; color: #fff;
+  -webkit-text-stroke: 7px #231d2b; paint-order: stroke fill; text-shadow: none; animation: rc-pop 0.9s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
+.rc-count.go { color: #4fe36a; animation: rc-go 0.9s cubic-bezier(.2,1.6,.4,1); }
+@keyframes rc-pop { from { transform: translate(-50%, -50%) scale(2.2) rotate(-8deg); opacity: 0; } 35% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1) rotate(0); } }
+@keyframes rc-go { from { transform: translate(-50%, -50%) scale(0.4); } 60% { transform: translate(-50%, -50%) scale(1.25) rotate(-4deg); } to { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } }
+.rc-lights { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 12px; padding: 10px 16px; background: #1c1d22; border: 4px solid #231d2b; border-radius: 18px; }
+.rc-lights i { width: 34px; height: 34px; border-radius: 50%; background: #3a1612; border: 3px solid #0f1013; }
+.rc-lights i.g { background: #123a1a; }
+.rc-lights i.on { background: #ff3a2c; box-shadow: 0 0 18px 4px rgba(255,70,50,0.7); }
+.rc-lights i.g.on { background: #3dff62; box-shadow: 0 0 18px 4px rgba(70,255,100,0.7); }
+
+.rc-over { position: absolute; inset: 0; background: rgba(10,11,12,0.55); display: flex; align-items: center; justify-content: center; }
+.rc-card { background: var(--panel); color: var(--text); border-radius: 14px; padding: 22px 26px; min-width: 320px; max-width: 440px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.rc-card--wide { max-width: 560px; }
+.rc-card h2 { margin: 0 0 6px; }
+.rc-big-time { font-size: 46px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+.rc-keys { text-align: left; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.rc-keys p { margin: 3px 0; }
+.rc-res { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 18px; }
+.rc-res td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.rc-res td:first-child { font-weight: 800; width: 44px; }
+.rc-res td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.rc-res i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+
+/* la tele por la red: el aviso de traspaso y la petición del código */
+.rc-tele { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--btn); line-height: 1.5; word-break: break-all; }
+.rc-hand { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 16, 0.72); }
+.rc-hand[hidden] { display: none; }
+.rc-hand-card { background: var(--panel, #22252a); color: var(--text); border-radius: 14px; padding: 26px 30px; max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.rc-hand-ic { font-size: 46px; }
+.rc-tele-in { font: inherit; font-size: 40px; font-weight: 800; letter-spacing: 0.3em; text-align: center; text-transform: uppercase; width: 6.2em; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--btn); background: var(--bg, #15171a); color: var(--text); }
+
+/* la parrilla de salida en 3D (sala) */
+.rc-grid { width: 100%; height: clamp(200px, 34vh, 340px); border-radius: 14px; overflow: hidden; margin: 6px 0 10px; background: linear-gradient(#1fb0c6, #c4f0ee 70%, #dfe8e4); }
+.rc-grid canvas { width: 100%; height: 100%; display: block; }
+
+/* la repetición: marco de televisión */
+.rc-race.replaying #hudViews, .rc-race.replaying #mini, .rc-race.replaying #hudTop, .rc-race.replaying #board { visibility: hidden; }
+.rc-replay b { position: absolute; left: 22px; top: 18px; font-size: 26px; font-weight: 900; letter-spacing: 2px; color: #fff; -webkit-text-stroke: 4px #231d2b; paint-order: stroke fill; display: flex; align-items: center; gap: 10px; }
+.rc-replay b i { width: 18px; height: 18px; border-radius: 50%; background: #ff3a2c; border: 3px solid #231d2b; animation: rc-rec 1s steps(2) infinite; }
+@keyframes rc-rec { 50% { opacity: 0.2; } }
+.rc-replay button { position: absolute; right: 22px; bottom: 22px; pointer-events: auto; }
+.rc-race.replaying::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 10px rgba(20,22,28,0.35); }
+
+/* el destello del sol (encima de la vista, sin tapar el marcador) */
+.rc-view { overflow: hidden; }
+.rc-view .v-flare { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+/* líneas de velocidad: rayas que salen del centro hacia los bordes (solo en los bordes, el centro limpio).
+   Van en una imagen ya hecha (rc-main la pinta una vez): una máscara a pantalla completa costaba en cada fotograma, incluso sin verse */
+.rc-view .v-speed { position: absolute; inset: -10%; pointer-events: none; z-index: 0; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s;
+  background: var(--speed) center / 100% 100% no-repeat; }
+.rc-view .v-speed.on, .rc-view .v-speed.boost { visibility: visible; transition: opacity .35s; animation: rcSpeed .18s steps(3) infinite; }
+.rc-view .v-speed.on { opacity: 0.28; }
+.rc-view .v-speed.boost { opacity: 0.55; }
+@keyframes rcSpeed { from { transform: rotate(0deg) scale(1); } to { transform: rotate(3deg) scale(1.04); } }
+.rc-view .v-flare > * { position: absolute; left: 0; top: 0; border-radius: 50%; }
+.rc-view .v-flare b { width: 340px; height: 340px; background: radial-gradient(circle, rgba(255,250,225,0.75) 0%, rgba(255,226,170,0.3) 22%, rgba(255,210,150,0) 62%); }
+.rc-view .v-flare i { width: 60px; height: 60px; background: radial-gradient(circle, rgba(255,240,200,0.0) 40%, rgba(255,230,170,0.28) 68%, rgba(255,230,170,0) 72%); }
+.rc-view .v-flare i.r { width: 110px; height: 110px; background: radial-gradient(circle, rgba(170,220,255,0.18) 0%, rgba(170,220,255,0.1) 55%, rgba(170,220,255,0) 70%); }
+
+/* el nombre de la zona, al entrar */
+.rc-view .v-zone { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-size: 24px; font-weight: 900; letter-spacing: 1px; color: #fff; -webkit-text-stroke: 4px #231d2b; paint-order: stroke fill; text-shadow: none; white-space: nowrap; animation: rc-zone 2.6s ease-out forwards; }
+.rc-view.single .v-zone { font-size: 30px; }
+@keyframes rc-zone { 0% { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.9); } 12% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* portada: el garaje con tu kart */
+
+.rc-garage { position: relative; width: 100%; height: clamp(220px, 36vh, 340px); border-radius: 16px; overflow: hidden; background: #2a2c33; margin-bottom: 10px; }
+.rc-garage canvas { width: 100%; height: 100%; display: block; }
+.rc-garage h1 { position: absolute; left: 0; right: 0; top: 10px; margin: 0; font-size: 38px; font-weight: 900; color: #fff; -webkit-text-stroke: 6px #231d2b; paint-order: stroke fill; letter-spacing: 1px; pointer-events: none; }
+
+.rc-mk-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted); }
+.rc-sw { display: flex; gap: 5px; flex-wrap: wrap; }
+.rc-sw button { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); padding: 0; cursor: pointer; }
+.rc-sw button.on { border-color: var(--text); }
+.rc-stk button { background: var(--btn); border-radius: 8px; font-size: 15px; line-height: 1; }
+.rc-num { display: flex; align-items: center; gap: 6px; }
+.rc-num .rc-btn { padding: 2px 10px; font-weight: 800; }
+.rc-num b { min-width: 2ch; color: var(--text); font-size: 16px; }
+/* postales de los circuitos */
+.rc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; text-align: left; }
+.rc-pc { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.12s; }
+.rc-pc:hover { transform: translateY(-2px); }
+.rc-pc.on { border-color: var(--text); }
+.rc-pc.sel { cursor: pointer; }
+.rc-pc img { width: 100%; aspect-ratio: 16 / 9; display: block; }
+.rc-pc-body { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.rc-pc-body p { margin: 0; font-size: 13px; color: var(--muted); }
+.rc-facts { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.rc-facts b { color: var(--text); unicode-bidi: plaintext; }
+.rc-env { flex-basis: 100%; color: var(--text); font-weight: 600; }
+.rc-pc-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.rc-pc-foot .rc-best { flex: 1; font-size: 13px; }
+.rc-lb-main .rc-cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.rc-lb-main .rc-pc-body > p { display: none; }
+
+/* tutorial: el paso que toca, grande, y «Saltar» siempre a la vista */
+.rc-tut { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); background: rgba(20,22,28,0.82); border: 3px solid #231d2b; border-radius: 16px; padding: 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: min(92vw, 640px); text-align: center; pointer-events: auto; text-shadow: none; }
+.rc-tut small { font-size: 13px; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; }
+.rc-tut b { font-size: 24px; line-height: 1.25; }
+.rc-tut-dots { display: flex; gap: 8px; }
+.rc-tut-dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+.rc-tut-dots i.on { background: #4fe36a; }
+.rc-tut .rc-btn { font-size: 14px; padding: 6px 14px; }
+.rc-medal { font-size: 22px; font-weight: 800; margin: 0; }
+.rc-fam { font-weight: 800; color: #ffd23a; margin: 0; }
+.rc-over-top { z-index: 20; }
+.rc-pc-foot .rc-rk { padding: 6px 10px; }
+.rc-view .v-ghost { position: absolute; left: 16px; top: 88px; font-size: 14px; opacity: 0.85; }
+.rc-view.single .v-ghost { top: 78px; }
+
+/* textos grandes (para verlo desde el sofá): todo el marcador más grande */
+body.big .rc-view .v-pos { font-size: 84px; } body.big .rc-view .v-name { font-size: 24px; }
+body.big .rc-view .v-lap { font-size: 24px; top: 86px; } body.big .rc-view .v-msg { font-size: 36px; }
+body.big .rc-view .v-spd { transform: scale(1.35); transform-origin: right bottom; } body.big .rc-view .v-zone { font-size: 34px; }
+body.big .rc-hud-top b { font-size: 34px; } body.big .rc-res { font-size: 24px; } body.big .rc-card h2 { font-size: 30px; }
+
+/* el retrovisor (el marco; la imagen la pinta el juego debajo) */
+.rc-view .v-mirror { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); width: 30%; height: 13%; border: 4px solid #231d2b; border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35); pointer-events: none; }
+.rc-view.single .v-mirror { top: 62px; width: 26%; height: 12%; }
+/* el tiempo de la vuelta que acabas de hacer */
+.rc-view .v-lapt { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-size: 22px; font-weight: 900; padding: 4px 14px; border-radius: 10px; background: rgba(20,22,28,0.6); text-shadow: none; white-space: nowrap; }
+.rc-view .v-lapt i { font-style: normal; margin-left: 8px; }
+.rc-view .v-lapt i.up { color: #ff6a5a; } .rc-view .v-lapt i.dn { color: #4fe36a; }
+
+/* el campeonato */
+#resChamp { font-weight: 800; margin: -4px 0 4px; }
+.rc-res .gain { color: #4fe36a; font-weight: 800; }
+
+/* ── pantallas anchas: la portada en dos columnas (el garaje y tu kart a la izquierda, los circuitos a la derecha),
+   la sala sin límite de ancho y más postales por fila; en pantallas estrechas, todo en una columna como antes ── */
+@media (min-width: 1180px) {
+
+  .rc-garage { height: clamp(260px, 42vh, 460px); }
+  .rc-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .rc-grid { height: clamp(220px, 30vh, 380px); }
+  .rc-card--wide { max-width: 760px; }
+}
+@media (min-width: 1700px) {
+  .rc-lb-main .rc-cards { grid-template-columns: repeat(4, 1fr); }
+  .rc-cards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .rc-card--wide { max-width: 900px; }
+}
+.rc-players .rc-empty { grid-column: 1 / -1; }
+
+/* la presentación del circuito (antes de la salida) */
+.rc-fade { position: absolute; inset: 0; z-index: 5; background: #0d0a14; pointer-events: none; }
+.rc-fade[hidden] { display: none; }
+.rc-race.cine #hudViews, .rc-race.cine #mini, .rc-race.cine #hudTop, .rc-race.cine #board { visibility: hidden; }
+.rc-intro { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); z-index: 6; pointer-events: none; text-align: center; display: flex; flex-direction: column; gap: 6px;
+  background: rgba(20, 18, 28, 0.72); color: #fff; padding: 14px 28px; border-radius: 14px; animation: rcIntro .6s ease-out; }
+.rc-intro[hidden] { display: none; }
+.rc-intro b { font-size: clamp(22px, 3.2vw, 44px); font-weight: 900; letter-spacing: .5px; }
+.rc-intro span { font-size: clamp(14px, 1.6vw, 22px); }
+.rc-intro small { font-size: 12px; opacity: .7; }
+@keyframes rcIntro { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ── 🏆 Salón de la fama ── */
+.af-in h4 { margin: 18px 0 8px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+.hf-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.hf-chip { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 2px solid transparent; background: var(--btn); border-radius: 10px; padding: 6px; cursor: pointer; color: var(--text); font: inherit; }
+.hf-chip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.hf-chip span { font-weight: 700; font-size: 13px; }
+.hf-chip small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hf-chip.on { border-color: var(--main); background: var(--btn-h); }
+.hf-circ { display: flex; gap: 16px; align-items: center; margin-top: 16px; }
+.hf-banner { width: 220px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.hf-circ h3 { margin: 0 0 4px; font-size: 22px; }
+.hf-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; }
+.hf-pod { background: var(--btn); border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; border-top: 6px solid #c9c9cf; }
+.hf-p1 { border-top-color: #e8b730; padding-top: 22px; padding-bottom: 20px; }
+.hf-p2 { border-top-color: #b7bcc6; }
+.hf-p3 { border-top-color: #c47a3e; }
+.hf-pod.empty { opacity: 0.7; }
+.hf-med { font-size: 42px; line-height: 1; }
+.hf-p1 .hf-med { font-size: 56px; }
+.hf-pod b { font-size: 18px; }
+.hf-time { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hf-p1 .hf-time { font-size: 32px; }
+.hf-pod small { color: var(--muted); font-size: 12px; }
+.hf-acts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+.hf-acts .rc-btn { padding: 6px 10px; font-size: 14px; }
+.hf-car { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; vertical-align: -2px; }
+.hf-car i { width: 22px; height: 12px; border-radius: 6px 3px 3px 6px; background: var(--c); box-shadow: inset 6px 0 0 var(--h); display: inline-block; }
+.hf-car b { font-size: 11px; color: var(--muted); font-weight: 700; }
+.hf-pod .hf-car { margin: 0 0 2px; transform: scale(1.6); }
+.hf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.hf-tab { font-size: 15px; }
+.hf-tab td:first-child { width: 40px; }
+.hf-tab small { color: var(--muted); font-size: 11px; margin-left: 4px; }
+.hf-tab tr.m1 td { font-weight: 800; }
+.hf-hist, .hf-news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hf-hist li, .hf-news li { display: flex; align-items: center; gap: 10px; background: var(--btn); border-radius: 8px; padding: 8px 12px; }
+.hf-hist li:first-child { outline: 2px solid #e8b730; }
+.hf-hist i, .hf-news i { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+.hf-hist span { font-variant-numeric: tabular-nums; font-weight: 700; }
+.hf-hist small { margin-left: auto; }
+.hf-news span { flex: 1; }
+.hf-news b { font-variant-numeric: tabular-nums; }
+.hf-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.hf-person { background: var(--btn); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.hf-ph { display: flex; align-items: center; gap: 10px; }
+.hf-ph b { font-size: 18px; }
+.hf-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px; }
+.hf-crown { margin-left: auto; font-size: 22px; }
+.hf-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.hf-counts span { background: var(--panel); border-radius: 8px; padding: 4px 9px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hf-counts em { font-style: normal; margin-right: 4px; }
+.hf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.hf-grid button { position: relative; padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; background: none; }
+.hf-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; filter: grayscale(0.85) brightness(0.8); }
+.hf-grid i { position: absolute; right: 2px; bottom: 0; font-style: normal; font-size: 20px; }
+.hf-grid button:has(i) img { filter: none; }
+@media (max-width: 760px) { .hf-cols, .hf-podium { grid-template-columns: 1fr; } .hf-banner { width: 120px; } }
+/* novedades al abrir el juego, aviso del contrarreloj y botón activado */
+.rc-news { text-align: left; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid #e8b730; border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+.rc-news ul { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.rc-news li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.rc-news li i { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.rc-news li small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.rc-news div { display: flex; gap: 8px; justify-content: flex-end; }
+
+.rc-best small { color: var(--muted); font-size: 12px; }
+/* ¡nuevo récord de la familia!, en la vista del que lo bate */
+.rc-view .v-rec { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: linear-gradient(180deg, #f6d266, #e0a72a); color: #2b1d05; padding: 10px 22px; border-radius: 14px; animation: rcRec 3.6s ease-out forwards; text-align: center; }
+.rc-view .v-rec b { font-size: clamp(16px, 2.6vw, 32px); font-weight: 900; }
+.rc-view .v-rec span { font-size: clamp(12px, 1.4vw, 18px); font-weight: 700; }
+@keyframes rcRec { 0% { opacity: 0; transform: translate(-50%, -10px) scale(0.8); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.06); } 16% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* el nombre encima de los demás karts (medio fantasmas) */
+.rc-view .v-tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; font-size: clamp(10px, 1.1vw, 14px); font-weight: 800;
+  color: #fff; background: color-mix(in srgb, var(--c) 78%, transparent); padding: 1px 8px; border-radius: 8px; }
+
+/* 🏅 logros */
+.hf-ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.hf-a { display: flex; gap: 12px; align-items: flex-start; background: var(--btn); border-radius: 12px; padding: 12px; opacity: 0.55; }
+.hf-a.got { opacity: 1; outline: 2px solid #e8b730; }
+.hf-ai { font-size: 34px; line-height: 1; filter: grayscale(1); }
+.hf-a.got .hf-ai { filter: none; }
+.hf-a b { display: block; font-size: 16px; }
+.hf-a small { display: block; color: var(--muted); font-size: 13px; margin: 2px 0 6px; }
+.hf-aw { display: flex; flex-wrap: wrap; gap: 4px; }
+.hf-aw span { background: var(--c); color: #fff; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 1px 8px; }
+.hf-aw em { font-size: 12px; color: var(--muted); }
+.hf-pach { display: flex; flex-wrap: wrap; gap: 2px; }
+.hf-pach i { font-style: normal; font-size: 17px; filter: grayscale(1); opacity: 0.3; }
+.hf-pach i.on { filter: none; opacity: 1; }
+
+/* el estilo de conducción de cada circuito, en su postal */
+
+/* ── Marcador de carrera 2 (2026-12-20): letra de juego, paneles inclinados con tinta, velocímetro con marcas y marcha ── */
+.rc-race { --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --ink: #231d2b; --pan: rgba(30,24,40,0.74); }
+.rc-hud-top { font-family: var(--hf); font-style: italic; font-size: 28px; letter-spacing: 0.5px; background: var(--pan); border-radius: 0; padding: 3px 24px 5px; text-shadow: none;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.rc-race.solo .rc-hud-top { left: auto; right: 16px; top: 14px; transform: none; }
+.rc-race.solo .rc-mini { top: 70px; }
+.rc-mini { background: var(--pan); border-radius: 14px; border: 2px solid rgba(255,255,255,0.18); }
+.rc-view .v-pos { font-family: var(--hf); font-style: italic; }
+.rc-view .v-pos small { font-size: 0.34em; margin-left: 4px; opacity: 0.85; -webkit-text-stroke: 3px var(--ink); }
+.rc-view .v-name { font-family: var(--hf); font-style: italic; font-weight: 900; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.rc-view .v-lap { font-family: var(--hf); font-style: italic; display: flex; align-items: baseline; gap: 6px; background: var(--pan); padding: 3px 20px 5px 12px; text-shadow: none;
+  border-left: 5px solid var(--pc); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); top: 74px; }
+.rc-view .v-lap small { font: 800 11px/1 system-ui, sans-serif; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0.8; align-self: center; }
+.rc-view .v-lap b { font-size: 30px; line-height: 1; }
+.rc-view .v-lap i { font-size: 17px; opacity: 0.75; }
+.rc-view .v-lap.last b { color: #ffd23a; }
+.rc-view.single .v-lap { top: 14px; }
+.rc-view .v-ghost { top: 122px; } .rc-view.single .v-ghost { top: 64px; font-weight: 800; }
+/* velocímetro */
+.rc-view .v-spd .bk { fill: var(--pan); }
+.rc-view .v-spd .gb { stroke: rgba(255,255,255,0.14); stroke-width: 9; }
+.rc-view .v-spd .gf { stroke-width: 9; stroke-linecap: butt; }
+.rc-view .v-spd.fast .gf { stroke: #ffcf3a; }
+.rc-view .v-spd .tk { stroke: rgba(255,255,255,0.6); stroke-width: 1.8; stroke-linecap: round; transform: rotate(-135deg); transform-origin: 50px 50px; }
+.rc-view .v-spd .tk.r { stroke: #ff5a48; }
+.rc-view .v-spd b { font-family: var(--hf); font-style: italic; margin-top: 6px; }
+.rc-view .v-spd small { font: 800 10px/1 system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; opacity: 0.75; }
+.rc-view .v-gear { position: absolute; bottom: 6%; left: 50%; transform: translateX(-50%); font: italic 900 15px/1 var(--hf); color: var(--ink); background: #ffd23a; padding: 2px 7px 3px; border-radius: 4px; text-shadow: none; }
+.rc-view.single .v-gear { font-size: 18px; }
+/* barra de lo recorrido, con los demás */
+.rc-view .v-prog { height: 10px; border-radius: 5px; background: var(--pan); border: 2px solid rgba(255,255,255,0.22); overflow: visible; bottom: 22px; }
+.rc-view .v-prog i { border-radius: 4px; background: linear-gradient(90deg, rgba(255,255,255,0.75), var(--pc)); }
+.rc-view .v-prog u { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); transform: translate(-50%, -50%); }
+/* avisos: entran con un golpe */
+.rc-view .v-msg, .rc-view .v-lapt { font-family: var(--hf); font-style: italic; background: var(--pan); border-radius: 0; padding: 6px 26px 8px; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  animation: rcPop2 0.4s cubic-bezier(.2, 1.6, .4, 1); }
+.rc-view .v-msg.last { animation: rcPop2 0.4s cubic-bezier(.2, 1.6, .4, 1), rc-flash 0.5s steps(2) 0.4s 4; }
+.rc-view .v-behind { font-family: var(--hf); font-style: italic; font-weight: 900; background: var(--pan); bottom: 46px; }
+@keyframes rcPop2 { from { transform: translateX(-50%) scale(1.6) skewX(-8deg); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-50%) scale(1); } }
+.rc-view.single .v-mirror { top: 12px; }
+.rc-view .v-mirror { border-color: var(--ink); border-radius: 10px; }
+.rc-hud-top.inmap { top: calc(50% - 64px); font-size: 17px; padding: 1px 14px 2px; z-index: 2; }
+.rc-board { padding-top: 40px; }
+body.big .rc-hud-top.inmap b { font-size: 20px; }
+.rc-hud-top { z-index: 3; }
+
+/* ── Portada: ilustración a pantalla completa (home.webp), logotipo y menú a la izquierda, «Tu kart» abajo a la derecha ── */
+.rc-home2, .rc-sel { --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --ink: #231d2b; --pan: rgba(30,24,40,0.78); color: #fff; }
+.rc-home2 { overflow: hidden; background: #1a1620; }
+.rc-hm-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 62% 22%; }
+.rc-hm-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20,16,28,0.82) 0, rgba(20,16,28,0.55) 24%, rgba(20,16,28,0) 44%); }
+.rc-hm-menu { position: absolute; left: clamp(20px, 4vw, 64px); top: 0; bottom: 0; width: min(390px, 36vw); display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 0; }
+.rc-logo2 { margin: 0 0 2px; font-family: var(--hf); font-style: italic; font-weight: 900; line-height: 0.86; color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; transform: rotate(-4deg); transform-origin: left bottom; }
+.rc-logo2 small { display: block; font: 800 13px/1 system-ui, sans-serif; letter-spacing: 5px; text-transform: uppercase; -webkit-text-stroke: 0; color: #ffd23a; margin: 0 0 8px 4px; }
+.rc-logo2 span { display: block; font-size: clamp(38px, 4.8vw, 68px); }
+.rc-logo2 b { display: block; font-size: clamp(56px, 7.4vw, 108px); color: #ffd23a; letter-spacing: 1px; }
+.rc-hm-tag { margin: 6px 0 10px; color: #ece6f4; font-weight: 700; font-size: 15px; }
+.rc-hm-btns { display: flex; flex-direction: column; gap: 7px; }
+.rc-mb { font: italic 900 18px/1.15 var(--hf); text-align: start; color: #fff; background: var(--pan); border: 0; padding: 11px 24px; cursor: pointer; letter-spacing: 0.3px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform 0.12s, background 0.12s; }
+.rc-mb:hover:not(:disabled), .rc-mb:focus-visible { background: #4e4858; transform: translateX(8px); outline: none; }
+.rc-mb:disabled { opacity: 0.45; cursor: default; }
+.rc-mb--main { background: #d7d8d6; color: #1c1d1f; font-size: 23px; padding: 16px 24px; }
+.rc-mb--main:hover:not(:disabled), .rc-mb--main:focus-visible { background: #ffffff; }
+.rc-mb--sm { font-size: 15px; padding: 9px 20px; }
+
+.rc-hm-help { color: #d4cedd; font-size: 13px; max-width: 370px; margin: 8px 0 0; line-height: 1.4; }
+.rc-hm-kartbt { position: absolute; right: clamp(16px, 3vw, 48px); bottom: clamp(16px, 3vh, 36px); }
+.rc-hm-kartbt:hover:not(:disabled), .rc-hm-kartbt:focus-visible { transform: translateX(-8px); }
+/* la ventana «Tu kart» */
+.rc-over-top .rc-kartw { width: min(860px, 94vw); max-width: none; max-height: 94vh; overflow-y: auto; }
+.rc-kartw-in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); gap: 18px; align-items: stretch; margin-bottom: 6px; }
+.rc-kartw-in canvas { width: 100%; height: clamp(220px, 50vh, 400px); display: block; border-radius: 10px; background: #2a2c33; }
+.rc-hm-kart { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.rc-hm-kart .rc-mk-row { flex-direction: column; align-items: flex-start; gap: 5px; justify-content: flex-start; color: #cfc9d8; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.rc-hm-kart .rc-sw button { border-color: rgba(255,255,255,0.25); } .rc-hm-kart .rc-sw button.on { border-color: #fff; }
+.rc-over-top .rc-kartw .rc-num .rc-btn { clip-path: none; border-radius: 8px; padding: 6px 12px; }
+@media (max-width: 700px) { .rc-kartw-in { grid-template-columns: 1fr; } .rc-kartw-in canvas { height: 32vh; } }
+.rc-home2 .rc-news { position: absolute; right: clamp(16px, 3vw, 48px); bottom: 92px; width: min(420px, 40vw); margin: 0; background: var(--pan); border: 0; border-left: 5px solid #ffd23a; color: #fff; }
+.rc-home2 .rc-news li small { color: #cfc9d8; }
+@media (max-width: 860px) {
+  .rc-home2 { overflow-y: auto; }
+  .rc-hm-bg { position: relative; height: 44vh; }
+  .rc-hm-shade { display: none; }
+  .rc-hm-menu { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 12px 16px; }
+  .rc-hm-kartbt { position: relative; right: auto; bottom: auto; display: block; width: calc(100% - 32px); margin: 0 16px 16px; }
+  .rc-hm-menu { padding: 0; }
+  .rc-home2 .rc-news { position: relative; right: auto; bottom: auto; width: auto; margin: 12px 16px; }
+}
+
+/* pantallas grandes (la tele): el menú crece con ellas, para leerlo desde el sofá */
+@media (min-width: 1500px) and (min-height: 800px) {
+  .rc-hm-menu { width: 27vw; gap: 1vh; }
+  .rc-logo2 span { font-size: min(4.8vw, 8.6vh); } .rc-logo2 b { font-size: min(7.4vw, 13.2vh); }
+  .rc-hm-tag { font-size: min(1.15vw, 2vh); } .rc-hm-btns { gap: 0.9vh; } .rc-hm-help { font-size: min(1vw, 1.8vh); max-width: none; }
+  .rc-home2 .rc-mb { font-size: min(1.4vw, 2.5vh); padding: min(1.5vh, 0.85vw) 1.8vw; } .rc-home2 .rc-mb--main { font-size: min(1.8vw, 3.2vh); padding: min(2.1vh, 1.2vw) 1.8vw; }
+}
+/* ventanas bajas: el menú se aprieta para caber entero */
+@media (max-height: 740px) and (min-width: 861px) {
+  .rc-hm-menu { gap: 5px; padding: 10px 0; }
+  .rc-logo2 span { font-size: min(4.4vw, 7.4vh); } .rc-logo2 b { font-size: min(6.6vw, 11.5vh); }
+  .rc-hm-tag { margin: 4px 0 6px; font-size: 14px; } .rc-hm-btns { gap: 5px; }
+  .rc-hm-btns .rc-mb { font-size: min(17px, 2.5vh); padding: min(9px, 1.3vh) 22px; } .rc-hm-btns .rc-mb--main { font-size: min(21px, 3.1vh); padding: min(13px, 1.9vh) 22px; }
+}
+@media (max-height: 600px) and (min-width: 861px) { .rc-hm-help { display: none; } }
+
+/* ── Elegir circuito ── */
+.rc-sel { background: #16121c; overflow: hidden; display: flex; flex-direction: column; }
+.rc-sel-bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(22px) brightness(0.42) saturate(1.25); }
+.rc-sel-top { position: relative; display: flex; align-items: center; gap: 18px; padding: 18px clamp(16px, 3vw, 48px) 0; }
+.rc-sel-top h2 { margin: 0; font: italic 900 30px/1 var(--hf); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+.rc-sel-num { margin-left: auto; font: italic 900 18px/1 var(--hf); opacity: 0.8; }
+.rc-sel-main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 52px minmax(0, 1.3fr) minmax(320px, 1fr) 52px; gap: clamp(14px, 2vw, 32px); align-items: center; padding: 8px clamp(8px, 2vw, 32px); }
+.rc-sel-arr { font: 900 50px/1 var(--hf); color: #fff; background: var(--pan); border: 0; width: 52px; height: 96px; border-radius: 12px; cursor: pointer; padding: 0 0 8px; }
+.rc-sel-arr:hover { background: #4e4858; }
+.rc-sel-card { background: #fbf8f0; padding: 8px; border: 3px solid var(--ink); border-radius: 4px; transform: rotate(-1.5deg); }
+.rc-sel-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ink); }
+.rc-sel-card.in-r { animation: rcSelR 0.38s cubic-bezier(.2, 1.3, .4, 1); }
+.rc-sel-card.in-l { animation: rcSelL 0.38s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes rcSelR { from { transform: translateX(70px) rotate(3deg); opacity: 0; } to { transform: rotate(-1.5deg); opacity: 1; } }
+@keyframes rcSelL { from { transform: translateX(-70px) rotate(-5deg); opacity: 0; } to { transform: rotate(-1.5deg); opacity: 1; } }
+.rc-sel-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-height: 100%; overflow-y: auto; padding: 4px 2px; }
+.rc-sel-info h1 { margin: 0; font: italic 900 clamp(34px, 4vw, 58px)/1 var(--hf); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.rc-sel-info > p { margin: 0; color: #e6e0ee; font-size: 15px; line-height: 1.45; }
+.rc-sel-env .rc-env { color: #fff; font-weight: 700; }
+.rc-sel-facts { display: flex; gap: 8px; flex-wrap: wrap; }
+.rc-sel-facts div { background: var(--pan); padding: 8px 14px 7px; border-radius: 10px; display: flex; flex-direction: column; min-width: 72px; }
+.rc-sel-facts b { font: italic 900 24px/1 var(--hf); }
+.rc-sel-facts b small { font-size: 13px; opacity: 0.8; }
+.rc-sel-facts span { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; opacity: 0.75; font-weight: 800; margin-top: 5px; }
+.rc-sel-pod { display: flex; flex-direction: column; gap: 4px; }
+.rc-sel-pod div { display: flex; align-items: center; gap: 10px; background: var(--pan); padding: 6px 12px; border-radius: 8px; }
+.rc-sel-pod em { font-style: normal; }
+.rc-sel-pod i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; flex: 0 0 auto; }
+.rc-sel-pod span { flex: 1; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-sel-pod b { font: italic 900 18px/1 var(--hf); font-variant-numeric: tabular-nums; }
+.rc-sel-pod p { margin: 0; color: #cfc9d8; }
+.rc-sel .rc-opts { gap: 10px 16px; }
+.rc-sel .rc-lapsel { color: #cfc9d8; font-size: 13px; }
+.rc-sel .rc-seg { background: rgba(255,255,255,0.1); } .rc-sel .rc-seg button { color: #fff; } .rc-sel .rc-seg button.on { background: #d7d8d6; color: #1c1d1f; }
+.rc-sel-go { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+.rc-sel-go .rc-mb--main { flex: 1; text-align: center; font-size: 26px; }
+.rc-sel-go .rc-mb:hover { transform: none; }
+.rc-sel-strip { position: relative; display: flex; gap: 10px; overflow-x: auto; padding: 12px clamp(16px, 3vw, 48px) 18px; scrollbar-width: thin; }
+.rc-sel-th { flex: 0 0 auto; width: clamp(110px, 10vw, 156px); padding: 0; border: 3px solid transparent; border-radius: 6px; background: none; cursor: pointer; opacity: 0.55; transition: opacity 0.15s, transform 0.15s; }
+.rc-sel-th img { display: block; width: 100%; border-radius: 3px; }
+.rc-sel-th:hover { opacity: 0.9; }
+.rc-sel-th.on { opacity: 1; border-color: #ffd23a; transform: translateY(-4px); }
+@media (max-width: 900px) { .rc-sel { overflow-y: auto; } .rc-sel-main { grid-template-columns: 1fr; } .rc-sel-arr { display: none; } .rc-sel-info { max-height: none; } }
+
+/* ── Resultados 2 (2026-12-20): tarjeta oscura de juego, filas que entran una a una con el color de cada uno ── */
+.rc-race .rc-over { background: radial-gradient(ellipse at center, rgba(20,16,28,0.55), rgba(20,16,28,0.85)); }
+.rc-race .rc-card, .rc-over-top .rc-card { --hf: "Segoe UI Black", "Arial Black", system-ui, sans-serif; --ink: #231d2b; background: rgba(30,24,40,0.94); color: #fff; border-radius: 16px; border-top: 6px solid #ffd23a; animation: rcCardIn 0.35s cubic-bezier(.2, 1.3, .4, 1); }
+.rc-race .rc-card h2, .rc-over-top .rc-card h2 { font: italic 900 30px/1.05 var(--hf); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; letter-spacing: 0.5px; }
+.rc-race .rc-card .rc-subtle, .rc-over-top .rc-card .rc-subtle { color: #cfc9d8; }
+.rc-race .rc-big-time { font: italic 900 58px/1 var(--hf); color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.rc-race .rc-medal { font-family: var(--hf); font-style: italic; }
+.rc-race .rc-res, .rc-over-top .rc-res { border-collapse: separate; border-spacing: 0 5px; }
+.rc-race .rc-res td, .rc-over-top .rc-res td { border: 0; background: rgba(255,255,255,0.07); padding: 8px 12px; }
+.rc-race .rc-res tr, .rc-over-top .rc-res tr { animation: rcRow 0.45s cubic-bezier(.2, 1.2, .4, 1) both; animation-delay: calc(var(--k, 0) * 110ms + 150ms); }
+.rc-race .rc-res td:first-child, .rc-over-top .rc-res td:first-child { font: italic 900 22px/1 var(--hf); border-left: 6px solid var(--pc, #888); border-radius: 8px 0 0 8px; }
+.rc-race .rc-res td:last-child, .rc-over-top .rc-res td:last-child { border-radius: 0 8px 8px 0; font: italic 900 19px/1 var(--hf); }
+.rc-race .rc-res td.gap { color: #cfc9d8; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.rc-race .rc-res tr.p1 td:first-child, .rc-over-top .rc-res tr.p1 td:first-child { color: #ffd23a; }
+.rc-race .rc-res tr.p2 td:first-child, .rc-over-top .rc-res tr.p2 td:first-child { color: #dfe5ee; }
+.rc-race .rc-res tr.p3 td:first-child, .rc-over-top .rc-res tr.p3 td:first-child { color: #e59a5a; }
+.rc-race .rc-res tr.p1 td { background: rgba(255,210,58,0.16); }
+.rc-race .rc-card .rc-btn, .rc-over-top .rc-card .rc-btn { font: italic 900 17px/1.1 var(--hf); background: rgba(255,255,255,0.1); color: #fff; border-radius: 0; padding: 11px 22px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.rc-race .rc-card .rc-btn:hover:not(:disabled), .rc-over-top .rc-card .rc-btn:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+.rc-race .rc-card .rc-btn--main, .rc-over-top .rc-card .rc-btn--main { background: #d7d8d6; color: #1c1d1f; font-size: 20px; }
+.rc-race .rc-card .rc-btn--main:hover:not(:disabled), .rc-over-top .rc-card .rc-btn--main:hover:not(:disabled) { background: #fff; }
+@keyframes rcRow { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes rcCardIn { from { opacity: 0; transform: scale(0.92) translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* a una vuelta no hay nada que contar: sin panel de vuelta (solo en la pista de prácticas) */
+.rc-view .v-lap:empty { display: none; } .rc-view .v-lap:empty ~ .v-ghost { top: 76px; } .rc-view.single .v-lap:empty ~ .v-ghost { top: 14px; }
+.rc-race .rc-over { z-index: 5; }   /* por encima del reloj de carrera */
+
+/* ═══ Estilo ARCADE FLOW para las pantallas del menú (Campeonato, Salón de la fama…): la ilustración detrás, cabecera fija
+   con «Volver» siempre a la vista y paneles oscuros como los botones del menú. Igual con el tema claro y con el oscuro ═══ */
+.af-page { position: absolute; inset: 0; display: flex; flex-direction: column; color: #fff;
+  --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --ink: #231d2b; --pan: rgba(24,19,33,0.86);
+  --panel: rgba(255,255,255,0.1); --btn: var(--pan); --btn-h: rgba(62,54,76,0.94); --text: #fff; --muted: #d4cedd; --line: rgba(255,255,255,0.16); --main: #ffd23a; --main-t: #1c1d1f;
+  background: linear-gradient(rgba(20,16,28,0.72), rgba(20,16,28,0.34) 45%, rgba(20,16,28,0.5)), url(home.webp) 62% 60% / cover #1a1620; }
+.af-head { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 18px clamp(16px, 3vw, 48px) 14px; }
+.af-head h2 { margin: 0; font: italic 900 clamp(26px, 2.6vw, 44px)/1.05 var(--hf); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.af-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
+.af-tabs .rc-mb { white-space: nowrap; } .af-tabs .rc-mb.on { background: #d7d8d6; color: #1c1d1f; }
+.af-tabs .rc-mb:hover:not(:disabled), .af-head > .rc-mb:hover:not(:disabled) { transform: none; }
+.af-tabs .rc-mb.on:hover { background: #fff; }
+.af-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; outline: none; padding: 4px clamp(16px, 3vw, 48px) 28px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.45) transparent; }
+.af-in { max-width: 1500px; margin: 0 auto; }
+.af-lead, .af-empty { display: inline-block; margin: 0 0 12px; background: var(--pan); padding: 8px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; color: #ece6f4 !important; }
+.af-panel { background: var(--pan); border-radius: 12px; }
+/* copas: seis tarjetas, cada una con sus cuatro circuitos; toda la tarjeta es el botón */
+.af-cups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.af-cup { --cc: #ffd23a; padding: 14px 16px 14px; border: 0; border-top: 6px solid var(--cc); display: flex; flex-direction: column; gap: 12px; color: #fff; font: inherit; text-align: start; cursor: pointer; transition: transform 0.12s, background 0.12s; }
+.af-cup:hover, .af-cup:focus-visible { background: rgba(62,54,76,0.94); transform: translateY(-3px); outline: 3px solid var(--cc); outline-offset: 0; }
+.af-cup-speed { --cc: #f0932b; } .af-cup-tech { --cc: #e55a4a; } .af-cup-mount { --cc: #55b866; } .af-cup-flow { --cc: #41a8e0; } .af-cup-jump { --cc: #b07ae0; } .af-cup-master { --cc: #ffd23a; }
+.af-cup-top { display: flex; align-items: center; gap: 14px; } .af-cup-ic { font-size: 40px; line-height: 1; }
+.af-cup strong { display: block; font: italic 900 25px/1.1 var(--hf); } .af-cup small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: #ece6f4; }
+.af-cup-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.af-cup-imgs span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.af-cup-imgs img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 5px; display: block; }
+.af-cup-imgs i { font-style: normal; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-lb-cups { margin: 0 0 12px; } .hf-cups { margin: 0 0 10px; }
+.rc-lb-cups .rc-mb, .hf-cups .rc-mb { font-size: 15px; padding: 9px 16px; }
+@media (max-width: 1050px) { .af-cups { grid-template-columns: repeat(2, minmax(0, 1fr)); } } @media (max-width: 640px) { .af-cups { grid-template-columns: 1fr; } }
+@media (max-height: 860px) and (min-width: 1051px) { .af-cup { padding: 10px 14px; gap: 8px; } .af-cup-ic { font-size: 30px; } .af-cup strong { font-size: 21px; } .af-cup-imgs { gap: 5px 8px; } .af-cup-imgs img { aspect-ratio: 16 / 6.4; } }
+/* salón de la fama */
+.af-in h4 { font: italic 900 19px/1.2 var(--hf); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+.af-page .hf-chips { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.45) transparent; }
+.af-page .hf-circ { background: var(--pan); border-radius: 12px; padding: 12px; }
+.af-page .hf-circ h3 { font: italic 900 26px/1.1 var(--hf); } .af-page .hf-circ .rc-subtle { font-size: 15px; color: #ece6f4; }
+.af-page .hf-chip small, .af-page .hf-pod small { font-size: 13px; } .af-page .hf-chip span { font-size: 14px; }
+.af-page .hf-pod b, .af-page .hf-ph b, .af-page .hf-a b { font-family: var(--hf); font-style: italic; }
+.af-page .hf-pod .hf-car b { font: 700 11px system-ui, sans-serif; }
+.af-page .hf-time { font: italic 900 28px/1.1 var(--hf); } .af-page .hf-p1 .hf-time { font-size: 36px; }
+.af-page .hf-pod.empty { opacity: 1; } .af-page .hf-pod.empty .hf-med { filter: grayscale(1); opacity: 0.6; }
+.af-page .rc-btn { font: italic 900 15px/1.1 var(--hf); background: rgba(255,255,255,0.14); color: #fff; border-radius: 0; padding: 9px 16px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.af-page .rc-btn:hover:not(:disabled) { background: rgba(255,255,255,0.26); }
+.af-page .rc-btn--main { background: #d7d8d6; color: #1c1d1f; } .af-page .rc-btn--main:hover:not(:disabled) { background: #fff; }
+.af-page .rc-res td { background: var(--pan); } .af-page .rc-res .rc-subtle, .af-page .hf-hist small, .af-page .hf-news small { color: var(--muted); }
+.af-page .rc-res tr.m1 { --pc: #ffd23a; } .af-page .rc-res tr.m2 { --pc: #dfe5ee; } .af-page .rc-res tr.m3 { --pc: #e59a5a; }
+.af-page .hf-hist li, .af-page .hf-news li { font-size: 15px; padding: 10px 14px; }
+.af-page .hf-a { opacity: 1; } .af-page .hf-a:not(.got) b, .af-page .hf-a:not(.got) small { opacity: 0.72; } .af-page .hf-a small { font-size: 14px; }
+.af-page .hf-pach i { opacity: 0.4; } .af-page .hf-pach i.on { opacity: 1; }
+@media (max-width: 760px) { .af-page .hf-p1 { order: -1; } .af-head { padding-top: 12px; gap: 8px 12px; } .af-tabs { margin-inline-start: 0; width: 100%; } .af-tabs .rc-mb { flex: 1 1 auto; text-align: center; padding: 9px 12px; } }
+@media (min-width: 1500px) and (min-height: 800px) { .af-in { max-width: 1720px; } .af-cup strong { font-size: 31px; } .af-cup small, .af-cup-imgs i { font-size: 17px; } .af-cup-ic { font-size: 50px; } .af-page .hf-circ .rc-subtle { font-size: 18px; } .af-tabs .rc-mb, .af-head > .rc-mb { font-size: 20px; } .af-lead { font-size: 18px; } .af-cups { gap: 18px; } }
+
+/* ── La sala («Jugar en familia») en estilo Arcade Flow: el código a la izquierda, jugadores y circuito a la derecha, y abajo, fijo, empezar ── */
+.rc-lobby { display: grid; grid-template-columns: clamp(270px, 27vw, 420px) minmax(0, 1fr); gap: 16px; align-items: start; text-align: start; }
+.rc-lb-join { position: sticky; top: 0; padding: 16px 18px; text-align: center; border-top: 6px solid #ffd23a; }
+.rc-lb-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .rc-lb-sec { padding: 14px 18px 16px; }
+.rc-lobby h2 { margin: 0 0 10px; font: italic 900 21px/1.15 var(--hf); } .rc-lobby h2 .rc-subtle { font-size: 0.85em; }
+.rc-lb-join p { margin: 8px 0; } .rc-lb-join .rc-qr { width: min(100%, 260px); height: auto; aspect-ratio: 1; }
+.rc-lb-join .rc-url { font-size: 17px; font-weight: 700; } .rc-lb-join .rc-code { font: italic 900 36px/1 var(--hf); letter-spacing: 5px; color: #ffd23a; vertical-align: -4px; }
+.rc-lobby .rc-subtle { color: #ece6f4; font-size: 15px; } .rc-lobby .rc-small { font-size: 14px; } .rc-lobby .rc-tele { background: rgba(255,255,255,0.1); }
+.rc-lobby .rc-grid { height: clamp(150px, 26vh, 360px); margin: 0 0 10px; }
+.rc-lobby .rc-players { min-height: 0; } .rc-lobby .rc-pl { background: rgba(255,255,255,0.12); border: 0; color: #fff; font-weight: 700; } .rc-lobby .rc-empty { margin: 4px 0; color: #ece6f4; font-size: 15px; }
+.rc-lobby .rc-check { margin: 12px 0 0; font-size: 15px; cursor: pointer; } .rc-lobby .rc-check input { width: 20px; height: 20px; accent-color: #ffd23a; }
+.rc-lobby .rc-h2row { margin: 0 0 10px; } .rc-lobby .rc-lapsel { color: #ece6f4; }
+.rc-lobby .rc-seg { background: rgba(255,255,255,0.1); } .rc-lobby .rc-seg button { color: #fff; } .rc-lobby .rc-seg button.on { background: #d7d8d6; color: #1c1d1f; }
+.rc-lobby .rc-cards { grid-template-columns: repeat(auto-fill, minmax(clamp(170px, 15vw, 260px), 1fr)); gap: 10px; }
+.rc-lobby .rc-pc { background: rgba(255,255,255,0.09); border: 3px solid transparent; color: #fff; } .rc-lobby .rc-pc.on { border-color: #ffd23a; background: rgba(255,210,58,0.16); }
+.rc-lobby .rc-pc-body { padding: 7px 9px 9px; } .rc-lobby .rc-facts > span:not(.rc-env) { display: none; } .rc-lobby .rc-env { font-size: 13px; color: #ece6f4; } .rc-lobby .rc-best { font-size: 13px; color: #ece6f4; }
+.rc-lb-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px clamp(16px, 3vw, 48px); background: rgba(16,12,22,0.9); }
+.rc-lb-foot img { width: 88px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 2px solid #ffd23a; } .rc-lb-foot b { font: italic 900 20px/1.15 var(--hf); }
+.rc-lb-foot .rc-mb--main { margin-inline-start: auto; font-size: 23px; padding: 13px 34px; white-space: nowrap; } .rc-lb-foot .rc-mb--main:hover:not(:disabled) { transform: none; }
+@media (max-width: 760px) { .rc-lobby { grid-template-columns: 1fr; } .rc-lb-join { position: static; } .rc-lb-join .rc-qr { width: 200px; } .rc-lb-foot img { display: none; } .rc-lb-foot b { font-size: 16px; } .rc-lb-foot .rc-mb--main { font-size: 18px; padding: 12px 20px; } }
+@media (min-width: 1500px) and (min-height: 800px) { .rc-lobby h2 { font-size: 28px; } .rc-lobby .rc-subtle, .rc-lobby .rc-check, .rc-lobby .rc-empty, .rc-lobby .rc-pl { font-size: 18px; } .rc-lb-join .rc-qr { width: min(100%, 340px); } .rc-lb-join .rc-url { font-size: 22px; } .rc-lb-join .rc-code { font-size: 52px; } .rc-lb-foot b { font-size: 28px; } .rc-lb-foot .rc-mb--main { font-size: 32px; padding: 16px 48px; } .rc-lb-foot img { width: 120px; } }
+/* pantallas bajas: el panel del código baja con el resto, si no se quedaría cortado */
+@media (max-height: 700px) { .rc-lb-join { position: static; } .rc-lb-foot { padding-block: 6px; } .rc-lb-foot .rc-mb--main { padding-block: 10px; } }
+/* las direcciones, en una sola línea: se tienen que poder copiar a mano desde el sofá */
+.rc-lb-join { container-type: inline-size; } .rc-lb-join .rc-url { font-size: min(22px, 6.1cqw); white-space: nowrap; word-break: normal; } .rc-lobby .rc-tele { word-break: normal; } .rc-lobby .rc-tele b { display: block; white-space: nowrap; font-size: min(20px, 5.2cqw); }
+
+/* «Salir» (o «Pantalla completa»), al final del menú y algo aparte */
+.rc-hm-btns .rc-mb--exit { margin-top: 10px; align-self: flex-start; background: rgba(12,9,17,0.86); }
+@media (max-height: 740px) { .rc-hm-btns .rc-mb--exit { margin-top: 5px; } }
+
+/* «Correr», siempre a la vista aunque la ficha no quepa entera; y la pantalla nunca se desplaza de lado */
+.rc-sel { overflow: clip; }
+.rc-sel-info { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent; }
+.rc-sel-go { position: sticky; bottom: -4px; padding: 6px 0 4px; }
+@media (max-height: 760px) and (min-width: 901px) { .rc-sel-info { gap: 8px; } .rc-sel-info h1 { font-size: clamp(28px, 3.2vw, 42px); } .rc-sel-facts div { padding: 6px 12px 5px; } .rc-sel-pod div { padding: 4px 12px; } .rc-sel-go .rc-mb--main { font-size: 22px; padding: 11px 20px; } }
+@media (max-width: 900px) { .rc-sel { overflow: hidden auto; } }
+
+/* ── La ceremonia del podio: la escena a toda pantalla y los resultados en un panel oscuro a un lado (estilo Arcade Flow) ── */
+.rc-race.podium #hudViews, .rc-race.podium #mini, .rc-race.podium #hudTop, .rc-race.podium #board { visibility: hidden; }
+.rc-race .rc-over.pod { background: none; justify-content: flex-end; align-items: stretch; pointer-events: none; }
+.rc-race .rc-over.pod .rc-card { pointer-events: auto; box-sizing: border-box; width: clamp(350px, 32vw, 560px); min-width: 0; max-width: none; max-height: none; overflow: hidden auto; margin: 0; padding: 26px 26px 22px; gap: 10px; border: 0; border-radius: 0; background: rgba(18,14,26,0.86);
+  text-align: start; animation: rcPodIn 0.5s 0.25s cubic-bezier(.2, .9, .3, 1) both; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.4) transparent; }
+.rc-race .rc-over.pod .rc-card > :first-child { margin-top: auto; }
+.rc-race .rc-over.pod .rc-card h2 { font-size: clamp(38px, 4vw, 66px); -webkit-text-stroke-width: 8px; margin-bottom: 8px; }
+.rc-race .rc-over.pod #resTable, .rc-race .rc-over.pod #resSolo { margin-bottom: 12px; }
+.rc-race .rc-over.pod .rc-res { border-spacing: 0 6px; font-size: clamp(17px, 1.35vw, 23px); font-weight: 700; }
+.rc-race .rc-over.pod .rc-res td { background: rgba(255,255,255,0.09); padding: clamp(8px, 1.3vh, 14px) 12px; }
+.rc-race .rc-over.pod .rc-res tr.p1 td { background: rgba(255,210,58,0.2); }
+.rc-race .rc-over.pod .rc-fam { margin: 0 0 6px; text-align: start; }
+.rc-race .rc-over.pod .rc-btn { text-align: start; font-size: clamp(16px, 1.25vw, 21px); }
+.rc-race .rc-over.pod .rc-btn--main { font-size: clamp(20px, 1.7vw, 30px); padding-block: 15px; }
+.rc-race .rc-over.pod .rc-card > :last-child { margin-bottom: auto; }
+@keyframes rcPodIn { from { transform: translateX(105%); } to { transform: none; } }
+[dir="rtl"] .rc-race .rc-over.pod .rc-card { animation-name: rcPodInL; } @keyframes rcPodInL { from { transform: translateX(-105%); } to { transform: none; } }
+@media (max-width: 860px) { .rc-race .rc-over.pod { align-items: flex-end; } .rc-race .rc-over.pod .rc-card { width: 100%; max-height: 54vh; padding: 14px 16px; animation-name: rcPodUp; } .rc-race .rc-over.pod .rc-card h2 { font-size: 30px; margin: 0; } @keyframes rcPodUp { from { transform: translateY(100%); } to { transform: none; } } }
+.rc-race .rc-over.pod .rc-res td { white-space: nowrap; } .rc-race .rc-over.pod .rc-res td:nth-child(2) { white-space: normal; width: 60%; }
+.rc-race .rc-over.pod .rc-res td { padding-inline: 8px; } .rc-race .rc-over.pod .rc-res td:first-child { width: 34px; } .rc-race .rc-over.pod .rc-res td.gap { padding-inline: 2px; }
+
+/* ── Los tiempos parciales (rc-splits) ── */
+.rc-view .v-lapt.sec { display: flex; align-items: center; gap: 12px; } .rc-view .v-lapt.sec[hidden] { display: none; }
+.rc-view .v-lapt.sec b { background: #ffd23a; color: #231d2b; padding: 1px 9px 2px; border-radius: 5px; } .rc-view .v-lapt.sec i { margin: 0; font-size: 1.25em; }
+.rc-view .v-lapt.sec small { font-size: 0.72em; color: #e6e0ee; } .rc-view .v-lapt.sec em { font-style: inherit; }
+.rc-view .v-lapt, .rc-sec { font-variant-numeric: tabular-nums; }
+.v-lapt .up, .rc-sec .up { color: #ff6a5a; } .v-lapt .dn, .rc-sec .dn { color: #4fe36a; } .v-lapt .gd, .rc-view .v-lapt i.gd, .rc-sec .gd { color: #ffd23a; }
+.rc-view .v-prog s { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: #ffd23a; }
+.rc-sec { display: flex; gap: 12px; align-items: center; } .rc-sec[hidden], .rc-sec canvas[hidden] { display: none; }
+.rc-sec > div { flex: 1; min-width: 0; } .rc-sec canvas { width: 36%; height: auto; flex: none; }
+.rc-sec table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1vw, 17px); font-weight: 700; }
+.rc-sec th { font-size: 0.76em; font-weight: 600; color: #cfc9d8; text-align: end; padding: 2px 5px; } .rc-sec td { text-align: end; padding: 4px 5px; border-top: 1px solid rgba(255,255,255,0.13); white-space: nowrap; }
+.rc-sec th:first-child, .rc-sec td:first-child { text-align: start; } .rc-sec tr.worst td { background: rgba(255,106,90,0.2); }
+.rc-sec p { margin: 6px 0 0; font-size: clamp(13px, 0.95vw, 16px); color: #e6e0ee; } .rc-sec p.w { color: #ff9a8e; }
+.rc-sec u { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-inline-end: 6px; } .rc-sec .many td:first-child { overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
+@media (max-width: 1100px) { .rc-sec canvas { display: none; } }
+/* pantallas bajas: que los botones se vean sin bajar */
+@media (max-height: 860px) and (min-width: 861px) { .rc-race .rc-over.pod .rc-card { padding-block: 14px 12px; gap: 6px; } .rc-race .rc-over.pod .rc-card h2 { font-size: 36px; margin-bottom: 0; } .rc-race .rc-over.pod .rc-big-time { font-size: 44px; } .rc-race .rc-over.pod #resSolo p { margin-block: 3px; } .rc-race .rc-over.pod #resTable, .rc-race .rc-over.pod #resSolo { margin-bottom: 4px; }
+  .rc-race .rc-over.pod .rc-btn { padding-block: 8px; } .rc-race .rc-over.pod .rc-btn--main { padding-block: 10px; } .rc-sec td { padding-block: 2px; } }

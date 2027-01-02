@@ -4,6 +4,7 @@
    cada uno sigue a uno distinto (los que van a por la torre, primero). Un cono de luz con el brillo en el shader
    (aditivo, sin escribir profundidad): barato, una malla por reflector.
    ═══════════════════════════════════════════════════════════════════════════ */
+import { toon } from "./toon.js";
 
 const BEAM_L = 2200, BEAM_R = 85;
 
@@ -34,7 +35,7 @@ void main() {
   gl_FragColor = vec4(uCol, a);
 }`,
   });
-  const housingMat = new THREE.MeshStandardMaterial({ color: 0x4a4f56, roughness: 0.6, metalness: 0.5 });
+  const housingMat = toon(THREE, { color: 0x4a4f56, roughness: 0.6, metalness: 0.5 });
   const glassOn = new THREE.MeshBasicMaterial({ color: 0xfff4d8 }), glassOff = new THREE.MeshBasicMaterial({ color: 0x2a2c30 });
   const glowTex = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
@@ -104,15 +105,5 @@ void main() {
   const _taken = new Set();
   // el material del brillo es de cada reflector: se libera (geometrías y demás materiales son compartidos)
   function clear() { for (const L of list) { scene.remove(L.base); L.glow.material.dispose(); } list.length = 0; }
-  // Arena Neón: haces de colores (a, b alternos); null = el blanco cálido de siempre
-  const beamMatB = beamMat.clone(); beamMatB.uniforms.uI = beamMat.uniforms.uI;
-  const warm = new THREE.Color(1.0, 0.96, 0.86), warmGlow = new THREE.Color(0xfff1d0);
-  function setTint(a, b) {
-    beamMat.uniforms.uCol.value.copy(a ? new THREE.Color(a) : warm);
-    beamMatB.uniforms.uCol.value.copy(b ? new THREE.Color(b) : a ? new THREE.Color(a) : warm);
-    list.forEach((L, i) => { L.beam.material = i % 2 && (a || b) ? beamMatB : beamMat; L.glow.material.color.copy(a ? new THREE.Color(i % 2 && b ? b : a) : warmGlow); });
-    tint = [a, b];
-  }
-  let tint = [null, null];
-  return { build: (...x) => { build(...x); if (tint[0]) setTint(tint[0], tint[1]); }, update, clear, setTint, get list() { return list; } };
+  return { build, update, clear, get list() { return list; } };
 }

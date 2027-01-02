@@ -1,14 +1,14 @@
 {
   "id": "sky-guardians",
   "name": "Arcade Flow Sky Defender",
-  "version": "1.5.0",
+  "version": "3.0.0",
   "author": "Álvaro C. Chulvi",
-  "description": "Air-combat survival over your own maps: defend a giant communication tower against ever stronger waves of enemy aircraft.",
+  "description": "Air-combat survival over a cartoon-style big city: defend a giant communication tower against an attack that never stops, and see how long it stands.",
   "icon": "✈️",
   "license": "MIT",
   "category": "games",
-  "min_offlined": "4.0.0",
-  "permissions": [],
+  "min_offlined": "5.0.0",
+  "permissions": ["rooms"],
   "name_i18n": {
     "en": "Arcade Flow Sky Defender",
     "es": "Arcade Flow Sky Defender",
@@ -22,15 +22,28 @@
     "ru": "Arcade Flow Sky Defender"
   },
   "description_i18n": {
-    "en": "Air-combat survival over your own maps: defend a giant communication tower against ever stronger waves of enemy aircraft.",
-    "es": "Survival de combate aéreo sobre tus mapas: defiende una torre de comunicaciones gigante de oleadas de aviones enemigos cada vez más fuertes.",
-    "fr": "Survie en combat aérien sur vos propres cartes : défendez une tour de communication géante contre des vagues d'avions ennemis toujours plus fortes.",
-    "pt": "Sobrevivência em combate aéreo sobre os seus mapas: defenda uma torre de comunicações gigante de vagas de aviões inimigos cada vez mais fortes.",
-    "it": "Sopravvivenza in combattimento aereo sulle tue mappe: difendi una torre di comunicazione gigante da ondate di aerei nemici sempre più forti.",
-    "de": "Luftkampf-Survival über deinen eigenen Karten: Verteidige einen riesigen Funkturm gegen immer stärkere Wellen feindlicher Flugzeuge.",
-    "zh": "在你自己的地图上进行空战生存：保卫一座巨大的通信塔，抵御一波比一波强的敌机。",
-    "hi": "अपने नक्शों पर हवाई युद्ध सर्वाइवल: एक विशाल संचार टावर को लगातार मज़बूत होती दुश्मन विमानों की लहरों से बचाएँ।",
-    "ar": "بقاء في قتال جوي فوق خرائطك: دافع عن برج اتصالات عملاق أمام موجات من الطائرات المعادية تزداد قوة.",
-    "ru": "Выживание в воздушном бою над вашими картами: защищайте гигантскую башню связи от всё более сильных волн вражеских самолётов."
+    "en": "Air-combat survival over a cartoon-style big city: defend a giant communication tower against an attack that never stops, and see how long it stands.",
+    "es": "Survival de combate aéreo sobre una gran ciudad de dibujos animados: defiende una torre de comunicaciones gigante de un ataque sin pausas y mira cuánto tiempo aguanta en pie.",
+    "fr": "Survie en combat aérien au-dessus d'une grande ville de dessin animé : défendez une tour de communication géante contre une attaque sans répit et voyez combien de temps elle tient.",
+    "pt": "Sobrevivência em combate aéreo sobre uma grande cidade de desenho animado: defenda uma torre de comunicações gigante de um ataque sem pausas e veja quanto tempo ela resiste.",
+    "it": "Sopravvivenza in combattimento aereo sopra una grande città da cartone animato: difendi una torre di comunicazione gigante da un attacco senza sosta e scopri quanto resiste.",
+    "de": "Luftkampf-Survival über einer Großstadt im Zeichentrickstil: Verteidige einen riesigen Funkturm gegen einen Angriff ohne Pause und sieh, wie lange er stehen bleibt.",
+    "zh": "卡通大都市上空的空战生存：保卫一座巨大的通信塔，抵御永不停歇的进攻，看看它能坚持多久。",
+    "hi": "कार्टून शैली के बड़े शहर के ऊपर हवाई युद्ध सर्वाइवल: एक विशाल संचार टावर को लगातार जारी हमले से बचाएँ और देखें कि वह कितनी देर टिकता है।",
+    "ar": "بقاء في قتال جوي فوق مدينة كبيرة بأسلوب الرسوم المتحركة: دافع عن برج اتصالات عملاق أمام هجوم لا يتوقف وانظر كم من الوقت يصمد.",
+    "ru": "Выживание в воздушном бою над большим мультяшным городом: защищайте гигантскую башню связи от непрерывной атаки и узнайте, сколько она продержится."
+  },
+  "menu_description": "Air combat over a cartoon-style big city",
+  "menu_description_i18n": {
+    "en": "Air combat over a cartoon-style big city",
+    "es": "Combate aéreo sobre una gran ciudad",
+    "fr": "Combat aérien sur une grande ville",
+    "pt": "Combate aéreo sobre uma grande cidade",
+    "it": "Duelli aerei su una grande città",
+    "de": "Luftkampf über einer Großstadt",
+    "zh": "卡通大都市上空的空战",
+    "hi": "बड़े कार्टून शहर के ऊपर हवाई युद्ध",
+    "ar": "قتال جوي فوق مدينة كرتونية كبيرة",
+    "ru": "Воздушный бой над большим городом"
   }
 }

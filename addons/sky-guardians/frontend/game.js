@@ -4,25 +4,27 @@
    menús (menu.js), torres (tower.js), naves (planes.js), mandos arcade (arcade.js), combate y oleadas
    (combat.js), partidas/ranking/logros (stats.js), entrenamiento (training.js) y textos (texts.js).
    ═══════════════════════════════════════════════════════════════════════════ */
-import { createTower, BASE_HALF, TOWER_SCALE, TOWER_H } from "./tower.js";
-import { createMonument } from "./monument.js";
-import { sgPlanes, SG_ATTACK, SG_FIGHTER, applyLivery } from "./planes.js";
+import { createTower, BASE_HALF, TOWER_SCALE, TOWER_H, VIEW_K } from "./tower.js";
+import { sgPlanes, SG_ATTACK, applyLivery, crewLivery } from "./planes.js";
 import { logoSvg } from "./logo.js";
 import { createCombat } from "./combat.js";
 import { createArcade } from "./arcade.js";
-import { createStats, today, daySeed, PERF_DEBUG } from "./stats.js";
+import { createStats, PERF_DEBUG } from "./stats.js";
 import { createMenu } from "./menu.js";
+import { createFamily } from "./family.js";
+import { createFull } from "./fullscreen.js";
 import { createTraining } from "./training.js";
 import { NAME, TX } from "./texts.js";
 import { createAudio } from "./audio.js";
 import { bindings as KB, ACTIONS, firstPad } from "./controls.js";
 import { createPerf } from "./perf.js";
-import { createArena, ARENA_LL, PALETTES, PALETTE_IDS } from "./arena.js";
+import { createArena, ARENA_LL } from "./arena.js";
 
-const VERSION = "1.5.0";   // con stats.RULES = 3 (racha, oleadas finales, jefe y bonus de torre nuevos)
-const PLANES = [{ key: "p_attack", id: SG_ATTACK }, { key: "p_fighter", id: SG_FIGHTER }];
-const SITE_MAX = 1200;                // la torre puede apartarse del punto elegido hasta esto para encontrar sitio
-const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (93 m)
+const VERSION = "3.0.0";   // con stats.RULES = 8 (menos enemigos y más duros; ciudad de dibujo)
+const PLANE = SG_ATTACK;              // todos juegan igual: una nave, una ciudad y una dificultad (récords comparables)
+const CITY_SEED = 7;
+const MAX_H = 460;   // rascacielos: hasta tres cuartos de la torre (600 m)
+const PLAZA = BASE_HALF * TOWER_SCALE; // media anchura de la explanada a escala (141 m)
 const ZONE_WARN = 4500, ZONE_MAX = 6000;
 const LS = "sg_last";
 // Gráficos: resolución interna como mucho esta parte de la de la pantalla (0 = sin límite). En una gráfica integrada
@@ -34,58 +36,43 @@ const GFX_TERRAIN = { perf: { q: "low", far: 12000, lod: 0.85, cache: 130 }, bal
 
 export default function init(api) {
   const { THREE, S, HOOK, LANG } = api;
-  const M_KEYS = new Set(["streakLost", "aaOff", "bossP3", "bossRam", "back2", "tower", "shot", "towerHit", "towerDown", "gameOver", "kitCarry", "repaired", "victorySub", "victoryTitle", "th_strike", "graphTitle"]);
-  let monName = null;   // en partida defendiendo un monumento: su nombre (y las frases de la torre cambian)
-  const t = (k, p) => {
-    if (monName && k === "towerLbl") return monName;
-    if (monName && M_KEYS.has(k)) k += "_m";
-    let s = (TX[LANG] || TX.en)[k] ?? TX.en[k] ?? k; if (p) s = s.replace(/\{(\w+)\}/g, (_, x) => (p[x] != null ? String(p[x]) : "")); return s;
-  };
+  const t = (k, p) => { let s = (TX[LANG] || TX.en)[k] ?? TX.en[k] ?? k; if (p) s = s.replace(/\{(\w+)\}/g, (_, x) => (p[x] != null ? String(p[x]) : "")); return s; };
   const st = (() => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch { return {}; } })();
-  st.plane = st.plane === 1 ? 1 : 0;
-  if (!["easy", "normal", "hard"].includes(st.diff)) st.diff = "normal";
-  // Quien empieza, en «Corta» (10 oleadas, 6–11 min): la partida rápida que mejor enseña el juego
-  if (!["survival", "short", "daily", "blitz"].includes(st.mode)) st.mode = "short";
-  if (!["auto", "clear", "storm", "night"].includes(st.weather)) st.weather = "auto";
-  if (st.target !== "monument") st.target = "tower";
-  // Escenario: «arena» (Arena Neón, propia, sin mapa) o «city» (tu ciudad, con un mapa descargado). El reto diario y
-  // el entrenamiento, siempre en la arena (iguales para todos y sin descargas)
-  if (st.place !== "city") st.place = "arena";
-  // La Arena Neón necesita el motor v3 (escenario sin mapa, gameBudget, HOOK.sky). Con uno anterior: «Tu ciudad»
-  const ARENA_OK = (api.version || 1) >= 3 && typeof api.gameBudget === "function";
-  // Paleta de la arena: «auto» = al azar en cada partida (el reto diario, la del día)
-  if (st.palette !== "auto" && !PALETTES[st.palette]) st.palette = "auto";
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch { } };
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify({ livery: st.livery, res: st.res })); } catch { } };
   if (LANG === "ar") document.documentElement.dir = "rtl";
   document.documentElement.lang = LANG;   // para partir bien las palabras largas (guiones)
   const title = NAME[LANG] || NAME.en;
   document.title = title;
   // Las naves de los Guardianes, en la lista del motor (una vez)
-  for (const P of sgPlanes(api.AIRCRAFT)) if (!api.AIRCRAFT.some(a => a.id === P.id)) api.AIRCRAFT.push(P);
+  for (const P of sgPlanes()) if (!api.AIRCRAFT.some(a => a.id === P.id)) api.AIRCRAFT.push(P);
   applyLivery(api.AIRCRAFT, st.livery);   // librea elegida (se desbloquean por rango; menu.js comprueba el rango)
 
   // ── Capas propias en vuelo: aviso de derribo y de zona; lo que sobra del HUD de Wiki Flight, oculto ──
   const css = document.createElement("style");
   css.textContent = `
-  #sg-down { position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; pointer-events: none; font: 15px system-ui, sans-serif; color: #e9e9ea; }
-  #sg-down .box { background: rgba(23,24,26,.92); border: 1px solid #2b2c31; border-radius: 14px; padding: 20px 26px; text-align: center; min-width: 260px; }
-  #sg-down h2 { margin: 0 0 8px; }
+  #help { display: none !important; }   /* las teclas de Wiki Flight no valen aquí: están en Controles */
+  #sg-down, #sg-load, #sg-zone { --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --it: italic; } html:is(:lang(ar), :lang(hi), :lang(zh)) :is(#sg-down, #sg-load, #sg-zone) { --it: normal; }
+  #sg-down { position: fixed; inset: 0; z-index: 49; display: grid; place-items: center; pointer-events: none; font: 15px system-ui, sans-serif; color: #fff; }
+  #sg-down .box { background: rgba(22,17,32,.9); border-radius: 14px; padding: 20px 30px; text-align: center; min-width: 260px; }
+  #sg-down h2, #sg-load h2 { margin: 0 0 8px; font: 900 30px/1.1 var(--hf); font-style: var(--it); }
   #sg-zone { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 48; pointer-events: none; font: 600 20px system-ui, sans-serif;
              color: #ffd2c8; background: rgba(120,22,16,.72); border: 1px solid rgba(255,120,100,.55); border-radius: 10px; padding: 10px 18px; }
   #sg-zone.blink { animation: sgblink 0.8s steps(2) infinite; }
   .sg-hide { display: none !important; }
   body.fs-plugin #loading { display: none !important; }
-  #sg-load { position: fixed; inset: 0; z-index: 47; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, rgba(20,28,40,.92), rgba(6,9,13,.97));
-             font: 15px/1.5 system-ui, sans-serif; color: #e9e9ea; }
+  #sg-load { position: fixed; inset: 0; z-index: 47; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, rgba(58,30,78,.94), rgba(14,9,24,.98)); font: 15px/1.5 system-ui, sans-serif; color: #fff; }
   #sg-load .box { width: min(560px, calc(100vw - 40px)); text-align: center; }
-  #sg-load h2 { margin: 0 0 4px; font-size: 1.9rem; } #sg-load .where { color: #9aa3ad; margin-bottom: 26px; }
-  #sg-load .tip { min-height: 4.5em; padding: 14px 18px; background: rgba(28,29,33,.8); border: 1px solid #2b2c31; border-radius: 12px; text-align: left; }
-  #sg-load .tip b { display: block; color: #ffb020; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
-  #sg-load .bar { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; margin: 22px 0 6px; overflow: hidden; } #sg-load .bar i { display: block; height: 100%; width: 0; background: #c9ced6; transition: width .3s; }
-  #sg-load .step { color: #8f99a5; font-size: .85rem; }
-  #sg-load button { margin-top: 14px; font: inherit; color: #e9e9ea; background: #222327; border: 1px solid #3a3d44; border-radius: 9px; padding: 8px 18px; cursor: pointer; }
-  body.fs-plugin #panel6, body.fs-plugin #minimap, body.fs-plugin #mm-zoom, body.fs-plugin #h-left, body.fs-plugin #h-info { display: none !important; }
+  #sg-load .where { color: #cfc8dc; margin-bottom: 26px; }
+  #sg-load .tip { min-height: 4.5em; padding: 14px 18px; background: rgba(22,17,32,.84); border-radius: 12px; border-inline-start: 6px solid #ffd23a; text-align: start; }
+  #sg-load .tip b { display: block; color: #ffd23a; font: 900 14px/1.3 var(--hf); font-style: var(--it); margin-bottom: 4px; }
+  #sg-load .bar { height: 7px; background: rgba(255,255,255,.14); margin: 22px 0 6px; overflow: hidden; } #sg-load .bar i { display: block; height: 100%; width: 0; background: #ffd23a; transition: width .3s; }
+  #sg-load .step { display: block; color: #cfc8dc; font-size: .9rem; background: none; border: 0; padding: 0; margin: 0; }
+  #sg-load button { margin-top: 14px; font: 900 17px/1.15 var(--hf); font-style: var(--it); color: #1c1d1f; background: #d7d8d6; border: 0; padding: 12px 28px; cursor: pointer; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); } #sg-load button:hover { background: #fff; }
+  body.fs-plugin #panel6, body.fs-plugin #minimap, body.fs-plugin #mm-zoom, body.fs-plugin #h-left, body.fs-plugin #hudc, body.fs-plugin #h-info { display: none !important; }
+  body.fs-plugin #flash { bottom: 14px; }
   body.sg-replay #hud, body.sg-replay #hudc, body.sg-replay #cams, body.sg-replay #sg-zone, body.sg-replay #sg-down { display: none !important; }   /* repetición: solo la imagen */
+  /* pantalla partida: sin la brújula ni las cámaras del motor (cada uno las lleva en su móvil); la barra, solo al mover el ratón */
+  body.sg-multi #hudc, body.sg-multi #cams { display: none !important; } body.sg-multi #h-tr { opacity: 0; transition: opacity .3s; } body.sg-multi.sg-mouse #h-tr { opacity: 1; }
   @keyframes sgblink { 50% { opacity: .35; } }`;
   document.head.appendChild(css);
   const down = document.createElement("div"); down.id = "sg-down"; down.className = "sg-hide";
@@ -96,7 +83,7 @@ export default function init(api) {
   load.innerHTML = `<div class="box">${logoSvg(70)}<h2>${title}</h2><div class="where" id="sg-load-where"></div><div class="tip"><b>${t("tipLbl")}</b><span id="sg-load-tip"></span></div>
     <div class="bar"><i id="sg-load-bar"></i></div><div class="step" id="sg-load-step"></div><button id="sg-load-go" class="sg-hide">${t("goNow")}</button></div>`;
   document.body.appendChild(load);
-  const NTIPS = 21;
+  const NTIPS = 26;
   let tipI = Math.floor(Math.random() * NTIPS), tipT = 0;
   document.getElementById("sg-load-go").onclick = () => { const b = document.getElementById("loading-go"); if (b) b.click(); };
   setInterval(() => {
@@ -106,86 +93,28 @@ export default function init(api) {
     document.getElementById("sg-load-bar").style.width = (pct && pct.textContent) || "0%";
     document.getElementById("sg-load-step").textContent = `${step ? step.textContent : ""} · ${(pct && pct.textContent) || ""}`;
     document.getElementById("sg-load-go").classList.toggle("sg-hide", !go || go.classList.contains("hidden"));
-    document.getElementById("sg-load-where").textContent = inArena() ? t("arenaName") : st.point ? st.point.name : "";
+    document.getElementById("sg-load-where").textContent = t("arenaName");
     if ((tipT += 0.25) >= 6 || !document.getElementById("sg-load-tip").textContent) { tipT = 0; tipI = (tipI + 1) % NTIPS; document.getElementById("sg-load-tip").textContent = t("tip" + (tipI + 1)); }
   }, 250);
   const zone = document.createElement("div"); zone.id = "sg-zone"; zone.className = "sg-hide";
   document.body.appendChild(zone);
   const $ = id => document.getElementById(id);
 
-  // Dibujo sobre el mapa al elegir el punto: la torre y el borde de la zona de combate
-  function battleOverlay(lat, lon) {
-    const k = 111320, ll = (x, z) => [lon + x / (k * Math.cos(lat * Math.PI / 180)), lat - z / k];
-    const ring = [];   // la torre en el punto y el borde de la zona de combate alrededor
-    for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2; ring.push(ll(Math.cos(a) * ZONE_MAX, Math.sin(a) * ZONE_MAX)); }
-    return { type: "FeatureCollection", features: [
-      { type: "Feature", properties: { stroke: "#ffb020", width: 2, fill: "#ffb020", fillOpacity: 0.04 }, geometry: { type: "Polygon", coordinates: [ring] } },
-      { type: "Feature", properties: { fill: "#e0403a" }, geometry: { type: "Point", coordinates: ll(0, 0) } }] };
-  }
-
-  // ── Sitio de la torre: suelo despejado (sin edificios ni agua, poca pendiente) cerca del punto elegido ──
-  const H = PLAZA + 10;
-  const FOOT = []; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) FOOT.push([i * H / 3, j * H / 3]);
-  function siteScore(x, z) {   // null = no vale; si no, cuanto menos mejor
-    let lo = Infinity, hi = -Infinity, unknown = 0;
-    for (const [dx, dz] of FOOT) {
-      const X = x + dx, Z = z + dz;
-      if (api.roofAt(X, Z) !== null) return null;
-      if (api.isWater(X, Z) === true) return null;
-      if (api.readyZ(X, Z) < 13) unknown++;
-      const g = api.groundAt(X, Z); lo = Math.min(lo, g); hi = Math.max(hi, g);
-    }
-    if (hi - lo > 45) return null;
-    return (hi - lo) * 2 + unknown * 6;
-  }
-  function findSite(vx, vz) {
-    let best = null, bs = Infinity;
-    for (let r = 0; r <= SITE_MAX; r += 60) {
-      const n = r === 0 ? 1 : Math.max(8, Math.round(r / 45));
-      for (let k = 0; k < n; k++) {
-        const a = k / n * Math.PI * 2 + r * 0.01, x = vx + Math.cos(a) * r, z = vz + Math.sin(a) * r;
-        const s = siteScore(x, z); if (s === null) continue;
-        const sc = s + r * 0.012;
-        if (sc < bs) { bs = sc; best = [x, z]; }
-      }
-      if (best && bs < r * 0.012 + 4) break;   // ya hay uno bueno: no hace falta buscar más lejos
-    }
-    return best || [vx, vz];
-  }
-
-  // ── La torre (o el monumento): una lista de uno, que es lo que espera el combate (towers()) ──
+  // ── La torre: una lista de uno, que es lo que espera el combate (towers()); siempre en el centro de la arena ──
   let towers = null;
-  function baseY(x, z) {   // la losa se apoya en lo más bajo de su planta (en ladera, se hunde en lo alto)
+  function baseY(x, z) {   // la losa se apoya en lo más bajo de su planta
     let m = Infinity;
     const h = PLAZA;
     for (const [dx, dz] of [[0, 0], [h, h], [-h, h], [h, -h], [-h, -h], [h, 0], [-h, 0], [0, h], [0, -h]]) m = Math.min(m, api.groundAt(x + dx, z + dz));
     return m;
   }
-  function placeTower(o) {
-    const [x, z] = findSite(o.vx, o.vz);
-    o.x = x; o.z = z; o.tw.root.position.set(x, baseY(x, z), z);
-  }
   function buildTowers() {
     clearTowers();
-    towers = [];
-    monName = null;
-    // Defender un monumento 3D: el que pone Wiki Flight en su sitio (si ya no está, la torre de siempre)
-    if (mode === "game" && !inArena() && st.mode !== "daily" && st.target === "monument" && st.lm) {
-      const L = api.S.lm && api.S.lm.list.find(x => x.id === st.lm.id);
-      if (L) {
-        const tw = createMonument(api, L);
-        towers.push({ tw, kind: "monument", H: tw.H, R: tw.R, x: L.X, z: L.Z, vx: L.X, vz: L.Z, fixed: true });
-        monName = st.lm.name || L.m.name; window.__sgTowers = towers; return;
-      }
-      api.flash(t("lmMissing"), 5000);
-    }
-    // La torre, en el punto elegido (o lo más cerca con sitio); en la arena, con piel de neón
-    const tw = createTower(THREE, { seed: 1000, scale: TOWER_SCALE, style: inArena() ? "neon" : null });
-    tw.root.rotation.y = Math.random() * Math.PI * 2;
+    const tw = createTower(THREE, { seed: 1000, scale: TOWER_SCALE });
+    tw.root.rotation.y = 0;
     api.scene.add(tw.root);
-    const o = { tw, vx: 0, vz: 0, x: 0, z: 0, H: TOWER_H * TOWER_SCALE, R: PLAZA };
-    placeTower(o);
-    towers.push(o);
+    tw.root.position.set(0, baseY(0, 0), 0);
+    towers = [{ tw, vx: 0, vz: 0, x: 0, z: 0, H: TOWER_H * TOWER_SCALE, R: PLAZA }];
     window.__sgTowers = towers;   // pruebas desde la consola
   }
   function clearTowers() { if (towers) for (const o of towers) o.tw.dispose(); towers = null; }
@@ -197,19 +126,20 @@ export default function init(api) {
   const unlock = () => { if (sound.init()) sound.music(true); };
   addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
   const stats = createStats();
-  let mode = "game";   // "game" o "training"
+  let mode = "game";   // "game", "training" o "family"
   const combat = createCombat(api, { t, towers: () => towers || [], sound, onWeather: w => { if (api.setWeather) api.setWeather(w); }, onGameOver: r => {
     savePerf();
-    const res = stats.addRun(r, { plane: S.P.id, point: inArena() ? t("arenaName") : st.point && st.point.name, day: r.mode === "daily" ? playDay : undefined, lm: monName || undefined });
+    const res = r.crew ? { team: r.crew.length > 1 ? stats.addTeam(r) : null } : stats.addRun(r, { plane: S.P.id });
+    if (r.crew) family.results(r, res.team);
     quietPause(true);
-    menu.showResults({ ...r, plane: S.P.id }, res);
+    menu.showResults(r, res);
   } });
   window.__sgCombat = combat;
   // Registro de rendimiento de cada partida (se guarda al acabar o al abandonar; ver perf.js)
   const perf = createPerf(api, () => { const s = combat.state; let en = 0; for (const e of s.enemies) if (e.alive) en++; return { kills: s.game.kills, wave: s.game.wave, phase: s.game.phase, enemies: en, hud: combat.hudCost() }; },
     { full: PERF_DEBUG, fpsOn: () => !!settingsCache.fps });   // el registro completo, solo depurando; si no, solo el contador de fps
   window.__sgPerf = perf;
-  const savePerf = () => { if (!perf.on) return; perf.stop(); if (PERF_DEBUG) stats.savePerf(perf.report({ mode: st.mode, diff: st.diff, weather: st.weather, target: st.target, gfx: settingsCache.gfx, plane: S.P && S.P.id })); };
+  const savePerf = () => { if (!perf.on) return; perf.stop(); if (PERF_DEBUG) stats.savePerf(perf.report({ gfx: settingsCache.gfx })); };
   // Contador de fps (Ajustes): esquina de arriba a la izquierda
   const fpsEl = document.createElement("div"); fpsEl.id = "sg-fps";
   Object.assign(fpsEl.style, { position: "fixed", left: "10px", top: "8px", zIndex: 45, font: "600 12px system-ui, sans-serif", color: "#cfd6dd", background: "rgba(10,13,18,.6)", padding: "3px 8px", borderRadius: "7px", pointerEvents: "none", display: "none" });
@@ -220,120 +150,130 @@ export default function init(api) {
   const training = createTraining(api, { t, combat, towers: () => towers || [], camOnTarget: () => arcade.camOnTarget,
     onDone: () => { const n = stats.trained(); quietPause(true); menu.showTrainingDone(n); },
     onSkip: () => quit() });
+  // La resolución, según lo que aguante el equipo: el motor no la baja hasta los 27 fps, y un juego de reflejos necesita más.
+  // Tres segundos seguidos por debajo de MIN_FPS, un escalón menos; si bajar no ayuda (el freno es otro), se deshace y se deja.
+  // Se recuerda; cada vez que se abre el juego se prueba un escalón más. En «Calidad» manda el motor
+  const res = (() => {
+    const MIN_FPS = 45, STEP = 0.1, FLOOR = { perf: 0.5, bal: 0.6 };
+    let gfx = "", k = 0, n = 0, t0 = 0, low = 0, wait = 0, before = 0, done = false;
+    const top = () => Math.min(GFX_CAP[gfx] || 0, devicePixelRatio || 1), put = v => { k = v; st.res = { gfx, k: +v.toFixed(2) }; save(); api.setResolutionCap(v); };
+    return {
+      begin(g) { gfx = g; low = 0; before = 0; done = !FLOOR[g]; const o = st.res; if (!GFX_CAP[g]) return k = 0; return k = o && o.gfx === g && o.k > 0 ? Math.min(top(), Math.max(FLOOR[g], o.k + STEP)) : GFX_CAP[g]; },
+      rest() { t0 = 0; low = 0; wait = performance.now() + 3000; },   // en pausa, al despegar…: no cuenta
+      tick() {
+        if (done || !api.setResolutionCap || document.hidden) return;
+        const now = performance.now(); if (now < wait) return; if (!t0) { t0 = now; n = 0; return; }
+        n++; if (now - t0 < 1000) return;
+        const fps = n * 1000 / (now - t0), min = S.fpsCap ? Math.min(MIN_FPS, S.fpsCap * 0.87) : MIN_FPS; t0 = now; n = 0;
+        if (fps >= min || fps < 5) { low = 0; if (fps >= min) before = 0; return; }
+        if (++low < 3) return; low = 0;
+        if (before && fps < before.fps * 1.04) { done = true; put(before.k); return; }
+        const v = Math.max(FLOOR[gfx], Math.min(k, top()) - STEP); if (v >= Math.min(k, top()) - 0.01) { done = true; return; }
+        before = { fps, k }; put(v); wait = now + 3000; t0 = 0;
+      },
+      get k() { return k; },
+    };
+  })();
   let pausedByUs = false, settingsCache = {}, lastGfx = null;
   // Pausa sin la ventana de pausa (resultados, fin del entrenamiento, «Otra vez»). El motor llama a HOOK.pause
   // en el acto, así que la marca se pone antes y se quita después: nunca se queda colgada.
   function quietPause(on) { pausedByUs = true; api.pause(on); pausedByUs = false; }
-  const TURBO_S = 3; let turboT = 0;
-  // Cielo de la arena (motor v2+): sus colores y el sol de franjas
-  HOOK.sky = (SKY, dir) => (arena && arena.root.parent && S.arena ? arena.skyTint(SKY, dir) : null);
-  const menu = createMenu(api, {
-    t, stats, state: st, save, PLANES, title, version: VERSION, overlay: battleOverlay, sound, arenaOK: ARENA_OK,
+  const TURBO_S = 3;
+  // Cielo de la arena (motor v2+): la hora la marca el minuto de partida (sky.js)
+  HOOK.sky = SKY => (arena && arena.root.parent && S.arena ? arena.skyTint(SKY, S.atm) : null);
+  const full = createFull();   // pantalla completa al entrar y «Salir» en el menú
+  // «Jugar en familia»: la sala y los móviles (family.js); necesita el servidor de sala y el motor v4 de Offlined
+  const family = createFamily({ lang: LANG, onAgain: () => { if (menu.overlayKind === "results") { menu.closeOverlay(); restart(); } },
+    onTaken: () => { if (S.running && mode === "family") quit(); } });   // la partida sigue en otra pantalla: aquí se deja
+  const menu = createMenu(api, { full, family, canFamily: (api.version || 1) >= 4, onFamily: () => launch("family"),
+    t, stats, state: st, plane: PLANE, title, version: VERSION, sound,
     applySettings: s => { if (s.gfx !== lastGfx) {   // solo si cambian los gráficos: reajustar la calidad automática a media partida la reinicia
-        lastGfx = s.gfx; if (api.setResolutionCap) api.setResolutionCap(GFX_CAP[s.gfx] || 0); if (api.gameBudget) api.gameBudget(GFX_TERRAIN[s.gfx] || GFX_TERRAIN.bal); } S.invert = !!s.invert; arcade.setSens(s.sens); combat.setAssist(s.assist); combat.setHudScale({ s: 0.85, m: 1, l: 1.2 }[s.hud] || 1);
-      if (combat.setCalm) combat.setCalm(!!s.calm);   // «Reducir efectos»: menos sacudidas, sin cámara lenta, destellos suaves
-      if (combat.setGfx) combat.setGfx(s.gfx);   // tope de enemigos si el motor no da su calidad automática
+        lastGfx = s.gfx; if (api.setResolutionCap) api.setResolutionCap(res.begin(s.gfx)); if (api.gameBudget) api.gameBudget(GFX_TERRAIN[s.gfx] || GFX_TERRAIN.bal); } S.invert = !!s.invert; arcade.setSens(s.sens); combat.setHudScale({ s: 0.85, m: 1, l: 1.2 }[s.hud] || 1);
+      if (combat.setGfx) combat.setGfx(s.gfx);   // con «Rendimiento», el HUD lleva menos adornos
       settingsCache = s; },
     setLivery: id => { st.livery = id; save(); applyLivery(api.AIRCRAFT, id); },
     previewLivery: id => applyLivery(api.AIRCRAFT, id || st.livery),
     onPlay: () => launch("game"), onTraining: () => launch("training"),
     // repetición de los últimos 30 s: al acabar vuelve a los resultados
     onReplay: () => { if (!combat.replay(() => { menu.reopenResults(); })) menu.reopenResults(); },
-    canReplay: () => combat.canReplay && (api.version || 1) >= 2,   // la cámara de la repetición necesita HOOK.camera (motor v2)
+    city: () => { if (S.running) return null; prepareCity(); return arena; },   // la enseña «Mi nave»
+    canReplay: () => mode !== "family" && combat.canReplay && (api.version || 1) >= 2,   // la cámara de la repetición necesita HOOK.camera (motor v2)
     onResume: () => api.pause(false), onQuit: () => quit(), onAgain: () => restart(),
   });
   // Start del mando (arcade.js): no quita la pausa con los resultados o el fin del entrenamiento delante
   arcade.startBlocked = () => menu.overlayKind === "results" || menu.overlayKind === "trainDone";
-  stats.ready.then(() => menu.show("home"));
+  stats.ready.then(() => { menu.show("home"); prepareSoon(); });
 
-  // Partida diaria: Normal, el avión del día y las mismas oleadas para toda la familia
-  const dailyPlane = () => daySeed() % PLANES.length;
-  let playDay = today();
-  let arena = null;
-  const inArena = () => ARENA_OK && (mode === "training" || st.mode === "daily" || st.place !== "city");
-  function launch(m) {
-    mode = m;
-    if (st.point && !inArena()) { st.recent = [st.point, ...(st.recent || []).filter(p => Math.abs(p.lat - st.point.lat) > 1e-4 || Math.abs(p.lon - st.point.lon) > 1e-4)].slice(0, 5); save(); }
-    const P = PLANES[m === "game" && st.mode === "daily" ? dailyPlane() : st.plane];
-    const wx = m === "game" && st.mode !== "daily" ? st.weather : "auto";
-    const wxS = wx === "storm" ? "storm" : "clear";
-    if (inArena()) {
-      // Ciudad según la semilla: el reto diario, la del día (igual para todos); el entrenamiento, siempre la misma;
-      // el resto, una nueva en cada partida. Ningún edificio pasa de la mitad de la torre
-      const daily = m === "game" && st.mode === "daily", ds = daySeed();
-      const seed = daily ? ds : m === "training" ? 7 : 1 + ((Math.random() * 2e9) | 0);
-      const pal = daily ? PALETTE_IDS[ds % PALETTE_IDS.length] : st.palette !== "auto" ? st.palette : PALETTE_IDS[(Math.random() * PALETTE_IDS.length) | 0];
-      const shadows = settingsCache.gfx !== "perf";   // en «Rendimiento», sin sombras de los edificios
-      const key = `${seed}|${pal}|${shadows}`;
-      if (!arena || arena.key !== key) { if (arena) arena.dispose(); arena = createArena(THREE, { seed, palette: pal, shadows, maxH: TOWER_H * TOWER_SCALE / 2 }); arena.key = key; }
-      if (!arena.root.parent) api.scene.add(arena.root);
-      arena.showGates(m === "game");
-      combat.setNeon(arena.palette);
-      api.start({ arena: { groundAt: arena.groundAt, buildingAt: arena.buildingAt }, lat: ARENA_LL.lat, lon: ARENA_LL.lon, name: t("arenaName"), plane: P.id, assist: true, weather: wxS });
-    } else {
-      if (arena) arena.root.removeFromParent();
-      combat.setNeon(null);
-      api.start({ map: st.map, lat: st.point.lat, lon: st.point.lon, name: st.point.name, plane: P.id, assist: true, weather: wxS });
-    }
+  // ── La ciudad: siempre la misma (CITY_SEED), para que los récords se comparen.
+  // Se construye mientras se está en el menú: al pulsar «Jugar» ya está hecha. Ningún edificio pasa de MAX_H ──
+  let arena = null, prepT = 0;
+  function prepareCity() {
+    const shadows = settingsCache.gfx !== "perf", key = String(shadows);   // en «Rendimiento», sin sombras de los edificios
+    if (arena && arena.key === key) return;
+    if (arena) arena.dispose();
+    arena = createArena(THREE, { seed: CITY_SEED, shadows, maxH: MAX_H }); arena.key = key;
   }
+  function prepareSoon() { clearTimeout(prepT); prepT = setTimeout(() => { if (!S.running) prepareCity(); }, 1200); }
+  function launch(m) {
+    clearTimeout(prepT);
+    mode = m;
+    prepareCity(); arena.resetLife();
+    if (m === "family") { family.takeOff(); dressAs(0); }   // la nave que construye el motor es la del primero
+    if (arena.root.parent !== api.scene) api.scene.add(arena.root);   // puede venir de «Mi nave», que enseña la misma ciudad
+    arena.showGates(m !== "training");
+    combat.setCity(arena);
+    if (api.toon) api.toon(true);   // contornos de tinta (motor v5); con uno anterior, el mismo dibujo sin contornos
+    api.start({ arena: { groundAt: arena.groundAt, buildingAt: arena.buildingAt }, lat: ARENA_LL.lat, lon: ARENA_LL.lon, name: t("arenaName"), plane: PLANE, assist: true, weather: "clear" });
+  }
+  // En familia, cada nave con el color de su jugador. dressAs(i): el modelo que construya el motor; planeOf(i): el de los demás
+  const planeP = () => api.AIRCRAFT.find(a => a.id === PLANE);
+  function dressAs(i) { const P = planeP(), c = i == null ? null : family.crew[i].color; if (c) { P.liv = crewLivery(c); P.color = P.liv.wing; P.trim = P.liv.trim; } else { P.liv = null; applyLivery(api.AIRCRAFT, st.livery); } }
+  const planeOf = i => { const L = crewLivery(family.crew[i].color); return { ...planeP(), liv: L, color: L.wing, trim: L.trim }; };
   function recapture() {   // volver a capturar el ratón al seguir (si no se juega con mando)
     const c = api.renderer.domElement;
-    if (!firstPad()) c.requestPointerLock && Promise.resolve(c.requestPointerLock()).catch(() => { });
+    if (mode !== "family" && !firstPad()) c.requestPointerLock && Promise.resolve(c.requestPointerLock()).catch(() => { });
   }
 
   // ── Enganches con el motor ──
-  let tm = 0, siteT = 0, groundMsgT = 0;
+  let groundMsgT = 0;
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
-  // Ciclo de día: la partida empieza con el sol a unos 10° (unos 45 min antes de ponerse, en ese sitio y fecha);
-  // en cada respiro entre oleadas el reloj corre (≈ 12 min), así que se acaba de noche
-  function duskStart() {
-    const o = api.origin(); if (!o || o.lat == null) return;
-    const d = new Date(); d.setHours(12, 0, 0, 0);
-    let pick = null;
-    for (let m = 0; m < 12 * 60; m += 5) {
-      const ms = d.getTime() + m * 60000, alt = api.sunPosition(ms, o.lat, o.lon).alt * 180 / Math.PI;
-      if (alt < 10) { pick = new Date(ms); break; }
-    }
-    if (!pick) pick = new Date(d.getTime() + 8 * 3600000);   // sol de medianoche: las 20:00
-    if (api.sunPosition(d.getTime(), o.lat, o.lon).alt < 0) pick = d;   // noche polar: a mediodía
-    api.clock.setTime(pick.getHours(), pick.getMinutes());
-  }
-  // Noche cerrada: la hora en que el sol está 18° por debajo del horizonte (o las 23:30), y el reloj no corre
-  function nightStart() {
-    const o = api.origin(); if (!o || o.lat == null) { api.clock.setTime(23, 30); return; }
-    const d = new Date(); d.setHours(12, 0, 0, 0);
-    for (let m = 0; m < 14 * 60; m += 5) { const ms = d.getTime() + m * 60000; if (api.sunPosition(ms, o.lat, o.lon).alt * 180 / Math.PI < -16) { const p = new Date(ms + 45 * 60000); api.clock.setTime(p.getHours(), p.getMinutes()); return; } }
-    api.clock.setTime(0, 30);   // en verano polar no hay noche cerrada: la madrugada
-  }
-  let wxMode = "auto";
   function begin() {
-    tm = 0; siteT = 0;
-    // Calidad automática de Wiki Flight: en combate solo baja (si sube en el respiro y baja con la oleada, cada cambio da un tirón)
+    // Calidad automática de Wiki Flight: en combate solo baja (cada cambio da un tirón)
     S.aqNoUp = true;
-    if (api.keepLandmarks) api.keepLandmarks(true);   // monumentos 3D de la zona: cargados una vez y ya no se descargan
-    wxMode = mode === "training" ? "clear" : st.mode === "daily" ? "auto" : st.weather;
-    if (wxMode === "night") nightStart(); else duskStart();
+    api.clock.setTime(12, 0); api.clock.speed = 1;   // el cielo y la luz los pone la arena, no el reloj del motor
+    if (api.audio) api.audio.kind = "jet";   // suena a reactor, no a hélice
     buildTowers();
     api.setCam(settingsCache.cam || "chase");
-    const gm = mode === "training" ? "survival" : st.mode, diff = mode === "training" ? "easy" : gm === "daily" ? "normal" : st.diff;
-    playDay = today();
-    const o0 = api.origin(), month = new Date().getMonth(), lat = o0 && o0.lat != null ? o0.lat : 40;
-    const cold = Math.abs(lat) > 58 || (Math.abs(lat) > 38 && (lat > 0 ? month <= 1 || month === 11 : month >= 5 && month <= 7));   // nieve en vez de lluvia
-    combat.start(S.P.id, diff, { mode: gm, seed: gm === "daily" ? daySeed(playDay) : 0, wing: mode !== "training" && gm !== "daily" && !!st.wing, weather: wxMode, cold });
-    const b = stats.best(diff, gm);
-    combat.setBest(mode === "training" ? 0 : b ? b.score : 0, b ? b.wave : 0);
+    const fam = mode === "family";
+    if (fam) { if (!combat.crew.src) combat.crew.board(family.crew, planeOf, respawnPose); } else combat.crew.leave();
+    takeoff();
+    document.body.classList.toggle("sg-multi", combat.crew.N > 1);
+    // El entrenamiento, con lo más suave y siempre despejado
+    combat.start(S.P.id, mode === "training" ? "easy" : "normal", { clear: mode === "training" });
+    const b = fam ? (combat.crew.N > 1 ? stats.bestTeam() : null) : stats.best();
+    combat.setBest(mode === "training" || !b ? 0 : b.time);
     arcade.start();
-    if (mode === "game") perf.start(); else perf.stop();
+    if (mode !== "training") perf.start(); else perf.stop();
     if (mode === "training") training.start();
-    else api.flash(firstPad() ? t("keysPad") : t("keys"), 8000);
+    else if (!fam) api.flash(firstPad() ? t("keysPad") : t("keys"), 8000);
+  }
+  // Siempre se sale igual: por la avenida principal, entre los edificios y de cara a la torre. En familia, en formación:
+  // dos delante y los otros dos detrás, un poco más abiertos y más altos
+  const FORM = { 1: [[0, 0]], 2: [[-16, 0], [16, 0]], 3: [[0, 0], [-34, 45], [34, 45]], 4: [[-15, 0], [15, 0], [-42, 50], [42, 50]] };
+  function takeoff() {
+    const o = towers[0], hdg = Math.PI, form = FORM[combat.crew.N] || FORM[4];
+    combat.crew.each(i => {
+      const [dx, back] = form[i] || [0, 0], p = new THREE.Vector3(o.x + dx, 0, o.z - 2000 - back);
+      p.y = api.groundAt(p.x, p.z) + (mode === "training" ? 480 : 75) + back * 0.16;
+      S.flight.reset(p, hdg, S.P.vmax * 0.6); S.crashT = 0; S.model.visible = true; api.rig.off.set(0, S.P.camDist * 0.28, -S.P.camDist);
+    });
   }
   // Shaders de todo lo del juego (enemigos, efectos, la torre…) compilados en la pantalla de carga (motor v2)
   let warmTower = null;
   HOOK.warmup = () => {
     const g = combat.warmObjects();
-    const style = inArena() ? "neon" : null;
-    if (!warmTower || warmTower.style !== style) { if (warmTower) warmTower.tw.dispose(); warmTower = { style, tw: createTower(THREE, { seed: 1000, scale: TOWER_SCALE, style }) }; }
-    g.add(warmTower.tw.root);
+    warmTower ||= createTower(THREE, { seed: 1000, scale: TOWER_SCALE });
+    g.add(warmTower.root);
     return g;
   };
   // De noche, sin nombres ni líneas de constelaciones: en un combate no se miran y en gráficas modestas cuestan mucho
@@ -341,12 +281,22 @@ export default function init(api) {
   // Modo juego del motor: sin nubes, niebla, halos ni Vía Láctea (adornan pero en combate no se miran)
   if (api.lite) api.lite(true);
   HOOK.ready = begin;
-  HOOK.camera = dt => combat.replayCamera(dt);   // la repetición lleva su cámara
+  HOOK.camera = dt => combat.replayCamera(dt) || combat.crew.cameras(S.paused ? 0 : dt) || chaseCam(dt);   // la repetición y la pantalla partida llevan la suya
+  // Con un piloto: la cámara del motor, sin que se meta en los edificios al doblar una esquina
+  function chaseCam(dt) {
+    if (!S.running || !S.flight || !S.model || S.crashT > 0 || S.photo) return false;
+    const feel = combat.state.C.feel; feel.before(api.camera);
+    api.rig.update(dt, S.flight, S.P, S.model, api.groundAt); feel.after(api.camera, dt, arcade.turn, api.rig.mode === "chase"); combat.clearCam(api.camera, S.flight.pos);
+    return true;
+  }
+  // Pantalla partida (motor v4): una vista por piloto. Antes de cada una, lo que depende de su cámara y de su tamaño
+  HOOK.views = () => (S.running && !S.waitT ? combat.crew.views() : null);
+  HOOK.viewStart = (i, v, px) => { VIEW_K.value = px / api.pointScale(); };
   HOOK.mute = m => sound.setMuted(m);   // botón 🔊 de arriba a la derecha y tecla M de Wiki Flight
   // Partida en curso: Offlined pregunta antes de cambiar de sección (si no, se cerraría y se perdería)
   let busyNow = false;
   setInterval(() => {
-    const g = combat.state.game, busy = mode === "game" && !!g.on && !g.over;
+    const g = combat.state.game, busy = mode !== "training" && !!g.on && !g.over;
     if (busy === busyNow) return; busyNow = busy;
     try { if (parent !== window) parent.postMessage({ type: "oflAddonBusy", busy, title: t("quitConfirm"), msg: t("quitConfirmSub"), stay: t("quitNo"), leave: t("quitYes") }, location.origin); } catch { }
   }, 500);
@@ -356,9 +306,11 @@ export default function init(api) {
     if (!S.running || S.paused || S.waitT || !combat.state.game.on || combat.state.game.over) return;
     api.pause(true); if (why) api.flash(why, 4000);
   };
-  addEventListener("blur", () => autoPause());
+  let mouseT = 0; addEventListener("mousemove", () => { document.body.classList.add("sg-mouse"); clearTimeout(mouseT); mouseT = setTimeout(() => document.body.classList.remove("sg-mouse"), 2500); });
+  full.onLost = () => { const g = combat.state.game, on = mode !== "training" && !!g.on && !g.over; if (on) autoPause(); return on; };
+  if (!family.tele) addEventListener("blur", () => autoPause());   // en la tele no: sin teclado, la pausa no se quita desde los móviles
   document.addEventListener("visibilitychange", () => { if (document.hidden) autoPause(); });
-  addEventListener("gamepaddisconnected", () => autoPause(t("padLost")));
+  addEventListener("gamepaddisconnected", () => { if (mode !== "family") autoPause(t("padLost")); });
   // Ratón soltado en plena partida (Esc del navegador, otra ventana, Alt+Tab…): pausa con su ventana, como Esc.
   // No en menús, ni en pausa, ni en la repetición, ni con los resultados o el fin del entrenamiento delante
   let lockLostAt = -1e9;
@@ -375,44 +327,48 @@ export default function init(api) {
   }, true);
   HOOK.frame = (dt, frozen) => {
     perf.tick(frozen || S.paused || combat.replaying);
+    if (frozen || S.paused || S.waitT || !S.running || combat.replaying) res.rest(); else res.tick();
     const inA = !!(arena && arena.root.parent && S.arena);
-    if (inA) arena.update(api.SKY.night, frozen ? 0 : dt, api.camera);
+    if (inA) { const vs = combat.crew.views(), G = combat.state.game; arena.update(frozen ? 0 : dt, vs && vs.length ? vs.map(v => v.camera) : api.camera); if (!frozen && towers) arena.cityLife(dt, G.on && !G.training ? G.time / 60 : 0, towers[0].hp); }
     if (!towers || !S.running) { combat.frame(dt, true); return; }
-    tm += dt;
+    if (!frozen) combat.crew.fly(dt);   // las naves de los demás (la primera ya la ha movido el motor)
     combat.frame(dt, frozen);
-    if (!frozen) { arcade.post(dt); training.frame(dt); }
-    // Puertas «Flow» de la arena: al cruzar una, turbo unos segundos y la racha sube
-    if (inA && !frozen && !S.paused && S.flight && !(S.crashT > 0)) arena.updateGates(dt, S.flight.pos, () => { combat.flowGate(); turboT = TURBO_S; });
-    if (turboT > 0 && !frozen && S.flight) {
-      turboT -= dt;
-      const f = S.flight, v = f.vel.length(), tgt = S.P.vmax * 1.25;
-      if (v > 1 && v < tgt) f.vel.multiplyScalar(Math.min(tgt / v, 1 + 1.4 * dt));
+    if (!frozen) { combat.crew.each(i => pilotWorld(dt, i, inA)); training.frame(dt); }
+    if (mode === "family" && !S.paused) {
+      const G = combat.state.game, o = towers[0], C = combat.crew;
+      family.tell(dt, { t: Math.floor(G.time), tw: Math.round(o.hp) }, i => { let m; C.each(j => { if (j === i) m = combat.phoneState(); }); return m; });
     }
     // «Clic para apuntar»: mientras no hay ratón capturado ni mando (firstPad: una lectura por fotograma, compartida)
-    combat.setMouseHint(!S.paused && !(S.crashT > 0) && !arcade.mouseOn && !firstPad());
-    { const G = combat.state.game; api.clock.speed = wxMode !== "night" && G.phase === "rest" && G.wave > 0 && !G.over && !G.training ? 40 : 1; }
+    combat.setMouseHint(mode !== "family" && !S.paused && !(S.crashT > 0) && !arcade.mouseOn && !firstPad());
     if (frozen && !combat.replaying) dt = 0;   // en la repetición la torre sí se mueve (se ve caer)
-    // Al empezar llegan teselas con más detalle: durante 30 s se revisa que la torre no haya quedado sobre un
-    // edificio o en el agua (si pasa, se busca otro sitio)
-    if (tm < 30 && (siteT += dt) > 2) {
-      siteT = 0;
-      for (const o of towers) if (!o.fixed && siteScore(o.x, o.z) === null) placeTower(o);
-    }
     const ctx = { night: api.SKY.night > 0.5, light: 1 - 0.85 * api.SKY.night, camPos: api.camera.position, scale: api.pointScale() };
-    const resettle = ((tm * 2) | 0) !== (((tm - dt) * 2) | 0);   // cada medio segundo: el suelo puede afinarse
     for (const o of towers) {
-      if (resettle && !o.fixed) o.tw.root.position.y = baseY(o.x, o.z);
       o.tw.update(dt, ctx);
     }
-    const f = S.flight;
-    if (!f || frozen || S.crashT > 0) { zone.classList.add("sg-hide"); return; }
+    if (!S.flight || frozen || S.crashT > 0 || combat.crew.N > 1) zone.classList.add("sg-hide");
+    if (groundMsgT > 0 && !frozen) groundMsgT -= dt;
+  };
+  // Lo de cada nave con el mundo: giro directo, puertas «Flow», turbo, choque con la torre y borde de la zona
+  function pilotWorld(dt, i, inA) {
+    const pl = combat.state.pl, f = S.flight;
+    arcade.post(dt);
+    // Al cruzar una puerta, turbo unos segundos y la racha sube
+    if (inA && !S.paused && f) arena.updateGates(i ? 0 : dt, S.crashT > 0 ? null : f.pos, () => { combat.flowGate(); pl.turbo = TURBO_S; }, i);
+    pl.zone = 0;
+    if (!f || S.crashT > 0) return;
+    if (pl.turbo > 0 || pl.boosting) {
+      pl.turbo = Math.max(0, pl.turbo - dt);
+      const v = f.vel.length(), tgt = S.P.vmax * 1.25;
+      if (v > 1 && v < tgt) f.vel.multiplyScalar(Math.min(tgt / v, 1 + 1.4 * dt));
+    }
     // Choque contra una torre
-    for (const o of towers) if (o.tw.hit(f.pos)) { $("sg-down-why").textContent = t("tower"); api.crash("building"); return; }
+    for (const o of towers) if (o.tw.hit(f.pos)) { why(t("tower")); api.crash("building"); return; }
     // Zona de combate: aviso y, más allá, la nave vuelve sola hacia el centro
-    const zo = towers[0], zx = zo ? zo.x : 0, zz = zo ? zo.z : 0;   // centro: la torre (puede estar a 1,2 km del punto elegido)
+    const zx = towers[0].x, zz = towers[0].z;
     const d = Math.hypot(f.pos.x - zx, f.pos.z - zz);
     if (d > ZONE_WARN) {
       const back = d > ZONE_MAX;
+      pl.zone = back ? 2 : 1;
       zone.textContent = back ? t("zoneBack") : t("zoneWarn"); zone.classList.remove("sg-hide"); zone.classList.toggle("blink", !back);
       if (back) {
         const { fwd } = f.axes();
@@ -422,19 +378,43 @@ export default function init(api) {
         _q.setFromAxisAngle(UP, step); f.q.premultiply(_q).normalize(); f.vel.applyQuaternion(_q);
       }
     } else zone.classList.add("sg-hide");
-    if (groundMsgT > 0) groundMsgT -= dt;
-  };
-  // Vuelo arcade: el suelo no derriba salvo de frente; los edificios, sí
+  }
+  // Por qué ha caído el piloto que esté puesto: con uno, en la ventana del centro; en familia, en su vista (combat-hud.js)
+  function why(x) { combat.state.pl.why = x; $("sg-down-why").textContent = x; }
+  // Roce con un edificio: qué parte de la nave ha entrado (centro, morro o punta de un ala) y por qué cara. De refilón, la
+  // nave resbala por la pared, con chispas y daño; de frente (más de unos 35°), derribo
+  const HEAD_ON = 0.57, _n = new THREE.Vector3(), _nf = new THREE.Vector3(), _gp = new THREE.Vector3();
+  function graze(f) {
+    if (!arena || !S.arena) return false;
+    const { fwd, right } = f.axes(), P = S.P; let w = null;
+    for (const [a, b] of [[0, 0], [P.len * 0.45, 0], [0, -P.span * 0.48], [0, P.span * 0.48]]) {
+      _gp.copy(f.pos).addScaledVector(fwd, a).addScaledVector(right, b);
+      const q = arena.wallAt(_gp.x, _gp.y, _gp.z); if (q) { w = q; break; }
+    }
+    if (!w) return true;   // el borde justo: nada que resolver
+    // la cara más cercana; si por esa va de frente pero es solo la esquina (sale por otra en menos de 12 m), por la otra
+    let into = 1, pen = 99;
+    for (const c of w.all) { _n.set(c[0], c[1], c[2]); into = Math.max(0, -fwd.dot(_n)); pen = c[3]; if (pen > 12 || into <= HEAD_ON) break; }
+    if (into > HEAD_ON || pen > 12) return false;
+    f.pos.addScaledVector(_n, pen + 0.6);
+    const sp = f.vel.length();
+    _nf.copy(fwd).addScaledVector(_n, into + 0.05).normalize();   // morro paralelo a la pared, apenas hacia fuera
+    _q.setFromUnitVectors(fwd, _nf); f.q.premultiply(_q).normalize();
+    f.vel.copy(_nf).multiplyScalar(sp * (1 - 0.25 * into));
+    combat.graze(6 + 30 * into, _gp);
+    return true;
+  }
+  // Vuelo arcade: ni el suelo ni los edificios derriban, salvo de frente
   HOOK.crashFilter = (cause, f) => {
-    if (cause === "building") { $("sg-down-why").textContent = t("back2"); return "crash"; }
+    if (cause === "building") { if (graze(f)) return true; why(t("back2")); return "crash"; }
     const { fwd } = f.axes();
-    if (fwd.y < -0.65) { $("sg-down-why").textContent = t("back2"); return "crash"; }   // en picado contra el suelo
+    if (fwd.y < -0.65) { why(t("back2")); return "crash"; }   // en picado contra el suelo
     const hdg = Math.atan2(fwd.x, -fwd.z), g = api.groundAt(f.pos.x, f.pos.z);
     const sp = Math.max(f.speed, f.P.vstall * 1.5);
     f.reset(_v.set(f.pos.x, g + f.P.gear + 6, f.pos.z), hdg, sp);
     f.vel.y = 9;
     _q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.18); f.q.multiply(_q);   // morro un poco arriba
-    if (groundMsgT <= 0) { api.flash(t("ground"), 1800); groundMsgT = 3; }
+    if (groundMsgT <= 0 && combat.crew.N < 2) { api.flash(t("ground"), 1800); groundMsgT = 3; }
     return true;
   };
   HOOK.pause = paused => {
@@ -450,40 +430,41 @@ export default function init(api) {
   HOOK.openSettings = () => menu.pauseSettings();
   HOOK.openControls = () => menu.pauseControls();
   HOOK.crash = cause => {
-    if (cause === "shot") $("sg-down-why").textContent = t("shot");
-    zone.classList.add("sg-hide"); down.classList.remove("sg-hide");
+    if (cause === "shot") why(t("shot"));
+    if (cause === "building" && !combat.state.pl.why) why(t("back2"));
+    combat.crew.crashCam();
+    zone.classList.add("sg-hide"); down.classList.toggle("sg-hide", combat.crew.N > 1);
     S.crashT = combat.respawnDelay();   // según la dificultad
   };
   HOOK.respawnAt = () => {
-    down.classList.add("sg-hide"); $("sg-down-why").textContent = t("back2");
-    combat.resetPlayer(); setTimeout(() => arcade.respawn(), 0);
+    down.classList.add("sg-hide"); why(t("back2"));
+    combat.resetPlayer(); if (combat.crew.src) arcade.respawn(); else setTimeout(() => arcade.respawn(), 0);
     return respawnPose();
   };
   // Reaparecer a 1,6 km de la torre, por encima de ella, mirándola
-  function respawnPose() {
-    const o = towers && towers[0], tx = o ? o.x : 0, tz = o ? o.z : 0, a = Math.random() * Math.PI * 2;
+  function respawnPose(ang) {
+    const o = towers && towers[0], tx = o ? o.x : 0, tz = o ? o.z : 0, a = typeof ang === "number" && !Number.isInteger(ang) ? ang : Math.random() * Math.PI * 2;
     const x = tx + Math.cos(a) * 1600, z = tz + Math.sin(a) * 1600;
-    const y = Math.max(api.groundAt(x, z), o ? o.tw.root.position.y : 0) + 600;
+    const y = Math.max(api.groundAt(x, z), o ? o.tw.root.position.y : 0) + 470;   // por encima de los tejados y por debajo de donde te fijan los misiles
     return { pos: new THREE.Vector3(x, y, z), hdg: Math.atan2(tx - x, -(tz - z)) };
   }
   function quit() {
     savePerf();   // también la partida abandonada: el registro sirve igual
     sound.setPaused(false);   // si se sale desde la pausa, la música vuelve entera en el menú
-    monName = null;
     down.classList.add("sg-hide"); zone.classList.add("sg-hide");
-    training.stop(); combat.stop(); arcade.stop(); menu.closeOverlay();
+    training.stop(); combat.stop(); arcade.stop(); combat.crew.leave(); menu.closeOverlay();
+    if (mode === "family") { dressAs(null); family.land(); }
     clearTowers();
     S.aqNoUp = false;
-    if (api.keepLandmarks) api.keepLandmarks(false);
     if (arena) { arena.showGates(false); arena.root.removeFromParent(); }   // se queda hecha para la próxima partida
-    turboT = 0;
     api.end();
-    menu.show("home");
+    VIEW_K.value = 1; document.body.classList.remove("sg-multi");
+    menu.show(mode === "family" ? "family" : "home"); prepareSoon();
   }
-  // Otra partida en el mismo sitio, sin volver a cargar el mapa: torres nuevas y la nave en el centro
+  // Otra partida en la misma ciudad, sin volver a cargar: torre nueva y la nave en su sitio
   function restart() {
     combat.stop(); sound.setPaused(false);
-    turboT = 0;   // el turbo de una puerta Flow no pasa a la partida nueva
+    if (mode === "family") family.takeOff();
     const f = S.flight;
     if (f) { const r = respawnPose(); f.reset(r.pos, r.hdg, S.P.vmax * 0.6); S.crashT = 0; if (S.model) S.model.visible = true; }
     down.classList.add("sg-hide");

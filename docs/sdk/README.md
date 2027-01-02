@@ -36,6 +36,13 @@ If you can write a web page, you can write an addon. No build step, no framework
 
 An addon that relies on any of this should set `"min_offlined": "4.0.0"`.
 
+## New in Offlined 5.0
+
+- **Addons run isolated**, each at its own address, and can only call
+  [a short list of endpoints](04-storage-and-api.md#calling-offlined). Published addons keep working unchanged.
+- **[Permissions](02-manifest.md#permissions)**: contacts, the user's files and game rooms must be declared, and the
+  user is asked the first time the addon uses them.
+
 ## The short version
 
 ```

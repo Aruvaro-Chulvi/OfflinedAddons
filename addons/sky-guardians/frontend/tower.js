@@ -10,14 +10,16 @@
    11 estados: nivel 10 = 100 % … nivel 1 = 10 %, nivel 0 = ruina. El hormigón no se inclina: se quema, pierde
    trozos y le arden las ventanas; lo de encima (celosía y estaciones) se tuerce, se inclina y al final se desploma.
    Todo el daño sale de una semilla: cada torre se rompe a su manera, pero un estado siempre se ve igual.
-   createTower(THREE, { seed, wind, scale, style }) → { root, level, setLevel(L, animate), update(dt, ctx), aimPoint(v), dispose() }
-   style: "neon" = la misma torre con la piel de la Arena Neón (estructura y hormigón oscuros, barras y luces de neón)
-   ctx = { night: bool, light: 0…1, camPos: Vector3 (mundo), scale: alto del lienzo en px / (2·tan(fov/2)) }
+   createTower(THREE, { seed, wind, scale }) → { root, level, setLevel(L, animate), update(dt, ctx), aimPoint(v), dispose() }
+   ctx = { night: bool, light: 0…1, scale: alto del lienzo en px / (2·tan(fov/2)) }
    THREE llega de fuera: el mismo que usa el motor de Wiki Flight.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+import { mergeGeo, createGlows } from "./batch.js";
+import { toon } from "./toon.js";
+
 export const TOWER_H = 132, BASE_HALF = 31;               // BASE_HALF: media anchura de la explanada (para apoyarla)
-export const TOWER_SCALE = 3;                             // en el juego, la torre va a 3× su tamaño (396 m): el modelo es el mismo
+export const TOWER_SCALE = 4.55;                          // en el juego, la torre va a 4,55× su tamaño (600 m): el modelo es el mismo
 const PIVOT_Y = 66;                                       // por encima del hormigón es lo que se inclina y cae
 const LAT_Y0 = 66, LAT_Y1 = 104, LAT_NS = 4, LAT_SH = (LAT_Y1 - LAT_Y0) / LAT_NS;
 const SPIRE_Y = 124;
@@ -89,11 +91,11 @@ function resources(THREE) {
     THREE,
     cyl: new THREE.CylinderGeometry(1, 1, 1, 6, 1, false),
     box: new THREE.BoxGeometry(1, 1, 1),
-    steel: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.35, roughness: 0.55 }),
-    darkMetal: new THREE.MeshStandardMaterial({ color: 0x4a4f55, metalness: 0.5, roughness: 0.5 }),
-    dish: new THREE.MeshStandardMaterial({ color: 0xe9ebee, roughness: 0.42, metalness: 0.1, side: THREE.DoubleSide }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x8fb3cc, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }),
-    crater: new THREE.MeshStandardMaterial({ color: 0x2c2925, roughness: 1 }),
+    steel: toon(THREE, { color: 0xffffff, metalness: 0.35, roughness: 0.55 }),
+    darkMetal: toon(THREE, { color: 0x4a4f55, metalness: 0.5, roughness: 0.5 }),
+    dish: toon(THREE, { color: 0xe9ebee, roughness: 0.42, metalness: 0.1, side: THREE.DoubleSide }),
+    glass: toon(THREE, { color: 0x8fb3cc, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false }),
+    crater: toon(THREE, { color: 0x2c2925, roughness: 1 }),
     glow: radial([[0, "rgba(255,255,255,1)"], [0.18, "rgba(255,255,255,.85)"], [0.45, "rgba(255,255,255,.18)"], [1, "rgba(255,255,255,0)"]]),
     fireTex: radial([[0, "rgba(255,255,255,1)"], [0.35, "rgba(255,255,255,.6)"], [1, "rgba(255,255,255,0)"]]),
     smokeTex, concreteTex, interiorTex,
@@ -103,6 +105,8 @@ function resources(THREE) {
 }
 
 // ── Partículas (fuego, humo, chispas): un THREE.Points con tamaño, color y alfa por partícula ──
+// Pantalla partida: el tamaño de las partículas depende del alto de la vista (1 = pantalla entera); lo comparten todas
+export const VIEW_K = { value: 1 };
 export class Particles {
   constructor(THREE, max, map, additive) {
     this.max = max; this.n = 0;
@@ -118,11 +122,11 @@ export class Particles {
     g.setAttribute("position", this.aPos); g.setAttribute("aSize", this.aSize); g.setAttribute("aCol", this.aCol);
     g.setDrawRange(0, 0);
     const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, uScale: { value: 800 }, uLight: { value: 1 } }]);
-    uniforms.map.value = map;
+    uniforms.map.value = map; uniforms.uK = VIEW_K;
     this.mat = new THREE.ShaderMaterial({
       uniforms, fog: !additive, transparent: true, depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-      vertexShader: `attribute float aSize; attribute vec4 aCol; uniform float uScale; varying vec4 vC;
+      vertexShader: `attribute float aSize; attribute vec4 aCol; uniform float uScale; uniform float uK; varying vec4 vC;
 #include <common>
 #include <fog_pars_vertex>
 #include <logdepthbuf_pars_vertex>
@@ -132,7 +136,7 @@ void main() {
   // como mucho un tercio de la pantalla, y nada pegado a la cámara: un humo que la tapa entera se pinta decenas de
   // veces encima de sí mismo y en gráficas integradas hundía los fps al pasar por una explosión
   float zc = -mvPosition.z;
-  gl_PointSize = zc < 6.0 ? 0.0 : min(aSize * uScale / max(zc, 1.0), uScale * 0.33) * smoothstep(6.0, 18.0, zc);
+  gl_PointSize = zc < 6.0 ? 0.0 : uK * min(aSize * uScale / max(zc, 1.0), uScale * 0.33) * smoothstep(6.0, 18.0, zc);
   vC = aCol;
   #include <logdepthbuf_vertex>
   #include <fog_vertex>
@@ -194,10 +198,6 @@ void main() {
 
 export function createTower(THREE, opts = {}) {
   const RS = resources(THREE), seed = opts.seed || 1, rnd = rng(seed);
-  const NEON = opts.style === "neon";
-  // Arena Neón: rojo → neón rosa, blanco → negro, galvanizado → neón cian (las de color brillan: ver barMat)
-  const COLMAP = NEON ? { [C_RED]: 0xe03cff, [C_WHITE]: 0x1b1824, [C_GALV]: 0x29e6ff } : {};
-  const glowU = { value: 1 };
   const wind = opts.wind || new THREE.Vector3(3, 0, 1.2);
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const SQ2 = Math.SQRT2, UP = V(0, 1, 0);
@@ -210,30 +210,14 @@ export function createTower(THREE, opts = {}) {
   const disposables = [];
 
   // Materiales propios de esta torre (se ensucian con el daño)
-  const concrete = new THREE.MeshStandardMaterial({ map: RS.concreteTex, emissiveMap: RS.concreteTex, emissive: 0x000000, roughness: 0.95 });   // de noche, como iluminada por los focos
-  const shell = new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: 0.5, metalness: 0.2 });
-  const redPaint = NEON ? new THREE.MeshStandardMaterial({ color: 0xe03cff, emissive: 0x5a1470, roughness: 0.5, metalness: 0.2 })
-    : new THREE.MeshStandardMaterial({ color: C_RED, roughness: 0.5, metalness: 0.2 });
-  const dishMat = NEON ? new THREE.MeshStandardMaterial({ color: 0x2a2633, roughness: 0.45, metalness: 0.3, side: THREE.DoubleSide }) : RS.dish;
-  // Barras: en la Arena Neón, las de color brillan (rosa y cian) y las oscuras no; el brillo baja con el daño
-  let barMat = RS.steel;
-  if (NEON) {
-    barMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.3, roughness: 0.5 });
-    barMat.onBeforeCompile = sh => {
-      sh.uniforms.uGlow = glowU;
-      sh.fragmentShader = "uniform float uGlow;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        #if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
-          float sgSat = max(vColor.r, max(vColor.g, vColor.b)) - min(vColor.r, min(vColor.g, vColor.b));
-          totalEmissiveRadiance += vColor * smoothstep(0.3, 0.6, sgSat) * uGlow;
-        #endif`);
-    };
-    disposables.push(barMat);
-  }
+  const concrete = toon(THREE, { map: RS.concreteTex, emissiveMap: RS.concreteTex, emissive: 0x000000, roughness: 0.95 });   // de noche, como iluminada por los focos
+  const shell = toon(THREE, { color: 0xe6e6e2, roughness: 0.5, metalness: 0.2 });
+  const redPaint = toon(THREE, { color: C_RED, roughness: 0.5, metalness: 0.2 });
+  const dishMat = RS.dish, barMat = RS.steel;
   const interior = new THREE.MeshBasicMaterial({ map: RS.interiorTex });
   const winOn = new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), winOff = new THREE.MeshBasicMaterial({ color: 0x15171a });
   const redStrip = new THREE.MeshBasicMaterial({ color: 0xff2a1a }), led = new THREE.MeshBasicMaterial({ color: 0xdfe8ff });
   disposables.push(concrete, shell, redPaint, interior, winOn, winOff, redStrip, led);
-  if (NEON) disposables.push(dishMat);
 
   const mesh = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, parent = root) => {
     const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.scale.set(sx, sy, sz);
@@ -314,7 +298,7 @@ export function createTower(THREE, opts = {}) {
   inst.castShadow = true; inst.receiveShadow = true; inst.frustumCulled = false;
   root.add(inst);
   const _col = new THREE.Color();
-  M.forEach((m, i) => inst.setColorAt(i, _col.setHex(COLMAP[m.col] ?? m.col)));
+  M.forEach((m, i) => inst.setColorAt(i, _col.setHex(m.col)));
   M.forEach(m => { m.ja = V((rnd() - 0.5) * 1.6, (rnd() - 0.5) * 1.2, (rnd() - 0.5) * 1.6); m.jb = V((rnd() - 0.5) * 1.6, (rnd() - 0.5) * 1.2, (rnd() - 0.5) * 1.6); });
 
   // ═══ Base de hormigón (0–66 m) ═══
@@ -383,8 +367,8 @@ export function createTower(THREE, opts = {}) {
     mesh(ig, interior, 0, (c.y0 + c.y1) / 2, 0, 1, 1, 1, g);                                                      // pantallas y puestos
     for (let i = 0; i < 8; i++) {
       const a = P(c.rB, OCT(i), c.y0), b = P(c.rB, OCT(i + 1), c.y0), d = P(c.rT, OCT(i), c.y1), e = P(c.rT, OCT(i + 1), c.y1);
-      const o = new THREE.Mesh(quad(a, b, e, d), RS.glass); o.renderOrder = 1; g.add(o);
-      panes.push({ o, c: a.clone().add(b).add(d).add(e).multiplyScalar(0.25), breakAt: -1 });
+      const o = new THREE.Mesh(quad(a, b, e, d), RS.glass);
+      panes.push({ o, ci, i, c: a.clone().add(b).add(d).add(e).multiplyScalar(0.25), breakAt: -1 });
     }
     const rf = big ? [12.9, 12.3, 1.4, 112.7] : [7.9, 7.3, 1.0, 123.1];
     mesh(octPrism(rf[0], rf[1], rf[2]), shell, 0, rf[3], 0, 1, 1, 1, g);                                          // techo
@@ -423,12 +407,11 @@ export function createTower(THREE, opts = {}) {
   });
 
   // ═══ Balizas y focos ═══
-  const lights = [];
+  const lights = [], lightSets = new Map();   // por grupo que las mueve: la torre, lo que se inclina y la aguja
   const lightAt = (p, kind, parent) => {
-    const house = mesh(RS.box, new THREE.MeshBasicMaterial({ color: 0x330a08 }), p.x, p.y, p.z, 0.5, 0.5, 0.5, parent);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: RS.glow, color: 0xff2a1a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-    glow.position.copy(p); parent.add(glow);
-    lights.push({ house, glow, kind, off: false, offAt: -1 });
+    if (!lightSets.has(parent)) lightSets.set(parent, []);
+    const set = lightSets.get(parent); set.push(p.clone());
+    lights.push({ set, i: set.length - 1, kind, off: false, offAt: -1 });
   };
   for (let i = 0; i < 8; i++) lightAt(P(12.95, OCT(i), 113.6), "med", upper);
   for (let i = 0; i < 4; i++) lightAt(P(7.95, OCT(i * 2 + 1), 124.2), "med", upper);
@@ -441,6 +424,14 @@ export function createTower(THREE, opts = {}) {
   {
     const order = lights.slice(0, -1).sort(() => rnd() - 0.5); order.push(lights[lights.length - 1]);   // la de la punta, la última
     order.forEach((l, i) => { for (let L = 10; L >= 0; L--) if (i < Math.round(LIGHTS_OFF[L] * lights.length)) l.offAt = Math.max(l.offAt, L); });
+  }
+
+  // Cajas y halos de las balizas, cada grupo en dos dibujos
+  const houseMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); disposables.push(houseMat);
+  for (const [parent, set] of lightSets) {
+    set.house = new THREE.InstancedMesh(RS.box, houseMat, set.length); set.house.frustumCulled = false; parent.add(set.house);
+    set.forEach((p, i) => { set.house.setMatrixAt(i, new THREE.Matrix4().makeScale(0.5, 0.5, 0.5).setPosition(p)); set.house.setColorAt(i, new THREE.Color(0x330a08)); });
+    set.glow = createGlows(THREE, RS.glow, set.length); parent.add(set.glow.mesh); disposables.push(set.house, set.glow);
   }
 
   // ═══ Impactos: dónde golpea cada nivel ═══
@@ -489,6 +480,42 @@ export function createTower(THREE, opts = {}) {
   const DISH_PLAN = [{ 1: 9, 2: 7, 4: 6 }, { 1: 8, 3: 6, 4: 5 }, { 1: 7, 2: 5, 4: 3 }, { 1: 6, 4: 4 }, { 1: 5, 3: 2 }, { 1: 3 }];
   dishes.slice().sort(() => rnd() - 0.5).forEach((d, j) => { d.plan = DISH_PLAN[j]; });
   const dishStateAt = (d, L) => { let s = 0; for (const k of [1, 2, 3, 4]) if (d.plan[k] != null && L <= d.plan[k]) s = k; return L === 0 ? 4 : s; };
+
+  // ═══ Piezas fijas, fundidas: una malla por material en cada grupo que se mueve o se esconde a la vez ═══
+  const fuse = (parent, list) => {
+    root.updateMatrixWorld(true);
+    const inv = parent.matrixWorld.clone().invert(), by = new Map();
+    for (const o of list) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); }
+    for (const [mat, l] of by) {
+      if (l.length < 2) continue;
+      const m = new THREE.Mesh(own(mergeGeo(THREE, l, inv, { uv: !!(mat.map || mat.emissiveMap) })), mat);
+      m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; m.renderOrder = l[0].renderOrder; parent.add(m);
+      for (const o of l) o.parent.remove(o);
+    }
+  };
+  const winSet = new Set(windows.map(w => w.o)), solid = g => { const l = []; g.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !winSet.has(o) && !crumble.includes(o)) l.push(o); }); return l; };
+  for (const d of dishes) fuse(d.grp, solid(d.grp));
+  for (const s of scars) fuse(s.g, solid(s.g).filter(o => !o.material.transparent));
+  for (const g of cabGroups) fuse(g, solid(g));
+  for (const p of [root, upper]) fuse(p, p.children.filter(o => o.isMesh && !o.isInstancedMesh && !winSet.has(o) && !crumble.includes(o)));
+  // Cristales de cada estación: una malla con los que quedan enteros
+  const paneMesh = cabGroups.map((g, ci) => {
+    const l = panes.filter(q => q.ci === ci).map(q => q.o); for (const o of l) o.updateMatrixWorld(true);
+    const m = new THREE.Mesh(own(mergeGeo(THREE, l, new THREE.Matrix4())), RS.glass); m.renderOrder = 1; g.add(m); return m;
+  });
+  const layPanes = L => cabGroups.forEach((g, ci) => {
+    const ix = paneMesh[ci].geometry.index; let n = 0;
+    for (const q of panes) if (q.ci === ci && L > 0 && L > q.breakAt) for (const k of [0, 1, 2, 0, 2, 3]) ix.setX(n++, q.i * 4 + k);
+    ix.needsUpdate = true; paneMesh[ci].geometry.setDrawRange(0, n); paneMesh[ci].visible = n > 0;
+  });
+  // Ventanas: las encendidas en un dibujo y las apagadas en otro
+  for (const w of windows) { w.o.updateMatrix(); w.o.parent.remove(w.o); }
+  const winMesh = [winOn, winOff].map(m => { const im = new THREE.InstancedMesh(RS.box, m, windows.length); im.frustumCulled = false; root.add(im); disposables.push(im); return im; });
+  const layWindows = L => {
+    const n = [0, 0];
+    for (const w of windows) { const k = L <= w.offAt || L === 0 ? 1 : 0; winMesh[k].setMatrixAt(n[k]++, w.o.matrix); }
+    winMesh.forEach((im, k) => { im.count = n[k]; im.visible = n[k] > 0; im.instanceMatrix.needsUpdate = true; });
+  };
 
   // ═══ Deformación: inclinación por encima del hormigón, aguja doblada y, al derrumbarse, la caída ═══
   const axis = V(rnd() - 0.5, 0, rnd() - 0.5).normalize();
@@ -553,7 +580,7 @@ export function createTower(THREE, opts = {}) {
   }
   function colorMembers(L) {
     M.forEach((m, i) => {
-      _col.setHex(COLMAP[m.col] ?? m.col);
+      _col.setHex(m.col);
       let dk = 0;
       const p = mid(m);
       for (let k = 9; k >= Math.max(L, 1); k--) { const d = p.distanceTo(hits[k].p); dk += Math.exp(-d * d / 72); }
@@ -688,7 +715,7 @@ export function createTower(THREE, opts = {}) {
 
   // ═══ Nivel ═══
   let L_now = -1, collapse = null;
-  const _cw = new THREE.Color(NEON ? 0x3a3448 : 0xffffff), _cd = new THREE.Color(NEON ? 0x1c1820 : 0x5e5a55), _sw = new THREE.Color(NEON ? 0x22202c : 0xe6e6e2), _sd = new THREE.Color(NEON ? 0x141218 : 0x4f4c48);
+  const _cw = new THREE.Color(0xffffff), _cd = new THREE.Color(0x5e5a55), _sw = new THREE.Color(0xe6e6e2), _sd = new THREE.Color(0x4f4c48);
   function setLevel(L, animate = false) {
     L = Math.max(0, Math.min(10, Math.round(L)));
     const prev = L_now;
@@ -703,8 +730,7 @@ export function createTower(THREE, opts = {}) {
     placeCabs(L);
     for (const d of dishes) placeDish(d, dishStateAt(d, L), animate);
     for (const l of lights) l.off = L <= l.offAt;
-    for (const g of panes) g.o.visible = !(L <= g.breakAt) && L > 0;
-    for (const w of windows) w.o.material = L <= w.offAt || L === 0 ? winOff : winOn;
+    layPanes(L); layWindows(L);
     for (const s of scars) s.g.visible = L <= s.L;
     for (const c of crumble) c.visible = L === 0;
     const dirt = (10 - L) / 10;
@@ -718,7 +744,7 @@ export function createTower(THREE, opts = {}) {
 
   // ═══ Cada fotograma ═══
   let time = rnd() * 10;
-  const _wp = V(0, 0, 0), _hp = V(0, 0, 0), _hq = V(0, 0, 0), _hqi = new THREE.Quaternion();
+  const _lc = new THREE.Color(), GK = Math.sqrt(SC), _hp = V(0, 0, 0), _hq = V(0, 0, 0), _hqi = new THREE.Quaternion();
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function update(dt, ctx = {}) {
     time += dt;
@@ -762,15 +788,13 @@ export function createTower(THREE, opts = {}) {
     }
     // Luces de la torre: ventanas, interior de las estaciones, tiras
     const flick = L_now > 0 && L_now <= 4 && rnd() < 0.12 ? 0.25 : 1;
-    winOn.color.setHex(NEON ? (night ? 0x5ff0ff : 0x1f8fa8) : night ? 0xffd9a0 : 0x3d434b);
-    concrete.emissive.setHex(night && L_now > 0 ? (NEON ? 0x2a0f38 : 0x4a3a28) : 0x000000); concrete.emissiveIntensity = 0.55 * flick;
-    glowU.value = L_now === 0 ? 0 : (0.3 + 0.3 * (night ? 1 : 0)) * (0.4 + 0.06 * L_now) * flick;   // sin pasarse: con el resplandor se satura a rojo
+    winOn.color.setHex(night ? 0xffd9a0 : 0x3d434b);
+    concrete.emissive.setHex(night && L_now > 0 ? 0x4a3a28 : 0x000000); concrete.emissiveIntensity = 0.55 * flick;
     const ib = (night ? 1 : 0.55) * (L_now === 0 ? 0 : 0.35 + 0.065 * L_now) * flick;
     interior.color.setRGB(ib, ib, ib);
-    redStrip.color.setHex(L_now === 0 ? 0x220806 : NEON ? (night ? 0xe03cff : 0xa82cc0) : night ? 0xff2a1a : 0x9a2018);
-    led.color.setHex(L_now === 0 ? 0x111111 : NEON ? (night ? 0x29e6ff : 0x1fb8d0) : night ? 0xdfe8ff : 0x9aa3ad);
+    redStrip.color.setHex(L_now === 0 ? 0x220806 : night ? 0xff2a1a : 0x9a2018);
+    led.color.setHex(L_now === 0 ? 0x111111 : night ? 0xdfe8ff : 0x9aa3ad);
     // Balizas
-    const cam = ctx.camPos;
     for (const l of lights) {
       let on = 0;
       const red = l.kind === "lamp" ? false : night;
@@ -781,18 +805,12 @@ export function createTower(THREE, opts = {}) {
         if (L_now > 0 && L_now <= 3) on *= rnd() < 0.15 ? 0.1 : 1;
         if (L_now === 1 && l.kind === "tip") on *= 0.5 + 0.5 * Math.sin(time * 23) * Math.sin(time * 7.3);
       }
-      const col = NEON ? (l.kind === "lamp" ? 0x5ff0ff : red ? 0xe03cff : 0xf4f8ff) : l.kind === "lamp" ? 0xffc27a : red ? 0xff2a1a : 0xf4f8ff;
-      l.house.material.color.setHex(on > 0.05 ? col : 0x2a1210);
-      l.glow.material.color.setHex(col);
-      l.glow.material.opacity = on * (l.kind === "low" ? (NEON ? 0.4 : 0.7) : l.kind === "lamp" ? 0.55 : NEON ? 0.75 : 1);
-      l.glow.visible = on > 0.01;
-      if (l.glow.visible && cam) {
-        l.glow.getWorldPosition(_wp);
-        const dist = _wp.distanceTo(cam);
-        const [base, k] = l.kind === "lamp" ? [5, 0.006] : l.kind === "low" ? [3.5, 0.012] : night ? [7, 0.024] : [8, 0.022];
-        l.glow.scale.setScalar((base + dist * k) / Math.sqrt(SC));   // el halo, a escala de la torre pero sin exagerar
-      }
+      const col = l.kind === "lamp" ? 0xffc27a : red ? 0xff2a1a : 0xf4f8ff;
+      l.set.house.setColorAt(l.i, _lc.setHex(on > 0.05 ? col : 0x2a1210));
+      const op = on * (l.kind === "low" ? 0.4 : l.kind === "lamp" ? 0.55 : 0.7), [base, k] = l.kind === "lamp" ? [5, 0.006] : l.kind === "low" ? [3.5, 0.012] : night ? [7, 0.024] : [8, 0.022];
+      const p = l.set[l.i]; l.set.glow.set(l.i, p.x, p.y, p.z, on > 0.01 ? base * GK : 0, on > 0.01 ? k * GK : 0, _lc.setHex(col), op);   // el halo, a escala de la torre pero sin exagerar
     }
+    for (const set of lightSets.values()) { set.house.instanceColor.needsUpdate = true; set.glow.flush(set.length); }
     emit(dt);
     fire.update(dt, wind.x, wind.z, scale * SC);
     smoke.update(dt, wind.x, wind.z, scale * SC, ctx.light ?? (night ? 0.16 : 1));
@@ -826,7 +844,6 @@ export function createTower(THREE, opts = {}) {
       root.parent && root.parent.remove(root);
       fire.dispose(); smoke.dispose(); sparks.dispose(); inst.dispose();
       for (const g of disposables) g.dispose && g.dispose();
-      for (const l of lights) { l.house.material.dispose(); l.glow.material.dispose(); }
     },
   };
 }

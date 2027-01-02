@@ -8,7 +8,6 @@ contando con ello hoy. Las ideas y los votos son bienvenidos en los
 
 | Previsto | Qué aportaría |
 |---|---|
-| **Permisos** | El campo `permissions` limitaría de verdad lo que un addon puede llamar, y Offlined preguntaría al usuario antes de instalar («este addon quiere leer tus contactos»). |
 | **Una API `offlined` estable** | Una pequeña librería JavaScript con versiones para addons (almacenamiento, archivos, la IA local, Wikipedia, mapas, calendario) en lugar de los endpoints internos de Offlined. |
 | **Archivos propios** | Una carpeta por addon para archivos (no solo un objeto JSON), que sobreviva a la desinstalación si el usuario quiere. |
 | **IA local** | Pedirle texto al modelo de lenguaje local, con el consentimiento del usuario. |

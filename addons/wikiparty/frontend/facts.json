@@ -1,0 +1,3969 @@
+{
+ "_info": "WikiParty — datos con cifras escritos a mano (2026-12-13) para las preguntas de ordenar, comparar («¿cuál es más…?») y número aproximado. sets: listas comparables (v = valor; ordenar = de menor a mayor). numbers: preguntas de «número aproximado» (a = respuesta; tol = margen por franja). Años negativos = antes de Cristo (solo se usan para ordenar, nunca se muestran).",
+ "sets": {
+  "planetDist": {
+   "b": "space",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena los planetas del más cercano al más lejano del Sol",
+    "en": "Put the planets in order, from closest to farthest from the Sun",
+    "fr": "Classe les planètes de la plus proche à la plus éloignée du Soleil",
+    "de": "Ordne die Planeten von der Sonne aus: vom nächsten bis zum entferntesten",
+    "it": "Metti in ordine i pianeti, dal più vicino al più lontano dal Sole",
+    "pt": "Ordena os planetas do mais próximo ao mais afastado do Sol",
+    "ru": "Расставь планеты по порядку: от ближайшей к Солнцу до самой далёкой",
+    "zh": "按离太阳由近到远的顺序排列这些行星",
+    "ar": "رتّب الكواكب من الأقرب إلى الأبعد عن الشمس",
+    "hi": "ग्रहों को सूर्य से सबसे पास से सबसे दूर के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más cerca",
+     "Más lejos"
+    ],
+    "en": [
+     "Closest",
+     "Farthest"
+    ],
+    "fr": [
+     "Plus proche",
+     "Plus éloignée"
+    ],
+    "de": [
+     "Am nächsten",
+     "Am weitesten"
+    ],
+    "it": [
+     "Più vicino",
+     "Più lontano"
+    ],
+    "pt": [
+     "Mais perto",
+     "Mais longe"
+    ],
+    "ru": [
+     "Ближе всех",
+     "Дальше всех"
+    ],
+    "zh": [
+     "最近",
+     "最远"
+    ],
+    "ar": [
+     "الأقرب",
+     "الأبعد"
+    ],
+    "hi": [
+     "सबसे पास",
+     "सबसे दूर"
+    ]
+   },
+   "more": {
+    "es": "¿Qué planeta está más lejos del Sol?",
+    "en": "Which planet is farthest from the Sun?",
+    "fr": "Quelle planète est la plus éloignée du Soleil ?",
+    "de": "Welcher Planet ist am weitesten von der Sonne entfernt?",
+    "it": "Quale pianeta è più lontano dal Sole?",
+    "pt": "Que planeta está mais longe do Sol?",
+    "ru": "Какая планета дальше всех от Солнца?",
+    "zh": "哪颗行星离太阳最远？",
+    "ar": "أيّ كوكب هو الأبعد عن الشمس؟",
+    "hi": "कौन-सा ग्रह सूर्य से सबसे दूर है?"
+   },
+   "less": {
+    "es": "¿Qué planeta está más cerca del Sol?",
+    "en": "Which planet is closest to the Sun?",
+    "fr": "Quelle planète est la plus proche du Soleil ?",
+    "de": "Welcher Planet ist der Sonne am nächsten?",
+    "it": "Quale pianeta è più vicino al Sole?",
+    "pt": "Que planeta está mais perto do Sol?",
+    "ru": "Какая планета ближе всех к Солнцу?",
+    "zh": "哪颗行星离太阳最近？",
+    "ar": "أيّ كوكب هو الأقرب إلى الشمس؟",
+    "hi": "कौन-सा ग्रह सूर्य के सबसे पास है?"
+   },
+   "items": [
+    {
+     "v": 0.39,
+     "n": {
+      "es": "Mercurio",
+      "en": "Mercury",
+      "fr": "Mercure",
+      "de": "Merkur",
+      "it": "Mercurio",
+      "pt": "Mercúrio",
+      "ru": "Меркурий",
+      "zh": "水星",
+      "ar": "عطارد",
+      "hi": "बुध"
+     },
+     "w": {
+      "es": "Mercurio (planeta)",
+      "en": "Mercury (planet)",
+      "fr": "Mercure (planète)",
+      "de": "Merkur (Planet)",
+      "it": "Mercurio (astronomia)",
+      "pt": "Mercúrio (planeta)",
+      "ru": "Меркурий",
+      "zh": "水星",
+      "ar": "عطارد",
+      "hi": "बुध (ग्रह)"
+     }
+    },
+    {
+     "v": 0.72,
+     "n": {
+      "es": "Venus",
+      "en": "Venus",
+      "fr": "Vénus",
+      "de": "Venus",
+      "it": "Venere",
+      "pt": "Vénus",
+      "ru": "Венера",
+      "zh": "金星",
+      "ar": "الزهرة",
+      "hi": "शुक्र"
+     },
+     "w": {
+      "es": "Venus (planeta)",
+      "en": "Venus",
+      "fr": "Vénus (planète)",
+      "de": "Venus (Planet)",
+      "it": "Venere (astronomia)",
+      "pt": "Vênus (planeta)",
+      "ru": "Венера",
+      "zh": "金星",
+      "ar": "الزهرة",
+      "hi": "शुक्र"
+     }
+    },
+    {
+     "v": 1,
+     "n": {
+      "es": "Tierra",
+      "en": "Earth",
+      "fr": "Terre",
+      "de": "Erde",
+      "it": "Terra",
+      "pt": "Terra",
+      "ru": "Земля",
+      "zh": "地球",
+      "ar": "الأرض",
+      "hi": "पृथ्वी"
+     },
+     "w": {
+      "es": "Tierra",
+      "en": "Earth",
+      "fr": "Terre",
+      "de": "Erde",
+      "it": "Terra",
+      "pt": "Terra",
+      "ru": "Земля",
+      "zh": "地球",
+      "ar": "الأرض",
+      "hi": "पृथ्वी"
+     }
+    },
+    {
+     "v": 1.52,
+     "n": {
+      "es": "Marte",
+      "en": "Mars",
+      "fr": "Mars",
+      "de": "Mars",
+      "it": "Marte",
+      "pt": "Marte",
+      "ru": "Марс",
+      "zh": "火星",
+      "ar": "المريخ",
+      "hi": "मंगल"
+     },
+     "w": {
+      "es": "Marte (planeta)",
+      "en": "Mars",
+      "fr": "Mars (planète)",
+      "de": "Mars (Planet)",
+      "it": "Marte (astronomia)",
+      "pt": "Marte (planeta)",
+      "ru": "Марс",
+      "zh": "火星",
+      "ar": "المريخ",
+      "hi": "मंगल ग्रह"
+     }
+    },
+    {
+     "v": 5.2,
+     "n": {
+      "es": "Júpiter",
+      "en": "Jupiter",
+      "fr": "Jupiter",
+      "de": "Jupiter",
+      "it": "Giove",
+      "pt": "Júpiter",
+      "ru": "Юпитер",
+      "zh": "木星",
+      "ar": "المشتري",
+      "hi": "बृहस्पति"
+     },
+     "w": {
+      "es": "Júpiter (planeta)",
+      "en": "Jupiter",
+      "fr": "Jupiter (planète)",
+      "de": "Jupiter (Planet)",
+      "it": "Giove (astronomia)",
+      "pt": "Júpiter (planeta)",
+      "ru": "Юпитер",
+      "zh": "木星",
+      "ar": "المشتري",
+      "hi": "बृहस्पति (ग्रह)"
+     }
+    },
+    {
+     "v": 9.5,
+     "n": {
+      "es": "Saturno",
+      "en": "Saturn",
+      "fr": "Saturne",
+      "de": "Saturn",
+      "it": "Saturno",
+      "pt": "Saturno",
+      "ru": "Сатурн",
+      "zh": "土星",
+      "ar": "زحل",
+      "hi": "शनि"
+     },
+     "w": {
+      "es": "Saturno (planeta)",
+      "en": "Saturn",
+      "fr": "Saturne (planète)",
+      "de": "Saturn (Planet)",
+      "it": "Saturno (astronomia)",
+      "pt": "Saturno (planeta)",
+      "ru": "Сатурн",
+      "zh": "土星",
+      "ar": "زحل",
+      "hi": "शनि (ग्रह)"
+     }
+    },
+    {
+     "v": 19.2,
+     "n": {
+      "es": "Urano",
+      "en": "Uranus",
+      "fr": "Uranus",
+      "de": "Uranus",
+      "it": "Urano",
+      "pt": "Urano",
+      "ru": "Уран",
+      "zh": "天王星",
+      "ar": "أورانوس",
+      "hi": "यूरेनस"
+     },
+     "w": {
+      "es": "Urano (planeta)",
+      "en": "Uranus",
+      "fr": "Uranus (planète)",
+      "de": "Uranus (Planet)",
+      "it": "Urano (astronomia)",
+      "pt": "Urano (planeta)",
+      "ru": "Уран (планета)",
+      "zh": "天王星",
+      "ar": "أورانوس",
+      "hi": "अरुण (ग्रह)"
+     }
+    },
+    {
+     "v": 30.1,
+     "n": {
+      "es": "Neptuno",
+      "en": "Neptune",
+      "fr": "Neptune",
+      "de": "Neptun",
+      "it": "Nettuno",
+      "pt": "Neptuno",
+      "ru": "Нептун",
+      "zh": "海王星",
+      "ar": "نبتون",
+      "hi": "नेपच्यून"
+     },
+     "w": {
+      "es": "Neptuno (planeta)",
+      "en": "Neptune",
+      "fr": "Neptune (planète)",
+      "de": "Neptun (Planet)",
+      "it": "Nettuno (astronomia)",
+      "pt": "Netuno (planeta)",
+      "ru": "Нептун",
+      "zh": "海王星",
+      "ar": "نبتون",
+      "hi": "वरुण (ग्रह)"
+     }
+    }
+   ]
+  },
+  "planetSize": {
+   "b": "space",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena los planetas del más pequeño al más grande",
+    "en": "Put the planets in order, from smallest to largest",
+    "fr": "Classe les planètes de la plus petite à la plus grande",
+    "de": "Ordne die Planeten vom kleinsten bis zum größten",
+    "it": "Metti in ordine i pianeti, dal più piccolo al più grande",
+    "pt": "Ordena os planetas do mais pequeno ao maior",
+    "ru": "Расставь планеты по размеру: от самой маленькой до самой большой",
+    "zh": "按由小到大的顺序排列这些行星",
+    "ar": "رتّب الكواكب من الأصغر إلى الأكبر",
+    "hi": "ग्रहों को सबसे छोटे से सबसे बड़े के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más pequeño",
+     "Más grande"
+    ],
+    "en": [
+     "Smallest",
+     "Largest"
+    ],
+    "fr": [
+     "Plus petite",
+     "Plus grande"
+    ],
+    "de": [
+     "Am kleinsten",
+     "Am größten"
+    ],
+    "it": [
+     "Più piccolo",
+     "Più grande"
+    ],
+    "pt": [
+     "Mais pequeno",
+     "Maior"
+    ],
+    "ru": [
+     "Самая маленькая",
+     "Самая большая"
+    ],
+    "zh": [
+     "最小",
+     "最大"
+    ],
+    "ar": [
+     "الأصغر",
+     "الأكبر"
+    ],
+    "hi": [
+     "सबसे छोटा",
+     "सबसे बड़ा"
+    ]
+   },
+   "more": {
+    "es": "¿Qué planeta es más grande?",
+    "en": "Which planet is the largest?",
+    "fr": "Quelle planète est la plus grande ?",
+    "de": "Welcher Planet ist der größte?",
+    "it": "Quale pianeta è il più grande?",
+    "pt": "Que planeta é o maior?",
+    "ru": "Какая планета самая большая?",
+    "zh": "哪颗行星最大？",
+    "ar": "أيّ كوكب هو الأكبر؟",
+    "hi": "कौन-सा ग्रह सबसे बड़ा है?"
+   },
+   "less": {
+    "es": "¿Qué planeta es más pequeño?",
+    "en": "Which planet is the smallest?",
+    "fr": "Quelle planète est la plus petite ?",
+    "de": "Welcher Planet ist der kleinste?",
+    "it": "Quale pianeta è il più piccolo?",
+    "pt": "Que planeta é o mais pequeno?",
+    "ru": "Какая планета самая маленькая?",
+    "zh": "哪颗行星最小？",
+    "ar": "أيّ كوكب هو الأصغر؟",
+    "hi": "कौन-सा ग्रह सबसे छोटा है?"
+   },
+   "items": [
+    {
+     "v": 4879,
+     "n": {
+      "es": "Mercurio",
+      "en": "Mercury",
+      "fr": "Mercure",
+      "de": "Merkur",
+      "it": "Mercurio",
+      "pt": "Mercúrio",
+      "ru": "Меркурий",
+      "zh": "水星",
+      "ar": "عطارد",
+      "hi": "बुध"
+     },
+     "w": {
+      "es": "Mercurio (planeta)",
+      "en": "Mercury (planet)",
+      "fr": "Mercure (planète)",
+      "de": "Merkur (Planet)",
+      "it": "Mercurio (astronomia)",
+      "pt": "Mercúrio (planeta)",
+      "ru": "Меркурий",
+      "zh": "水星",
+      "ar": "عطارد",
+      "hi": "बुध (ग्रह)"
+     }
+    },
+    {
+     "v": 12104,
+     "n": {
+      "es": "Venus",
+      "en": "Venus",
+      "fr": "Vénus",
+      "de": "Venus",
+      "it": "Venere",
+      "pt": "Vénus",
+      "ru": "Венера",
+      "zh": "金星",
+      "ar": "الزهرة",
+      "hi": "शुक्र"
+     },
+     "w": {
+      "es": "Venus (planeta)",
+      "en": "Venus",
+      "fr": "Vénus (planète)",
+      "de": "Venus (Planet)",
+      "it": "Venere (astronomia)",
+      "pt": "Vênus (planeta)",
+      "ru": "Венера",
+      "zh": "金星",
+      "ar": "الزهرة",
+      "hi": "शुक्र"
+     }
+    },
+    {
+     "v": 12742,
+     "n": {
+      "es": "Tierra",
+      "en": "Earth",
+      "fr": "Terre",
+      "de": "Erde",
+      "it": "Terra",
+      "pt": "Terra",
+      "ru": "Земля",
+      "zh": "地球",
+      "ar": "الأرض",
+      "hi": "पृथ्वी"
+     },
+     "w": {
+      "es": "Tierra",
+      "en": "Earth",
+      "fr": "Terre",
+      "de": "Erde",
+      "it": "Terra",
+      "pt": "Terra",
+      "ru": "Земля",
+      "zh": "地球",
+      "ar": "الأرض",
+      "hi": "पृथ्वी"
+     }
+    },
+    {
+     "v": 6779,
+     "n": {
+      "es": "Marte",
+      "en": "Mars",
+      "fr": "Mars",
+      "de": "Mars",
+      "it": "Marte",
+      "pt": "Marte",
+      "ru": "Марс",
+      "zh": "火星",
+      "ar": "المريخ",
+      "hi": "मंगल"
+     },
+     "w": {
+      "es": "Marte (planeta)",
+      "en": "Mars",
+      "fr": "Mars (planète)",
+      "de": "Mars (Planet)",
+      "it": "Marte (astronomia)",
+      "pt": "Marte (planeta)",
+      "ru": "Марс",
+      "zh": "火星",
+      "ar": "المريخ",
+      "hi": "मंगल ग्रह"
+     }
+    },
+    {
+     "v": 139820,
+     "n": {
+      "es": "Júpiter",
+      "en": "Jupiter",
+      "fr": "Jupiter",
+      "de": "Jupiter",
+      "it": "Giove",
+      "pt": "Júpiter",
+      "ru": "Юпитер",
+      "zh": "木星",
+      "ar": "المشتري",
+      "hi": "बृहस्पति"
+     },
+     "w": {
+      "es": "Júpiter (planeta)",
+      "en": "Jupiter",
+      "fr": "Jupiter (planète)",
+      "de": "Jupiter (Planet)",
+      "it": "Giove (astronomia)",
+      "pt": "Júpiter (planeta)",
+      "ru": "Юпитер",
+      "zh": "木星",
+      "ar": "المشتري",
+      "hi": "बृहस्पति (ग्रह)"
+     }
+    },
+    {
+     "v": 116460,
+     "n": {
+      "es": "Saturno",
+      "en": "Saturn",
+      "fr": "Saturne",
+      "de": "Saturn",
+      "it": "Saturno",
+      "pt": "Saturno",
+      "ru": "Сатурн",
+      "zh": "土星",
+      "ar": "زحل",
+      "hi": "शनि"
+     },
+     "w": {
+      "es": "Saturno (planeta)",
+      "en": "Saturn",
+      "fr": "Saturne (planète)",
+      "de": "Saturn (Planet)",
+      "it": "Saturno (astronomia)",
+      "pt": "Saturno (planeta)",
+      "ru": "Сатурн",
+      "zh": "土星",
+      "ar": "زحل",
+      "hi": "शनि (ग्रह)"
+     }
+    },
+    {
+     "v": 50724,
+     "n": {
+      "es": "Urano",
+      "en": "Uranus",
+      "fr": "Uranus",
+      "de": "Uranus",
+      "it": "Urano",
+      "pt": "Urano",
+      "ru": "Уран",
+      "zh": "天王星",
+      "ar": "أورانوس",
+      "hi": "यूरेनस"
+     },
+     "w": {
+      "es": "Urano (planeta)",
+      "en": "Uranus",
+      "fr": "Uranus (planète)",
+      "de": "Uranus (Planet)",
+      "it": "Urano (astronomia)",
+      "pt": "Urano (planeta)",
+      "ru": "Уран (планета)",
+      "zh": "天王星",
+      "ar": "أورانوس",
+      "hi": "अरुण (ग्रह)"
+     }
+    },
+    {
+     "v": 49244,
+     "n": {
+      "es": "Neptuno",
+      "en": "Neptune",
+      "fr": "Neptune",
+      "de": "Neptun",
+      "it": "Nettuno",
+      "pt": "Neptuno",
+      "ru": "Нептун",
+      "zh": "海王星",
+      "ar": "نبتون",
+      "hi": "नेपच्यून"
+     },
+     "w": {
+      "es": "Neptuno (planeta)",
+      "en": "Neptune",
+      "fr": "Neptune (planète)",
+      "de": "Neptun (Planet)",
+      "it": "Nettuno (astronomia)",
+      "pt": "Netuno (planeta)",
+      "ru": "Нептун",
+      "zh": "海王星",
+      "ar": "نبتون",
+      "hi": "वरुण (ग्रह)"
+     }
+    }
+   ]
+  },
+  "historyYears": {
+   "b": "history",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estos hechos del más antiguo al más reciente",
+    "en": "Put these events in order, from oldest to most recent",
+    "fr": "Classe ces événements du plus ancien au plus récent",
+    "de": "Ordne diese Ereignisse vom ältesten bis zum jüngsten",
+    "it": "Metti in ordine questi eventi, dal più antico al più recente",
+    "pt": "Ordena estes acontecimentos do mais antigo ao mais recente",
+    "ru": "Расставь события по порядку: от самого древнего до самого недавнего",
+    "zh": "按由早到晚的顺序排列这些事件",
+    "ar": "رتّب هذه الأحداث من الأقدم إلى الأحدث",
+    "hi": "इन घटनाओं को सबसे पुरानी से सबसे नई के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más antiguo",
+     "Más reciente"
+    ],
+    "en": [
+     "Oldest",
+     "Most recent"
+    ],
+    "fr": [
+     "Plus ancien",
+     "Plus récent"
+    ],
+    "de": [
+     "Am ältesten",
+     "Am jüngsten"
+    ],
+    "it": [
+     "Più antico",
+     "Più recente"
+    ],
+    "pt": [
+     "Mais antigo",
+     "Mais recente"
+    ],
+    "ru": [
+     "Древнее всех",
+     "Позже всех"
+    ],
+    "zh": [
+     "最早",
+     "最晚"
+    ],
+    "ar": [
+     "الأقدم",
+     "الأحدث"
+    ],
+    "hi": [
+     "सबसे पुरानी",
+     "सबसे नई"
+    ]
+   },
+   "more": {
+    "es": "¿Cuál de estos hechos es más reciente?",
+    "en": "Which of these events is the most recent?",
+    "fr": "Lequel de ces événements est le plus récent ?",
+    "de": "Welches dieser Ereignisse ist das jüngste?",
+    "it": "Quale di questi eventi è il più recente?",
+    "pt": "Qual destes acontecimentos é o mais recente?",
+    "ru": "Какое из этих событий произошло позже всех?",
+    "zh": "这些事件中哪一件最晚发生？",
+    "ar": "أيّ هذه الأحداث هو الأحدث؟",
+    "hi": "इनमें से कौन-सी घटना सबसे नई है?"
+   },
+   "less": {
+    "es": "¿Cuál de estos hechos es más antiguo?",
+    "en": "Which of these events is the oldest?",
+    "fr": "Lequel de ces événements est le plus ancien ?",
+    "de": "Welches dieser Ereignisse ist das älteste?",
+    "it": "Quale di questi eventi è il più antico?",
+    "pt": "Qual destes acontecimentos é o mais antigo?",
+    "ru": "Какое из этих событий самое древнее?",
+    "zh": "这些事件中哪一件最早发生？",
+    "ar": "أيّ هذه الأحداث هو الأقدم؟",
+    "hi": "इनमें से कौन-सी घटना सबसे पुरानी है?"
+   },
+   "items": [
+    {
+     "v": -2560,
+     "n": {
+      "es": "Construcción de la Gran Pirámide de Guiza",
+      "en": "Building of the Great Pyramid of Giza",
+      "fr": "Construction de la grande pyramide de Gizeh",
+      "de": "Bau der Cheops-Pyramide",
+      "it": "Costruzione della Grande Piramide di Giza",
+      "pt": "Construção da Grande Pirâmide de Gizé",
+      "ru": "Строительство пирамиды Хеопса в Гизе",
+      "zh": "建造吉萨大金字塔",
+      "ar": "بناء الهرم الأكبر في الجيزة",
+      "hi": "गीज़ा के महान पिरामिड का निर्माण"
+     },
+     "w": {
+      "es": "Gran Pirámide de Guiza",
+      "en": "Great Pyramid of Giza",
+      "fr": "Pyramide de Khéops",
+      "de": "Cheops-Pyramide",
+      "it": "Piramide di Cheope",
+      "pt": "Grande Pirâmide de Gizé",
+      "ru": "Пирамида Хеопса",
+      "zh": "胡夫金字塔",
+      "ar": "هرم خوفو",
+      "hi": "गीज़ा का महान पिरामिड"
+     }
+    },
+    {
+     "v": -753,
+     "n": {
+      "es": "Fundación de Roma, según la tradición",
+      "en": "Founding of Rome, according to tradition",
+      "fr": "Fondation de Rome, selon la tradition",
+      "de": "Gründung Roms laut Überlieferung",
+      "it": "Fondazione di Roma, secondo la tradizione",
+      "pt": "Fundação de Roma, segundo a tradição",
+      "ru": "Основание Рима (по преданию)",
+      "zh": "罗马建城（据传说）",
+      "ar": "تأسيس روما بحسب الرواية التقليدية",
+      "hi": "परंपरा के अनुसार रोम की स्थापना"
+     },
+     "w": {
+      "es": "Fundación de Roma",
+      "en": "Founding of Rome",
+      "fr": "Fondation de Rome",
+      "de": "Gründung Roms",
+      "it": "Fondazione di Roma",
+      "pt": "Fundação de Roma",
+      "ru": "Основание Рима",
+      "zh": "罗马建城",
+      "ar": "تأسيس روما",
+      "hi": "प्राचीन रोम"
+     }
+    },
+    {
+     "v": 476,
+     "n": {
+      "es": "Caída del Imperio romano de Occidente",
+      "en": "Fall of the Western Roman Empire",
+      "fr": "Chute de l'Empire romain d'Occident",
+      "de": "Untergang des Weströmischen Reiches",
+      "it": "Caduta dell'Impero romano d'Occidente",
+      "pt": "Queda do Império Romano do Ocidente",
+      "ru": "Падение Западной Римской империи",
+      "zh": "西罗马帝国灭亡",
+      "ar": "سقوط الإمبراطورية الرومانية الغربية",
+      "hi": "पश्चिमी रोमन साम्राज्य का पतन"
+     },
+     "w": {
+      "es": "Caída del Imperio romano de Occidente",
+      "en": "Fall of the Western Roman Empire",
+      "fr": "Chute de l'Empire romain d'Occident",
+      "de": "Weströmisches Reich",
+      "it": "Caduta dell'Impero romano d'Occidente",
+      "pt": "Queda do Império Romano do Ocidente",
+      "ru": "Падение Западной Римской империи",
+      "zh": "西罗马帝国灭亡",
+      "ar": "سقوط الإمبراطورية الرومانية الغربية",
+      "hi": "पश्चिमी रोमन साम्राज्य"
+     }
+    },
+    {
+     "v": 800,
+     "n": {
+      "es": "Coronación de Carlomagno como emperador",
+      "en": "Charlemagne crowned emperor",
+      "fr": "Couronnement de Charlemagne comme empereur",
+      "de": "Kaiserkrönung Karls des Großen",
+      "it": "Incoronazione di Carlo Magno come imperatore",
+      "pt": "Coroação de Carlos Magno como imperador",
+      "ru": "Коронация Карла Великого императором",
+      "zh": "查理曼加冕为皇帝",
+      "ar": "تتويج شارلمان إمبراطورًا",
+      "hi": "शार्लमेन का सम्राट के रूप में राज्याभिषेक"
+     },
+     "w": {
+      "es": "Carlomagno",
+      "en": "Charlemagne",
+      "fr": "Charlemagne",
+      "de": "Karl der Große",
+      "it": "Carlo Magno",
+      "pt": "Carlos Magno",
+      "ru": "Карл Великий",
+      "zh": "查理曼",
+      "ar": "شارلمان",
+      "hi": "शार्लमेन"
+     }
+    },
+    {
+     "v": 1492,
+     "n": {
+      "es": "Llegada de Colón a América",
+      "en": "Columbus reaches the Americas",
+      "fr": "Arrivée de Christophe Colomb en Amérique",
+      "de": "Kolumbus erreicht Amerika",
+      "it": "Arrivo di Colombo in America",
+      "pt": "Chegada de Colombo à América",
+      "ru": "Колумб достигает Америки",
+      "zh": "哥伦布抵达美洲",
+      "ar": "وصول كولومبوس إلى الأمريكتين",
+      "hi": "कोलंबस का अमेरिका पहुँचना"
+     },
+     "w": {
+      "es": "Cristóbal Colón",
+      "en": "Christopher Columbus",
+      "fr": "Christophe Colomb",
+      "de": "Christoph Kolumbus",
+      "it": "Cristoforo Colombo",
+      "pt": "Cristóvão Colombo",
+      "ru": "Колумб, Христофор",
+      "zh": "克里斯托弗·哥伦布",
+      "ar": "كريستوفر كولومبوس",
+      "hi": "क्रिस्टोफ़र कोलंबस"
+     }
+    },
+    {
+     "v": 1522,
+     "n": {
+      "es": "Fin de la primera vuelta al mundo",
+      "en": "End of the first voyage around the world",
+      "fr": "Fin du premier tour du monde",
+      "de": "Ende der ersten Weltumsegelung",
+      "it": "Fine del primo giro del mondo",
+      "pt": "Fim da primeira volta ao mundo",
+      "ru": "Завершение первого кругосветного плавания",
+      "zh": "第一次环球航行完成",
+      "ar": "انتهاء أول رحلة حول العالم",
+      "hi": "दुनिया की पहली परिक्रमा का पूरा होना"
+     },
+     "w": {
+      "es": "Expedición de Magallanes-Elcano",
+      "en": "Magellan expedition",
+      "fr": "Expédition de Magellan",
+      "de": "Ferdinand Magellan",
+      "it": "Ferdinando Magellano",
+      "pt": "Fernão de Magalhães",
+      "ru": "Кругосветное плавание Магеллана",
+      "zh": "麦哲伦-埃尔卡诺环球航行",
+      "ar": "رحلة ماجلان",
+      "hi": "फर्डिनेंड मैगलन"
+     }
+    },
+    {
+     "v": 1776,
+     "n": {
+      "es": "Independencia de Estados Unidos",
+      "en": "United States Declaration of Independence",
+      "fr": "Déclaration d'indépendance des États-Unis",
+      "de": "Unabhängigkeitserklärung der Vereinigten Staaten",
+      "it": "Indipendenza degli Stati Uniti",
+      "pt": "Independência dos Estados Unidos",
+      "ru": "Декларация независимости США",
+      "zh": "美国独立宣言",
+      "ar": "إعلان استقلال الولايات المتحدة",
+      "hi": "संयुक्त राज्य अमेरिका की स्वतंत्रता की घोषणा"
+     },
+     "w": {
+      "es": "Declaración de Independencia de los Estados Unidos",
+      "en": "United States Declaration of Independence",
+      "fr": "Déclaration d'indépendance des États-Unis",
+      "de": "Unabhängigkeitserklärung der Vereinigten Staaten",
+      "it": "Dichiarazione d'indipendenza degli Stati Uniti d'America",
+      "pt": "Declaração de Independência dos Estados Unidos",
+      "ru": "Декларация независимости США",
+      "zh": "美国独立宣言",
+      "ar": "إعلان استقلال الولايات المتحدة",
+      "hi": "संयुक्त राज्य अमेरिका की स्वतंत्रता की घोषणा"
+     }
+    },
+    {
+     "v": 1789,
+     "n": {
+      "es": "Revolución francesa",
+      "en": "French Revolution",
+      "fr": "Révolution française",
+      "de": "Französische Revolution",
+      "it": "Rivoluzione francese",
+      "pt": "Revolução Francesa",
+      "ru": "Великая французская революция",
+      "zh": "法国大革命",
+      "ar": "الثورة الفرنسية",
+      "hi": "फ़्रांसीसी क्रांति"
+     },
+     "w": {
+      "es": "Revolución francesa",
+      "en": "French Revolution",
+      "fr": "Révolution française",
+      "de": "Französische Revolution",
+      "it": "Rivoluzione francese",
+      "pt": "Revolução Francesa",
+      "ru": "Великая французская революция",
+      "zh": "法国大革命",
+      "ar": "الثورة الفرنسية",
+      "hi": "फ़्रान्सीसी क्रान्ति"
+     }
+    },
+    {
+     "v": 1914,
+     "n": {
+      "es": "Comienzo de la Primera Guerra Mundial",
+      "en": "Start of the First World War",
+      "fr": "Début de la Première Guerre mondiale",
+      "de": "Beginn des Ersten Weltkriegs",
+      "it": "Inizio della prima guerra mondiale",
+      "pt": "Início da Primeira Guerra Mundial",
+      "ru": "Начало Первой мировой войны",
+      "zh": "第一次世界大战爆发",
+      "ar": "بداية الحرب العالمية الأولى",
+      "hi": "प्रथम विश्व युद्ध की शुरुआत"
+     },
+     "w": {
+      "es": "Primera Guerra Mundial",
+      "en": "World War I",
+      "fr": "Première Guerre mondiale",
+      "de": "Erster Weltkrieg",
+      "it": "Prima guerra mondiale",
+      "pt": "Primeira Guerra Mundial",
+      "ru": "Первая мировая война",
+      "zh": "第一次世界大战",
+      "ar": "الحرب العالمية الأولى",
+      "hi": "प्रथम विश्व युद्ध"
+     }
+    },
+    {
+     "v": 1969,
+     "n": {
+      "es": "Llegada del ser humano a la Luna",
+      "en": "First humans on the Moon",
+      "fr": "Premiers humains sur la Lune",
+      "de": "Erste Menschen auf dem Mond",
+      "it": "Arrivo dell'uomo sulla Luna",
+      "pt": "Chegada do ser humano à Lua",
+      "ru": "Первые люди на Луне",
+      "zh": "人类首次登上月球",
+      "ar": "أول هبوط للإنسان على القمر",
+      "hi": "चंद्रमा पर पहली बार मनुष्य"
+     },
+     "w": {
+      "es": "Apolo 11",
+      "en": "Apollo 11",
+      "fr": "Apollo 11",
+      "de": "Apollo 11",
+      "it": "Apollo 11",
+      "pt": "Apollo 11",
+      "ru": "Аполлон-11",
+      "zh": "阿波罗11号",
+      "ar": "أبولو 11",
+      "hi": "अपोलो 11"
+     }
+    },
+    {
+     "v": 1989,
+     "n": {
+      "es": "Caída del Muro de Berlín",
+      "en": "Fall of the Berlin Wall",
+      "fr": "Chute du mur de Berlin",
+      "de": "Fall der Berliner Mauer",
+      "it": "Caduta del muro di Berlino",
+      "pt": "Queda do Muro de Berlim",
+      "ru": "Падение Берлинской стены",
+      "zh": "柏林墙倒塌",
+      "ar": "سقوط جدار برلين",
+      "hi": "बर्लिन दीवार का गिरना"
+     },
+     "w": {
+      "es": "Caída del Muro de Berlín",
+      "en": "Fall of the Berlin Wall",
+      "fr": "Chute du mur de Berlin",
+      "de": "Mauerfall",
+      "it": "Caduta del muro di Berlino",
+      "pt": "Queda do Muro de Berlim",
+      "ru": "Падение Берлинской стены",
+      "zh": "柏林围墙倒塌",
+      "ar": "سقوط جدار برلين",
+      "hi": "बर्लिन दीवार"
+     }
+    }
+   ]
+  },
+  "inventions": {
+   "b": "science",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estos inventos y descubrimientos del más antiguo al más reciente",
+    "en": "Put these inventions and discoveries in order, from oldest to most recent",
+    "fr": "Classe ces inventions et découvertes de la plus ancienne à la plus récente",
+    "de": "Ordne diese Erfindungen und Entdeckungen von der ältesten bis zur jüngsten",
+    "it": "Metti in ordine queste invenzioni e scoperte, dalla più antica alla più recente",
+    "pt": "Ordena estas invenções e descobertas da mais antiga à mais recente",
+    "ru": "Расставь изобретения и открытия по порядку: от самого раннего до самого позднего",
+    "zh": "按由早到晚的顺序排列这些发明和发现",
+    "ar": "رتّب هذه الاختراعات والاكتشافات من الأقدم إلى الأحدث",
+    "hi": "इन आविष्कारों और खोजों को सबसे पुराने से सबसे नए के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más antiguo",
+     "Más reciente"
+    ],
+    "en": [
+     "Oldest",
+     "Most recent"
+    ],
+    "fr": [
+     "Plus ancienne",
+     "Plus récente"
+    ],
+    "de": [
+     "Am ältesten",
+     "Am jüngsten"
+    ],
+    "it": [
+     "Più antica",
+     "Più recente"
+    ],
+    "pt": [
+     "Mais antiga",
+     "Mais recente"
+    ],
+    "ru": [
+     "Раньше всех",
+     "Позже всех"
+    ],
+    "zh": [
+     "最早",
+     "最晚"
+    ],
+    "ar": [
+     "الأقدم",
+     "الأحدث"
+    ],
+    "hi": [
+     "सबसे पुराना",
+     "सबसे नया"
+    ]
+   },
+   "more": {
+    "es": "¿Cuál de estos llegó más tarde?",
+    "en": "Which of these came last?",
+    "fr": "Laquelle de ces inventions est arrivée en dernier ?",
+    "de": "Was davon kam zuletzt?",
+    "it": "Quale di queste è arrivata per ultima?",
+    "pt": "Qual destas surgiu por último?",
+    "ru": "Что из этого появилось позже всего?",
+    "zh": "这些中哪一项出现得最晚？",
+    "ar": "أيّها جاء آخرًا؟",
+    "hi": "इनमें से कौन-सा सबसे बाद में आया?"
+   },
+   "less": {
+    "es": "¿Cuál de estos llegó antes?",
+    "en": "Which of these came first?",
+    "fr": "Laquelle de ces inventions est arrivée en premier ?",
+    "de": "Was davon kam zuerst?",
+    "it": "Quale di queste è arrivata per prima?",
+    "pt": "Qual destas surgiu primeiro?",
+    "ru": "Что из этого появилось раньше всего?",
+    "zh": "这些中哪一项出现得最早？",
+    "ar": "أيّها جاء أولًا؟",
+    "hi": "इनमें से कौन-सा सबसे पहले आया?"
+   },
+   "items": [
+    {
+     "v": 1609,
+     "n": {
+      "es": "Telescopio de Galileo",
+      "en": "Galileo's telescope",
+      "fr": "Télescope de Galilée",
+      "de": "Galileis Fernrohr",
+      "it": "Telescopio di Galileo",
+      "pt": "Telescópio de Galileu",
+      "ru": "Телескоп Галилея",
+      "zh": "伽利略的望远镜",
+      "ar": "مقراب غاليليو",
+      "hi": "गैलीलियो की दूरबीन"
+     },
+     "w": {
+      "es": "Galileo Galilei",
+      "en": "Galileo Galilei",
+      "fr": "Galilée (savant)",
+      "de": "Galileo Galilei",
+      "it": "Galileo Galilei",
+      "pt": "Galileu Galilei",
+      "ru": "Галилей, Галилео",
+      "zh": "伽利略·伽利莱",
+      "ar": "غاليليو غاليلي",
+      "hi": "गैलिलियो गैलिली"
+     }
+    },
+    {
+     "v": 1769,
+     "n": {
+      "es": "Máquina de vapor de Watt",
+      "en": "Watt's steam engine",
+      "fr": "Machine à vapeur de Watt",
+      "de": "Watts Dampfmaschine",
+      "it": "Macchina a vapore di Watt",
+      "pt": "Máquina a vapor de Watt",
+      "ru": "Паровая машина Уатта",
+      "zh": "瓦特的蒸汽机",
+      "ar": "محرك وات البخاري",
+      "hi": "वाट का भाप इंजन"
+     },
+     "w": {
+      "es": "James Watt",
+      "en": "James Watt",
+      "fr": "James Watt",
+      "de": "James Watt",
+      "it": "James Watt",
+      "pt": "James Watt",
+      "ru": "Уатт, Джеймс",
+      "zh": "詹姆斯·瓦特",
+      "ar": "جيمس وات",
+      "hi": "जेम्स वाट"
+     }
+    },
+    {
+     "v": 1796,
+     "n": {
+      "es": "Vacuna contra la viruela",
+      "en": "Smallpox vaccine",
+      "fr": "Vaccin contre la variole",
+      "de": "Pockenimpfung",
+      "it": "Vaccino contro il vaiolo",
+      "pt": "Vacina contra a varíola",
+      "ru": "Вакцина от оспы",
+      "zh": "天花疫苗",
+      "ar": "لقاح الجدري",
+      "hi": "चेचक का टीका"
+     },
+     "w": {
+      "es": "Edward Jenner",
+      "en": "Edward Jenner",
+      "fr": "Edward Jenner",
+      "de": "Edward Jenner",
+      "it": "Edward Jenner",
+      "pt": "Edward Jenner",
+      "ru": "Дженнер, Эдвард",
+      "zh": "爱德华·詹纳",
+      "ar": "إدوارد جينر",
+      "hi": "एडवर्ड जेनर"
+     }
+    },
+    {
+     "v": 1876,
+     "n": {
+      "es": "Teléfono",
+      "en": "Telephone",
+      "fr": "Téléphone",
+      "de": "Telefon",
+      "it": "Telefono",
+      "pt": "Telefone",
+      "ru": "Телефон",
+      "zh": "电话",
+      "ar": "الهاتف",
+      "hi": "टेलीफ़ोन"
+     },
+     "w": {
+      "es": "Teléfono",
+      "en": "Telephone",
+      "fr": "Téléphone",
+      "de": "Telefon",
+      "it": "Telefono",
+      "pt": "Telefone",
+      "ru": "Телефон",
+      "zh": "电话",
+      "ar": "هاتف",
+      "hi": "टेलीफ़ोन"
+     }
+    },
+    {
+     "v": 1903,
+     "n": {
+      "es": "Primer vuelo de un avión a motor",
+      "en": "First powered aeroplane flight",
+      "fr": "Premier vol d'un avion à moteur",
+      "de": "Erster Motorflug",
+      "it": "Primo volo di un aereo a motore",
+      "pt": "Primeiro voo de um avião a motor",
+      "ru": "Первый полёт самолёта с мотором",
+      "zh": "首次动力飞机飞行",
+      "ar": "أول طيران لطائرة بمحرك",
+      "hi": "मोटर वाले हवाई जहाज़ की पहली उड़ान"
+     },
+     "w": {
+      "es": "Hermanos Wright",
+      "en": "Wright brothers",
+      "fr": "Frères Wright",
+      "de": "Brüder Wright",
+      "it": "Fratelli Wright",
+      "pt": "Irmãos Wright",
+      "ru": "Братья Райт",
+      "zh": "莱特兄弟",
+      "ar": "الأخوان رايت",
+      "hi": "राइट बंधु"
+     }
+    },
+    {
+     "v": 1928,
+     "n": {
+      "es": "Penicilina",
+      "en": "Penicillin",
+      "fr": "Pénicilline",
+      "de": "Penicillin",
+      "it": "Penicillina",
+      "pt": "Penicilina",
+      "ru": "Пенициллин",
+      "zh": "青霉素",
+      "ar": "البنسلين",
+      "hi": "पेनिसिलिन"
+     },
+     "w": {
+      "es": "Penicilina",
+      "en": "Penicillin",
+      "fr": "Pénicilline",
+      "de": "Penicillin",
+      "it": "Penicillina",
+      "pt": "Penicilina",
+      "ru": "Пенициллин",
+      "zh": "青霉素",
+      "ar": "بنسلين",
+      "hi": "पेनिसिलिन"
+     }
+    },
+    {
+     "v": 1957,
+     "n": {
+      "es": "Primer satélite artificial (Sputnik 1)",
+      "en": "First artificial satellite (Sputnik 1)",
+      "fr": "Premier satellite artificiel (Spoutnik 1)",
+      "de": "Erster künstlicher Satellit (Sputnik 1)",
+      "it": "Primo satellite artificiale (Sputnik 1)",
+      "pt": "Primeiro satélite artificial (Sputnik 1)",
+      "ru": "Первый искусственный спутник (Спутник-1)",
+      "zh": "第一颗人造卫星（斯普特尼克1号）",
+      "ar": "أول قمر صناعي (سبوتنك 1)",
+      "hi": "पहला कृत्रिम उपग्रह (स्पुतनिक 1)"
+     },
+     "w": {
+      "es": "Sputnik 1",
+      "en": "Sputnik 1",
+      "fr": "Spoutnik 1",
+      "de": "Sputnik 1",
+      "it": "Sputnik 1",
+      "pt": "Sputnik 1",
+      "ru": "Спутник-1",
+      "zh": "斯普特尼克1号",
+      "ar": "سبوتنك 1",
+      "hi": "स्पुतनिक 1"
+     }
+    }
+   ]
+  },
+  "artworks": {
+   "b": "art",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estas obras de la más antigua a la más moderna",
+    "en": "Put these works in order, from oldest to newest",
+    "fr": "Classe ces œuvres de la plus ancienne à la plus moderne",
+    "de": "Ordne diese Werke vom ältesten bis zum modernsten",
+    "it": "Metti in ordine queste opere, dalla più antica alla più moderna",
+    "pt": "Ordena estas obras da mais antiga à mais moderna",
+    "ru": "Расставь произведения по порядку: от самого старого до самого нового",
+    "zh": "按由早到晚的顺序排列这些作品",
+    "ar": "رتّب هذه الأعمال الفنية من الأقدم إلى الأحدث",
+    "hi": "इन कलाकृतियों को सबसे पुरानी से सबसे नई के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más antigua",
+     "Más moderna"
+    ],
+    "en": [
+     "Oldest",
+     "Newest"
+    ],
+    "fr": [
+     "Plus ancienne",
+     "Plus moderne"
+    ],
+    "de": [
+     "Am ältesten",
+     "Am modernsten"
+    ],
+    "it": [
+     "Più antica",
+     "Più moderna"
+    ],
+    "pt": [
+     "Mais antiga",
+     "Mais moderna"
+    ],
+    "ru": [
+     "Старше всех",
+     "Новее всех"
+    ],
+    "zh": [
+     "最早",
+     "最新"
+    ],
+    "ar": [
+     "الأقدم",
+     "الأحدث"
+    ],
+    "hi": [
+     "सबसे पुरानी",
+     "सबसे नई"
+    ]
+   },
+   "more": {
+    "es": "¿Cuál de estas obras es más moderna?",
+    "en": "Which of these works is the newest?",
+    "fr": "Laquelle de ces œuvres est la plus moderne ?",
+    "de": "Welches dieser Werke ist das modernste?",
+    "it": "Quale di queste opere è la più moderna?",
+    "pt": "Qual destas obras é a mais moderna?",
+    "ru": "Какое из этих произведений самое новое?",
+    "zh": "这些作品中哪一件最新？",
+    "ar": "أيّ هذه الأعمال هو الأحدث؟",
+    "hi": "इनमें से कौन-सी कलाकृति सबसे नई है?"
+   },
+   "less": {
+    "es": "¿Cuál de estas obras es más antigua?",
+    "en": "Which of these works is the oldest?",
+    "fr": "Laquelle de ces œuvres est la plus ancienne ?",
+    "de": "Welches dieser Werke ist das älteste?",
+    "it": "Quale di queste opere è la più antica?",
+    "pt": "Qual destas obras é a mais antiga?",
+    "ru": "Какое из этих произведений самое старое?",
+    "zh": "这些作品中哪一件最早？",
+    "ar": "أيّ هذه الأعمال هو الأقدم؟",
+    "hi": "इनमें से कौन-सी कलाकृति सबसे पुरानी है?"
+   },
+   "items": [
+    {
+     "v": 1485,
+     "n": {
+      "es": "El nacimiento de Venus (Botticelli)",
+      "en": "The Birth of Venus (Botticelli)",
+      "fr": "La Naissance de Vénus (Botticelli)",
+      "de": "Die Geburt der Venus (Botticelli)",
+      "it": "La nascita di Venere (Botticelli)",
+      "pt": "O Nascimento de Vénus (Botticelli)",
+      "ru": "Рождение Венеры (Боттичелли)",
+      "zh": "维纳斯的诞生（波提切利）",
+      "ar": "مولد فينوس (بوتيتشيلي)",
+      "hi": "वीनस का जन्म (बोत्तिचेली)"
+     },
+     "w": {
+      "es": "El nacimiento de Venus (Botticelli)",
+      "en": "The Birth of Venus",
+      "fr": "La Naissance de Vénus (Botticelli)",
+      "de": "Die Geburt der Venus (Botticelli)",
+      "it": "Nascita di Venere (Botticelli)",
+      "pt": "O Nascimento de Vênus",
+      "ru": "Рождение Венеры (картина Боттичелли)",
+      "zh": "维纳斯的诞生",
+      "ar": "مولد فينوس",
+      "hi": "वीनस का जन्म"
+     }
+    },
+    {
+     "v": 1503,
+     "n": {
+      "es": "La Gioconda (Leonardo da Vinci)",
+      "en": "Mona Lisa (Leonardo da Vinci)",
+      "fr": "La Joconde (Léonard de Vinci)",
+      "de": "Mona Lisa (Leonardo da Vinci)",
+      "it": "La Gioconda (Leonardo da Vinci)",
+      "pt": "Mona Lisa (Leonardo da Vinci)",
+      "ru": "Мона Лиза (Леонардо да Винчи)",
+      "zh": "蒙娜丽莎（列奥纳多·达·芬奇）",
+      "ar": "الموناليزا (ليوناردو دا فينشي)",
+      "hi": "मोना लीसा (लियोनार्डो दा विंची)"
+     },
+     "w": {
+      "es": "La Gioconda",
+      "en": "Mona Lisa",
+      "fr": "La Joconde",
+      "de": "Mona Lisa",
+      "it": "Gioconda",
+      "pt": "Mona Lisa",
+      "ru": "Мона Лиза",
+      "zh": "蒙娜丽莎",
+      "ar": "الموناليزا",
+      "hi": "मोना लीसा"
+     }
+    },
+    {
+     "v": 1512,
+     "n": {
+      "es": "Bóveda de la Capilla Sixtina (Miguel Ángel)",
+      "en": "Sistine Chapel ceiling (Michelangelo)",
+      "fr": "Plafond de la chapelle Sixtine (Michel-Ange)",
+      "de": "Decke der Sixtinischen Kapelle (Michelangelo)",
+      "it": "Volta della Cappella Sistina (Michelangelo)",
+      "pt": "Teto da Capela Sistina (Miguel Ângelo)",
+      "ru": "Роспись потолка Сикстинской капеллы (Микеланджело)",
+      "zh": "西斯廷礼拜堂天顶画（米开朗基罗）",
+      "ar": "سقف كنيسة سيستينا (مايكل أنجلو)",
+      "hi": "सिस्टिन चैपल की छत (माइकल एंजेलो)"
+     },
+     "w": {
+      "es": "Bóveda de la Capilla Sixtina",
+      "en": "Sistine Chapel ceiling",
+      "fr": "Plafond de la chapelle Sixtine",
+      "de": "Sixtinische Kapelle",
+      "it": "Volta della Cappella Sistina",
+      "pt": "Teto da Capela Sistina",
+      "ru": "Плафон Сикстинской капеллы",
+      "zh": "西斯廷礼拜堂天顶画",
+      "ar": "سقف كنيسة سيستينا",
+      "hi": "सिस्टिन चैपल"
+     }
+    },
+    {
+     "v": 1656,
+     "n": {
+      "es": "Las meninas (Velázquez)",
+      "en": "Las Meninas (Velázquez)",
+      "fr": "Les Ménines (Vélasquez)",
+      "de": "Las Meninas (Velázquez)",
+      "it": "Las Meninas (Velázquez)",
+      "pt": "As Meninas (Velázquez)",
+      "ru": "Менины (Веласкес)",
+      "zh": "宫娥（委拉斯开兹）",
+      "ar": "وصيفات الشرف (فيلاثكيث)",
+      "hi": "लास मेनिनास (वेलाज़्केज़)"
+     },
+     "w": {
+      "es": "Las meninas",
+      "en": "Las Meninas",
+      "fr": "Les Ménines",
+      "de": "Las Meninas",
+      "it": "Las Meninas",
+      "pt": "As Meninas",
+      "ru": "Менины",
+      "zh": "宫娥",
+      "ar": "وصيفات الشرف",
+      "hi": "लास मेनिनास"
+     }
+    },
+    {
+     "v": 1665,
+     "n": {
+      "es": "La joven de la perla (Vermeer)",
+      "en": "Girl with a Pearl Earring (Vermeer)",
+      "fr": "La Jeune Fille à la perle (Vermeer)",
+      "de": "Das Mädchen mit dem Perlenohrgehänge (Vermeer)",
+      "it": "La ragazza con l'orecchino di perla (Vermeer)",
+      "pt": "Rapariga com Brinco de Pérola (Vermeer)",
+      "ru": "Девушка с жемчужной серёжкой (Вермеер)",
+      "zh": "戴珍珠耳环的少女（维米尔）",
+      "ar": "الفتاة ذات القرط اللؤلؤي (فيرمير)",
+      "hi": "मोती की बाली वाली लड़की (वरमीर)"
+     },
+     "w": {
+      "es": "La joven de la perla",
+      "en": "Girl with a Pearl Earring",
+      "fr": "La Jeune Fille à la perle",
+      "de": "Das Mädchen mit dem Perlenohrgehänge",
+      "it": "Ragazza con l'orecchino di perla",
+      "pt": "Moça com Brinco de Pérola",
+      "ru": "Девушка с жемчужной серёжкой",
+      "zh": "戴珍珠耳环的少女",
+      "ar": "فتاة ذات قرط لؤلؤي",
+      "hi": "मोती की बाली वाली लड़की"
+     }
+    },
+    {
+     "v": 1889,
+     "n": {
+      "es": "La noche estrellada (Van Gogh)",
+      "en": "The Starry Night (Van Gogh)",
+      "fr": "La Nuit étoilée (Van Gogh)",
+      "de": "Die Sternennacht (Van Gogh)",
+      "it": "Notte stellata (Van Gogh)",
+      "pt": "A Noite Estrelada (Van Gogh)",
+      "ru": "Звёздная ночь (Ван Гог)",
+      "zh": "星夜（梵高）",
+      "ar": "ليلة النجوم (فان غوخ)",
+      "hi": "तारों भरी रात (वैन गॉग)"
+     },
+     "w": {
+      "es": "La noche estrellada",
+      "en": "The Starry Night",
+      "fr": "La Nuit étoilée",
+      "de": "Die Sternennacht",
+      "it": "Notte stellata",
+      "pt": "A Noite Estrelada",
+      "ru": "Звёздная ночь",
+      "zh": "星夜",
+      "ar": "ليلة النجوم",
+      "hi": "द स्टारी नाइट"
+     }
+    },
+    {
+     "v": 1893,
+     "n": {
+      "es": "El grito (Munch)",
+      "en": "The Scream (Munch)",
+      "fr": "Le Cri (Munch)",
+      "de": "Der Schrei (Munch)",
+      "it": "L'urlo (Munch)",
+      "pt": "O Grito (Munch)",
+      "ru": "Крик (Мунк)",
+      "zh": "呐喊（蒙克）",
+      "ar": "الصرخة (مونك)",
+      "hi": "चीख़ (मुंक)"
+     },
+     "w": {
+      "es": "El grito",
+      "en": "The Scream",
+      "fr": "Le Cri",
+      "de": "Der Schrei",
+      "it": "L'urlo",
+      "pt": "O Grito",
+      "ru": "Крик (картина)",
+      "zh": "吶喊 (孟克)",
+      "ar": "الصرخة",
+      "hi": "द स्क्रीम"
+     }
+    },
+    {
+     "v": 1931,
+     "n": {
+      "es": "La persistencia de la memoria (Dalí)",
+      "en": "The Persistence of Memory (Dalí)",
+      "fr": "La Persistance de la mémoire (Dalí)",
+      "de": "Die Beständigkeit der Erinnerung (Dalí)",
+      "it": "La persistenza della memoria (Dalí)",
+      "pt": "A Persistência da Memória (Dalí)",
+      "ru": "Постоянство памяти (Дали)",
+      "zh": "记忆的永恒（达利）",
+      "ar": "إصرار الذاكرة (دالي)",
+      "hi": "स्मृति की दृढ़ता (डाली)"
+     },
+     "w": {
+      "es": "La persistencia de la memoria",
+      "en": "The Persistence of Memory",
+      "fr": "La Persistance de la mémoire",
+      "de": "Die Beständigkeit der Erinnerung",
+      "it": "La persistenza della memoria",
+      "pt": "A Persistência da Memória",
+      "ru": "Постоянство памяти",
+      "zh": "记忆的永恒",
+      "ar": "إصرار الذاكرة",
+      "hi": "द पर्सिस्टेंस ऑफ़ मेमोरी"
+     }
+    },
+    {
+     "v": 1937,
+     "n": {
+      "es": "Guernica (Picasso)",
+      "en": "Guernica (Picasso)",
+      "fr": "Guernica (Picasso)",
+      "de": "Guernica (Picasso)",
+      "it": "Guernica (Picasso)",
+      "pt": "Guernica (Picasso)",
+      "ru": "Герника (Пикассо)",
+      "zh": "格尔尼卡（毕加索）",
+      "ar": "غرنيكا (بيكاسو)",
+      "hi": "गेर्निका (पिकासो)"
+     },
+     "w": {
+      "es": "Guernica (cuadro)",
+      "en": "Guernica (Picasso)",
+      "fr": "Guernica (tableau)",
+      "de": "Guernica (Bild)",
+      "it": "Guernica (Picasso)",
+      "pt": "Guernica (quadro)",
+      "ru": "Герника (картина)",
+      "zh": "格尔尼卡 (毕加索)",
+      "ar": "غرنيكا (لوحة)",
+      "hi": "गेर्निका (चित्र)"
+     }
+    }
+   ]
+  },
+  "animalSpeed": {
+   "b": "life",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estos animales del más lento al más rápido corriendo",
+    "en": "Put these animals in order, from slowest to fastest runner",
+    "fr": "Classe ces animaux du plus lent au plus rapide à la course",
+    "de": "Ordne diese Tiere nach ihrer Laufgeschwindigkeit, vom langsamsten bis zum schnellsten",
+    "it": "Metti in ordine questi animali, dal corridore più lento al più veloce",
+    "pt": "Ordena estes animais do mais lento ao mais rápido a correr",
+    "ru": "Расставь животных по скорости бега: от самого медленного до самого быстрого",
+    "zh": "按奔跑速度由慢到快排列这些动物",
+    "ar": "رتّب هذه الحيوانات في الجري من الأبطأ إلى الأسرع",
+    "hi": "इन जानवरों को दौड़ में सबसे धीमे से सबसे तेज़ के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más lento",
+     "Más rápido"
+    ],
+    "en": [
+     "Slowest",
+     "Fastest"
+    ],
+    "fr": [
+     "Plus lent",
+     "Plus rapide"
+    ],
+    "de": [
+     "Am langsamsten",
+     "Am schnellsten"
+    ],
+    "it": [
+     "Più lento",
+     "Più veloce"
+    ],
+    "pt": [
+     "Mais lento",
+     "Mais rápido"
+    ],
+    "ru": [
+     "Медленнее всех",
+     "Быстрее всех"
+    ],
+    "zh": [
+     "最慢",
+     "最快"
+    ],
+    "ar": [
+     "الأبطأ",
+     "الأسرع"
+    ],
+    "hi": [
+     "सबसे धीमा",
+     "सबसे तेज़"
+    ]
+   },
+   "more": {
+    "es": "¿Cuál de estos animales corre más rápido?",
+    "en": "Which of these animals runs fastest?",
+    "fr": "Lequel de ces animaux court le plus vite ?",
+    "de": "Welches dieser Tiere läuft am schnellsten?",
+    "it": "Quale di questi animali corre più veloce?",
+    "pt": "Qual destes animais corre mais depressa?",
+    "ru": "Какое из этих животных бегает быстрее всех?",
+    "zh": "这些动物中哪种跑得最快？",
+    "ar": "أيّ هذه الحيوانات يجري بأسرع سرعة؟",
+    "hi": "इनमें से कौन-सा जानवर सबसे तेज़ दौड़ता है?"
+   },
+   "less": {
+    "es": "¿Cuál de estos animales es más lento?",
+    "en": "Which of these animals is the slowest?",
+    "fr": "Lequel de ces animaux est le plus lent ?",
+    "de": "Welches dieser Tiere ist am langsamsten?",
+    "it": "Quale di questi animali è il più lento?",
+    "pt": "Qual destes animais é o mais lento?",
+    "ru": "Какое из этих животных самое медленное?",
+    "zh": "这些动物中哪种最慢？",
+    "ar": "أيّ هذه الحيوانات هو الأبطأ؟",
+    "hi": "इनमें से कौन-सा जानवर सबसे धीमा है?"
+   },
+   "items": [
+    {
+     "v": 110,
+     "n": {
+      "es": "Guepardo",
+      "en": "Cheetah",
+      "fr": "Guépard",
+      "de": "Gepard",
+      "it": "Ghepardo",
+      "pt": "Chita",
+      "ru": "Гепард",
+      "zh": "猎豹",
+      "ar": "الفهد الصياد",
+      "hi": "चीता"
+     },
+     "w": {
+      "es": "Acinonyx jubatus",
+      "en": "Cheetah",
+      "fr": "Guépard",
+      "de": "Gepard",
+      "it": "Acinonyx jubatus",
+      "pt": "Chita",
+      "ru": "Гепард",
+      "zh": "猎豹",
+      "ar": "فهد صياد",
+      "hi": "चीता"
+     }
+    },
+    {
+     "v": 88,
+     "n": {
+      "es": "Caballo",
+      "en": "Horse",
+      "fr": "Cheval",
+      "de": "Pferd",
+      "it": "Cavallo",
+      "pt": "Cavalo",
+      "ru": "Лошадь",
+      "zh": "马",
+      "ar": "الحصان",
+      "hi": "घोड़ा"
+     },
+     "w": {
+      "es": "Equus ferus caballus",
+      "en": "Horse",
+      "fr": "Cheval",
+      "de": "Hauspferd",
+      "it": "Equus caballus",
+      "pt": "Cavalo",
+      "ru": "Лошадь",
+      "zh": "马",
+      "ar": "حصان",
+      "hi": "घोड़ा"
+     }
+    },
+    {
+     "v": 70,
+     "n": {
+      "es": "Avestruz",
+      "en": "Ostrich",
+      "fr": "Autruche",
+      "de": "Strauß",
+      "it": "Struzzo",
+      "pt": "Avestruz",
+      "ru": "Страус",
+      "zh": "鸵鸟",
+      "ar": "النعامة",
+      "hi": "शुतुरमुर्ग"
+     },
+     "w": {
+      "es": "Struthio camelus",
+      "en": "Common ostrich",
+      "fr": "Autruche d'Afrique",
+      "de": "Afrikanischer Strauß",
+      "it": "Struthio camelus",
+      "pt": "Avestruz",
+      "ru": "Африканский страус",
+      "zh": "鸵鸟",
+      "ar": "نعامة",
+      "hi": "शुतुरमुर्ग"
+     }
+    },
+    {
+     "v": 44,
+     "n": {
+      "es": "Ser humano",
+      "en": "Human",
+      "fr": "Être humain",
+      "de": "Mensch",
+      "it": "Essere umano",
+      "pt": "Ser humano",
+      "ru": "Человек",
+      "zh": "人类",
+      "ar": "الإنسان",
+      "hi": "मनुष्य"
+     },
+     "w": {
+      "es": "Usain Bolt",
+      "en": "Usain Bolt",
+      "fr": "Usain Bolt",
+      "de": "Usain Bolt",
+      "it": "Usain Bolt",
+      "pt": "Usain Bolt",
+      "ru": "Болт, Усэйн",
+      "zh": "尤塞恩·博尔特",
+      "ar": "يوسين بولت",
+      "hi": "उसैन बोल्ट"
+     }
+    },
+    {
+     "v": 0.3,
+     "n": {
+      "es": "Tortuga terrestre",
+      "en": "Tortoise",
+      "fr": "Tortue terrestre",
+      "de": "Landschildkröte",
+      "it": "Tartaruga terrestre",
+      "pt": "Tartaruga terrestre",
+      "ru": "Сухопутная черепаха",
+      "zh": "陆龟",
+      "ar": "السلحفاة البرية",
+      "hi": "कछुआ"
+     },
+     "w": {
+      "es": "Testudinidae",
+      "en": "Tortoise",
+      "fr": "Testudinidae",
+      "de": "Landschildkröten",
+      "it": "Testudinidae",
+      "pt": "Testudinidae",
+      "ru": "Сухопутные черепахи",
+      "zh": "陆龟科",
+      "ar": "سلحفاة برية",
+      "hi": "कछुआ"
+     }
+    }
+   ]
+  },
+  "animalWeight": {
+   "b": "life",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estos animales del más ligero al más pesado",
+    "en": "Put these animals in order, from lightest to heaviest",
+    "fr": "Classe ces animaux du plus léger au plus lourd",
+    "de": "Ordne diese Tiere vom leichtesten bis zum schwersten",
+    "it": "Metti in ordine questi animali, dal più leggero al più pesante",
+    "pt": "Ordena estes animais do mais leve ao mais pesado",
+    "ru": "Расставь животных по весу: от самого лёгкого до самого тяжёлого",
+    "zh": "按体重由轻到重排列这些动物",
+    "ar": "رتّب هذه الحيوانات من الأخفّ إلى الأثقل",
+    "hi": "इन जानवरों को सबसे हल्के से सबसे भारी के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Más ligero",
+     "Más pesado"
+    ],
+    "en": [
+     "Lightest",
+     "Heaviest"
+    ],
+    "fr": [
+     "Plus léger",
+     "Plus lourd"
+    ],
+    "de": [
+     "Am leichtesten",
+     "Am schwersten"
+    ],
+    "it": [
+     "Più leggero",
+     "Più pesante"
+    ],
+    "pt": [
+     "Mais leve",
+     "Mais pesado"
+    ],
+    "ru": [
+     "Легче всех",
+     "Тяжелее всех"
+    ],
+    "zh": [
+     "最轻",
+     "最重"
+    ],
+    "ar": [
+     "الأخفّ",
+     "الأثقل"
+    ],
+    "hi": [
+     "सबसे हल्का",
+     "सबसे भारी"
+    ]
+   },
+   "more": {
+    "es": "¿Cuál de estos animales pesa más?",
+    "en": "Which of these animals is the heaviest?",
+    "fr": "Lequel de ces animaux est le plus lourd ?",
+    "de": "Welches dieser Tiere ist am schwersten?",
+    "it": "Quale di questi animali pesa di più?",
+    "pt": "Qual destes animais pesa mais?",
+    "ru": "Какое из этих животных самое тяжёлое?",
+    "zh": "这些动物中哪种最重？",
+    "ar": "أيّ هذه الحيوانات هو الأثقل؟",
+    "hi": "इनमें से कौन-सा जानवर सबसे भारी है?"
+   },
+   "less": {
+    "es": "¿Cuál de estos animales pesa menos?",
+    "en": "Which of these animals is the lightest?",
+    "fr": "Lequel de ces animaux est le plus léger ?",
+    "de": "Welches dieser Tiere ist am leichtesten?",
+    "it": "Quale di questi animali pesa di meno?",
+    "pt": "Qual destes animais pesa menos?",
+    "ru": "Какое из этих животных самое лёгкое?",
+    "zh": "这些动物中哪种最轻？",
+    "ar": "أيّ هذه الحيوانات هو الأخفّ؟",
+    "hi": "इनमें से कौन-सा जानवर सबसे हल्का है?"
+   },
+   "items": [
+    {
+     "v": 150000,
+     "n": {
+      "es": "Ballena azul",
+      "en": "Blue whale",
+      "fr": "Baleine bleue",
+      "de": "Blauwal",
+      "it": "Balenottera azzurra",
+      "pt": "Baleia-azul",
+      "ru": "Синий кит",
+      "zh": "蓝鲸",
+      "ar": "الحوت الأزرق",
+      "hi": "नीली व्हेल"
+     },
+     "w": {
+      "es": "Balaenoptera musculus",
+      "en": "Blue whale",
+      "fr": "Rorqual bleu",
+      "de": "Blauwal",
+      "it": "Balaenoptera musculus",
+      "pt": "Baleia-azul",
+      "ru": "Синий кит",
+      "zh": "蓝鲸",
+      "ar": "حوت أزرق",
+      "hi": "नीली व्हेल"
+     }
+    },
+    {
+     "v": 6000,
+     "n": {
+      "es": "Elefante africano",
+      "en": "African elephant",
+      "fr": "Éléphant d'Afrique",
+      "de": "Afrikanischer Elefant",
+      "it": "Elefante africano",
+      "pt": "Elefante-africano",
+      "ru": "Африканский слон",
+      "zh": "非洲象",
+      "ar": "الفيل الأفريقي",
+      "hi": "अफ़्रीकी हाथी"
+     },
+     "w": {
+      "es": "Loxodonta africana",
+      "en": "African bush elephant",
+      "fr": "Éléphant de savane d'Afrique",
+      "de": "Afrikanischer Elefant",
+      "it": "Loxodonta africana",
+      "pt": "Elefante-africano-da-savana",
+      "ru": "Африканский саванный слон",
+      "zh": "非洲草原象",
+      "ar": "فيل أفريقي",
+      "hi": "अफ़्रीकी हाथी"
+     }
+    },
+    {
+     "v": 1200,
+     "n": {
+      "es": "Jirafa",
+      "en": "Giraffe",
+      "fr": "Girafe",
+      "de": "Giraffe",
+      "it": "Giraffa",
+      "pt": "Girafa",
+      "ru": "Жираф",
+      "zh": "长颈鹿",
+      "ar": "الزرافة",
+      "hi": "जिराफ़"
+     },
+     "w": {
+      "es": "Giraffa camelopardalis",
+      "en": "Giraffe",
+      "fr": "Girafe",
+      "de": "Giraffen",
+      "it": "Giraffa camelopardalis",
+      "pt": "Girafa",
+      "ru": "Жираф",
+      "zh": "长颈鹿",
+      "ar": "زرافة",
+      "hi": "जिराफ़"
+     }
+    },
+    {
+     "v": 450,
+     "n": {
+      "es": "Oso polar",
+      "en": "Polar bear",
+      "fr": "Ours blanc",
+      "de": "Eisbär",
+      "it": "Orso polare",
+      "pt": "Urso-polar",
+      "ru": "Белый медведь",
+      "zh": "北极熊",
+      "ar": "الدب القطبي",
+      "hi": "ध्रुवीय भालू"
+     },
+     "w": {
+      "es": "Ursus maritimus",
+      "en": "Polar bear",
+      "fr": "Ours blanc",
+      "de": "Eisbär",
+      "it": "Ursus maritimus",
+      "pt": "Urso-polar",
+      "ru": "Белый медведь",
+      "zh": "北极熊",
+      "ar": "دب قطبي",
+      "hi": "ध्रुवीय भालू"
+     }
+    },
+    {
+     "v": 190,
+     "n": {
+      "es": "León",
+      "en": "Lion",
+      "fr": "Lion",
+      "de": "Löwe",
+      "it": "Leone",
+      "pt": "Leão",
+      "ru": "Лев",
+      "zh": "狮子",
+      "ar": "الأسد",
+      "hi": "शेर"
+     },
+     "w": {
+      "es": "Panthera leo",
+      "en": "Lion",
+      "fr": "Lion",
+      "de": "Löwe",
+      "it": "Panthera leo",
+      "pt": "Leão",
+      "ru": "Лев",
+      "zh": "狮",
+      "ar": "أسد",
+      "hi": "सिंह"
+     }
+    },
+    {
+     "v": 30,
+     "n": {
+      "es": "Perro labrador",
+      "en": "Labrador dog",
+      "fr": "Labrador",
+      "de": "Labrador",
+      "it": "Cane labrador",
+      "pt": "Cão labrador",
+      "ru": "Лабрадор",
+      "zh": "拉布拉多犬",
+      "ar": "كلب لابرادور",
+      "hi": "लैब्राडोर कुत्ता"
+     },
+     "w": {
+      "es": "Labrador retriever",
+      "en": "Labrador Retriever",
+      "fr": "Labrador retriever",
+      "de": "Labrador Retriever",
+      "it": "Labrador retriever",
+      "pt": "Labrador retriever",
+      "ru": "Лабрадор-ретривер",
+      "zh": "拉布拉多寻回犬",
+      "ar": "لابرادور ريتريفر",
+      "hi": "लैब्राडोर रिट्रीवर"
+     }
+    },
+    {
+     "v": 4.5,
+     "n": {
+      "es": "Gato",
+      "en": "Cat",
+      "fr": "Chat",
+      "de": "Katze",
+      "it": "Gatto",
+      "pt": "Gato",
+      "ru": "Кошка",
+      "zh": "猫",
+      "ar": "القط",
+      "hi": "बिल्ली"
+     },
+     "w": {
+      "es": "Felis silvestris catus",
+      "en": "Cat",
+      "fr": "Chat",
+      "de": "Hauskatze",
+      "it": "Felis silvestris catus",
+      "pt": "Gato",
+      "ru": "Кошка",
+      "zh": "猫",
+      "ar": "قط",
+      "hi": "बिल्ली"
+     }
+    },
+    {
+     "v": 0.02,
+     "n": {
+      "es": "Ratón",
+      "en": "Mouse",
+      "fr": "Souris",
+      "de": "Maus",
+      "it": "Topo",
+      "pt": "Rato",
+      "ru": "Мышь",
+      "zh": "老鼠",
+      "ar": "الفأر",
+      "hi": "चूहा"
+     },
+     "w": {
+      "es": "Mus musculus",
+      "en": "House mouse",
+      "fr": "Souris grise",
+      "de": "Hausmaus",
+      "it": "Mus musculus",
+      "pt": "Mus musculus",
+      "ru": "Домовая мышь",
+      "zh": "小鼠",
+      "ar": "فأر منزلي",
+      "hi": "घरेलू चूहा"
+     }
+    }
+   ]
+  },
+  "speakers": {
+   "b": "peoples",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "order": {
+    "es": "Ordena estos idiomas de menos a más hablantes nativos",
+    "en": "Put these languages in order, from fewest to most native speakers",
+    "fr": "Classe ces langues de celle qui a le moins de locuteurs natifs à celle qui en a le plus",
+    "de": "Ordne diese Sprachen nach der Zahl der Muttersprachler, von den wenigsten bis zu den meisten",
+    "it": "Metti in ordine queste lingue, da quella con meno a quella con più parlanti nativi",
+    "pt": "Ordena estas línguas da que tem menos à que tem mais falantes nativos",
+    "ru": "Расставь языки по числу носителей: от меньшего к большему",
+    "zh": "按母语人数由少到多排列这些语言",
+    "ar": "رتّب هذه اللغات من الأقل إلى الأكثر عددًا من الناطقين الأصليين",
+    "hi": "इन भाषाओं को सबसे कम से सबसे ज़्यादा मातृभाषी वक्ताओं के क्रम में लगाइए"
+   },
+   "ends": {
+    "es": [
+     "Menos hablantes",
+     "Más hablantes"
+    ],
+    "en": [
+     "Fewest speakers",
+     "Most speakers"
+    ],
+    "fr": [
+     "Moins de locuteurs",
+     "Plus de locuteurs"
+    ],
+    "de": [
+     "Wenigste Sprecher",
+     "Meiste Sprecher"
+    ],
+    "it": [
+     "Meno parlanti",
+     "Più parlanti"
+    ],
+    "pt": [
+     "Menos falantes",
+     "Mais falantes"
+    ],
+    "ru": [
+     "Меньше всех носителей",
+     "Больше всех носителей"
+    ],
+    "zh": [
+     "母语者最少",
+     "母语者最多"
+    ],
+    "ar": [
+     "أقل ناطقين",
+     "أكثر ناطقين"
+    ],
+    "hi": [
+     "सबसे कम वक्ता",
+     "सबसे ज़्यादा वक्ता"
+    ]
+   },
+   "more": {
+    "es": "¿Qué idioma tiene más hablantes nativos?",
+    "en": "Which language has the most native speakers?",
+    "fr": "Quelle langue a le plus de locuteurs natifs ?",
+    "de": "Welche Sprache hat die meisten Muttersprachler?",
+    "it": "Quale lingua ha più parlanti nativi?",
+    "pt": "Que língua tem mais falantes nativos?",
+    "ru": "На каком языке говорит больше всего носителей?",
+    "zh": "哪种语言的母语使用者最多？",
+    "ar": "أيّ لغة لها أكبر عدد من الناطقين الأصليين؟",
+    "hi": "किस भाषा के मातृभाषी वक्ता सबसे ज़्यादा हैं?"
+   },
+   "less": {
+    "es": "¿Qué idioma tiene menos hablantes nativos?",
+    "en": "Which language has the fewest native speakers?",
+    "fr": "Quelle langue a le moins de locuteurs natifs ?",
+    "de": "Welche Sprache hat die wenigsten Muttersprachler?",
+    "it": "Quale lingua ha meno parlanti nativi?",
+    "pt": "Que língua tem menos falantes nativos?",
+    "ru": "На каком языке говорит меньше всего носителей?",
+    "zh": "哪种语言的母语使用者最少？",
+    "ar": "أيّ لغة لها أقل عدد من الناطقين الأصليين؟",
+    "hi": "किस भाषा के मातृभाषी वक्ता सबसे कम हैं?"
+   },
+   "items": [
+    {
+     "v": 940,
+     "n": {
+      "es": "Chino mandarín",
+      "en": "Mandarin Chinese",
+      "fr": "Chinois mandarin",
+      "de": "Mandarin-Chinesisch",
+      "it": "Cinese mandarino",
+      "pt": "Chinês mandarim",
+      "ru": "Китайский (путунхуа)",
+      "zh": "汉语普通话",
+      "ar": "الصينية الماندرينية",
+      "hi": "मंदारिन चीनी"
+     },
+     "w": {
+      "es": "Chino mandarín",
+      "en": "Mandarin Chinese",
+      "fr": "Mandarin (langue)",
+      "de": "Mandarin (Sprache)",
+      "it": "Cinese mandarino",
+      "pt": "Mandarim",
+      "ru": "Китайский язык",
+      "zh": "官话",
+      "ar": "لغة الماندرين",
+      "hi": "मंदारिन भाषा"
+     }
+    },
+    {
+     "v": 485,
+     "n": {
+      "es": "Español",
+      "en": "Spanish",
+      "fr": "Espagnol",
+      "de": "Spanisch",
+      "it": "Spagnolo",
+      "pt": "Espanhol",
+      "ru": "Испанский",
+      "zh": "西班牙语",
+      "ar": "الإسبانية",
+      "hi": "स्पेनिश"
+     },
+     "w": {
+      "es": "Idioma español",
+      "en": "Spanish language",
+      "fr": "Espagnol",
+      "de": "Spanische Sprache",
+      "it": "Lingua spagnola",
+      "pt": "Língua espanhola",
+      "ru": "Испанский язык",
+      "zh": "西班牙语",
+      "ar": "لغة إسبانية",
+      "hi": "स्पेनी भाषा"
+     }
+    },
+    {
+     "v": 380,
+     "n": {
+      "es": "Inglés",
+      "en": "English",
+      "fr": "Anglais",
+      "de": "Englisch",
+      "it": "Inglese",
+      "pt": "Inglês",
+      "ru": "Английский",
+      "zh": "英语",
+      "ar": "الإنجليزية",
+      "hi": "अंग्रेज़ी"
+     },
+     "w": {
+      "es": "Idioma inglés",
+      "en": "English language",
+      "fr": "Anglais",
+      "de": "Englische Sprache",
+      "it": "Lingua inglese",
+      "pt": "Língua inglesa",
+      "ru": "Английский язык",
+      "zh": "英语",
+      "ar": "لغة إنجليزية",
+      "hi": "अंग्रेज़ी भाषा"
+     }
+    },
+    {
+     "v": 236,
+     "n": {
+      "es": "Portugués",
+      "en": "Portuguese",
+      "fr": "Portugais",
+      "de": "Portugiesisch",
+      "it": "Portoghese",
+      "pt": "Português",
+      "ru": "Португальский",
+      "zh": "葡萄牙语",
+      "ar": "البرتغالية",
+      "hi": "पुर्तगाली"
+     },
+     "w": {
+      "es": "Idioma portugués",
+      "en": "Portuguese language",
+      "fr": "Portugais",
+      "de": "Portugiesische Sprache",
+      "it": "Lingua portoghese",
+      "pt": "Língua portuguesa",
+      "ru": "Португальский язык",
+      "zh": "葡萄牙语",
+      "ar": "لغة برتغالية",
+      "hi": "पुर्तगाली भाषा"
+     }
+    },
+    {
+     "v": 148,
+     "n": {
+      "es": "Ruso",
+      "en": "Russian",
+      "fr": "Russe",
+      "de": "Russisch",
+      "it": "Russo",
+      "pt": "Russo",
+      "ru": "Русский",
+      "zh": "俄语",
+      "ar": "الروسية",
+      "hi": "रूसी"
+     },
+     "w": {
+      "es": "Idioma ruso",
+      "en": "Russian language",
+      "fr": "Russe",
+      "de": "Russische Sprache",
+      "it": "Lingua russa",
+      "pt": "Língua russa",
+      "ru": "Русский язык",
+      "zh": "俄语",
+      "ar": "لغة روسية",
+      "hi": "रूसी भाषा"
+     }
+    },
+    {
+     "v": 76,
+     "n": {
+      "es": "Alemán",
+      "en": "German",
+      "fr": "Allemand",
+      "de": "Deutsch",
+      "it": "Tedesco",
+      "pt": "Alemão",
+      "ru": "Немецкий",
+      "zh": "德语",
+      "ar": "الألمانية",
+      "hi": "जर्मन"
+     },
+     "w": {
+      "es": "Idioma alemán",
+      "en": "German language",
+      "fr": "Allemand",
+      "de": "Deutsche Sprache",
+      "it": "Lingua tedesca",
+      "pt": "Língua alemã",
+      "ru": "Немецкий язык",
+      "zh": "德语",
+      "ar": "لغة ألمانية",
+      "hi": "जर्मन भाषा"
+     }
+    },
+    {
+     "v": 63,
+     "n": {
+      "es": "Italiano",
+      "en": "Italian",
+      "fr": "Italien",
+      "de": "Italienisch",
+      "it": "Italiano",
+      "pt": "Italiano",
+      "ru": "Итальянский",
+      "zh": "意大利语",
+      "ar": "الإيطالية",
+      "hi": "इतालवी"
+     },
+     "w": {
+      "es": "Idioma italiano",
+      "en": "Italian language",
+      "fr": "Italien",
+      "de": "Italienische Sprache",
+      "it": "Lingua italiana",
+      "pt": "Língua italiana",
+      "ru": "Итальянский язык",
+      "zh": "意大利语",
+      "ar": "لغة إيطالية",
+      "hi": "इतालवी भाषा"
+     }
+    }
+   ]
+  }
+ },
+ "numbers": [
+  {
+   "b": "space",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos planetas tiene el sistema solar?",
+    "en": "How many planets are there in the Solar System?",
+    "fr": "Combien de planètes compte le Système solaire ?",
+    "de": "Wie viele Planeten hat das Sonnensystem?",
+    "it": "Quanti pianeti ci sono nel sistema solare?",
+    "pt": "Quantos planetas tem o Sistema Solar?",
+    "ru": "Сколько планет в Солнечной системе?",
+    "zh": "太阳系有几颗行星？",
+    "ar": "كم عدد الكواكب في المجموعة الشمسية؟",
+    "hi": "सौर मंडल में कितने ग्रह हैं?"
+   },
+   "a": 8,
+   "min": 1,
+   "max": 20,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Sistema solar",
+    "en": "Solar System",
+    "fr": "Système solaire",
+    "de": "Sonnensystem",
+    "it": "Sistema solare",
+    "pt": "Sistema Solar",
+    "ru": "Солнечная система",
+    "zh": "太阳系",
+    "ar": "المجموعة الشمسية",
+    "hi": "सौर मंडल"
+   }
+  },
+  {
+   "b": "space",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántos días tarda la Tierra en dar una vuelta al Sol?",
+    "en": "How many days does the Earth take to go once around the Sun?",
+    "fr": "Combien de jours met la Terre pour faire le tour du Soleil ?",
+    "de": "Wie viele Tage braucht die Erde für eine Runde um die Sonne?",
+    "it": "Quanti giorni impiega la Terra a fare un giro intorno al Sole?",
+    "pt": "Quantos dias demora a Terra a dar uma volta ao Sol?",
+    "ru": "За сколько дней Земля делает один оборот вокруг Солнца?",
+    "zh": "地球绕太阳转一圈需要多少天？",
+    "ar": "كم يومًا تستغرق الأرض لتدور دورة كاملة حول الشمس؟",
+    "hi": "पृथ्वी को सूर्य का एक चक्कर लगाने में कितने दिन लगते हैं?"
+   },
+   "a": 365,
+   "min": 100,
+   "max": 600,
+   "step": 1,
+   "tol": {
+    "kids": 5,
+    "teen": 1,
+    "adult": 0
+   },
+   "unit": {
+    "es": "días",
+    "en": "days",
+    "fr": "jours",
+    "de": "Tage",
+    "it": "giorni",
+    "pt": "dias",
+    "ru": "дней",
+    "zh": "天",
+    "ar": "يومًا",
+    "hi": "दिन"
+   },
+   "w": {
+    "es": "Año",
+    "en": "Year",
+    "fr": "Année",
+    "de": "Jahr",
+    "it": "Anno",
+    "pt": "Ano",
+    "ru": "Год",
+    "zh": "年",
+    "ar": "سنة",
+    "hi": "वर्ष"
+   }
+  },
+  {
+   "b": "space",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántas lunas tiene Marte?",
+    "en": "How many moons does Mars have?",
+    "fr": "Combien de lunes a Mars ?",
+    "de": "Wie viele Monde hat der Mars?",
+    "it": "Quante lune ha Marte?",
+    "pt": "Quantas luas tem Marte?",
+    "ru": "Сколько спутников у Марса?",
+    "zh": "火星有几颗卫星？",
+    "ar": "كم قمرًا للمريخ؟",
+    "hi": "मंगल के कितने चंद्रमा हैं?"
+   },
+   "a": 2,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Satélites de Marte",
+    "en": "Moons of Mars",
+    "fr": "Satellites naturels de Mars",
+    "de": "Mars (Planet)",
+    "it": "Satelliti naturali di Marte",
+    "pt": "Satélites de Marte",
+    "ru": "Спутники Марса",
+    "zh": "火星的卫星",
+    "ar": "أقمار المريخ",
+    "hi": "मंगल के प्राकृतिक उपग्रह"
+   }
+  },
+  {
+   "b": "space",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos minutos tarda la luz del Sol en llegar a la Tierra?",
+    "en": "How many minutes does sunlight take to reach the Earth?",
+    "fr": "Combien de minutes met la lumière du Soleil pour arriver sur Terre ?",
+    "de": "Wie viele Minuten braucht das Sonnenlicht bis zur Erde?",
+    "it": "Quanti minuti impiega la luce del Sole ad arrivare sulla Terra?",
+    "pt": "Quantos minutos demora a luz do Sol a chegar à Terra?",
+    "ru": "За сколько минут солнечный свет долетает до Земли?",
+    "zh": "阳光到达地球需要多少分钟？",
+    "ar": "كم دقيقة يستغرق ضوء الشمس ليصل إلى الأرض؟",
+    "hi": "सूर्य के प्रकाश को पृथ्वी तक पहुँचने में कितने मिनट लगते हैं?"
+   },
+   "a": 8,
+   "min": 0,
+   "max": 60,
+   "step": 1,
+   "tol": {
+    "kids": 3,
+    "teen": 2,
+    "adult": 1
+   },
+   "unit": {
+    "es": "minutos",
+    "en": "minutes",
+    "fr": "minutes",
+    "de": "Minuten",
+    "it": "minuti",
+    "pt": "minutos",
+    "ru": "минут",
+    "zh": "分钟",
+    "ar": "دقيقة",
+    "hi": "मिनट"
+   },
+   "w": {
+    "es": "Sol",
+    "en": "Sun",
+    "fr": "Soleil",
+    "de": "Sonne",
+    "it": "Sole",
+    "pt": "Sol",
+    "ru": "Солнце",
+    "zh": "太阳",
+    "ar": "الشمس",
+    "hi": "सूर्य"
+   }
+  },
+  {
+   "b": "space",
+   "bands": [
+    "adult"
+   ],
+   "q": {
+    "es": "¿A cuántos kilómetros está la Luna de la Tierra, de media?",
+    "en": "On average, how many kilometres away is the Moon from the Earth?",
+    "fr": "À combien de kilomètres de la Terre se trouve la Lune, en moyenne ?",
+    "de": "Wie viele Kilometer ist der Mond im Durchschnitt von der Erde entfernt?",
+    "it": "A quanti chilometri dalla Terra si trova la Luna, in media?",
+    "pt": "A quantos quilómetros da Terra está a Lua, em média?",
+    "ru": "Сколько километров в среднем от Земли до Луны?",
+    "zh": "月球与地球的平均距离是多少公里？",
+    "ar": "كم كيلومترًا يبعد القمر عن الأرض في المتوسط؟",
+    "hi": "औसतन चंद्रमा पृथ्वी से कितने किलोमीटर दूर है?"
+   },
+   "a": 384400,
+   "min": 0,
+   "max": 1000000,
+   "step": 10000,
+   "tol": {
+    "kids": 150000,
+    "teen": 100000,
+    "adult": 50000
+   },
+   "unit": {
+    "es": "km",
+    "en": "km",
+    "fr": "km",
+    "de": "km",
+    "it": "km",
+    "pt": "km",
+    "ru": "км",
+    "zh": "公里",
+    "ar": "كم",
+    "hi": "किमी"
+   },
+   "w": {
+    "es": "Luna",
+    "en": "Moon",
+    "fr": "Lune",
+    "de": "Mond",
+    "it": "Luna",
+    "pt": "Lua",
+    "ru": "Луна",
+    "zh": "月球",
+    "ar": "القمر",
+    "hi": "चन्द्रमा"
+   }
+  },
+  {
+   "b": "history",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año llegó el ser humano a la Luna?",
+    "en": "In what year did humans first land on the Moon?",
+    "fr": "En quelle année l'être humain a-t-il marché sur la Lune pour la première fois ?",
+    "de": "In welchem Jahr landeten zum ersten Mal Menschen auf dem Mond?",
+    "it": "In che anno l'uomo è arrivato sulla Luna per la prima volta?",
+    "pt": "Em que ano o ser humano chegou à Lua pela primeira vez?",
+    "ru": "В каком году человек впервые высадился на Луну?",
+    "zh": "人类第一次登上月球是在哪一年？",
+    "ar": "في أيّ عام هبط الإنسان على القمر لأول مرة؟",
+    "hi": "मनुष्य पहली बार चंद्रमा पर किस वर्ष उतरा?"
+   },
+   "a": 1969,
+   "min": 1900,
+   "max": 2025,
+   "step": 1,
+   "tol": {
+    "kids": 10,
+    "teen": 5,
+    "adult": 2
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Apolo 11",
+    "en": "Apollo 11",
+    "fr": "Apollo 11",
+    "de": "Apollo 11",
+    "it": "Apollo 11",
+    "pt": "Apollo 11",
+    "ru": "Аполлон-11",
+    "zh": "阿波罗11号",
+    "ar": "أبولو 11",
+    "hi": "अपोलो 11"
+   }
+  },
+  {
+   "b": "history",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año llegó Colón a América?",
+    "en": "In what year did Columbus reach the Americas?",
+    "fr": "En quelle année Christophe Colomb est-il arrivé en Amérique ?",
+    "de": "In welchem Jahr erreichte Kolumbus Amerika?",
+    "it": "In che anno Colombo arrivò in America?",
+    "pt": "Em que ano chegou Colombo à América?",
+    "ru": "В каком году Колумб достиг Америки?",
+    "zh": "哥伦布在哪一年抵达美洲？",
+    "ar": "في أيّ عام وصل كولومبوس إلى الأمريكتين؟",
+    "hi": "कोलंबस किस वर्ष अमेरिका पहुँचा?"
+   },
+   "a": 1492,
+   "min": 1000,
+   "max": 2000,
+   "step": 1,
+   "tol": {
+    "kids": 50,
+    "teen": 20,
+    "adult": 5
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Cristóbal Colón",
+    "en": "Christopher Columbus",
+    "fr": "Christophe Colomb",
+    "de": "Christoph Kolumbus",
+    "it": "Cristoforo Colombo",
+    "pt": "Cristóvão Colombo",
+    "ru": "Колумб, Христофор",
+    "zh": "克里斯托弗·哥伦布",
+    "ar": "كريستوفر كولومبوس",
+    "hi": "क्रिस्टोफ़र कोलंबस"
+   }
+  },
+  {
+   "b": "history",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año cayó el Muro de Berlín?",
+    "en": "In what year did the Berlin Wall fall?",
+    "fr": "En quelle année le mur de Berlin est-il tombé ?",
+    "de": "In welchem Jahr fiel die Berliner Mauer?",
+    "it": "In che anno cadde il muro di Berlino?",
+    "pt": "Em que ano caiu o Muro de Berlim?",
+    "ru": "В каком году пала Берлинская стена?",
+    "zh": "柏林墙在哪一年倒塌？",
+    "ar": "في أيّ عام سقط جدار برلين؟",
+    "hi": "बर्लिन दीवार किस वर्ष गिरी?"
+   },
+   "a": 1989,
+   "min": 1900,
+   "max": 2025,
+   "step": 1,
+   "tol": {
+    "kids": 10,
+    "teen": 5,
+    "adult": 2
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Caída del Muro de Berlín",
+    "en": "Fall of the Berlin Wall",
+    "fr": "Chute du mur de Berlin",
+    "de": "Mauerfall",
+    "it": "Caduta del muro di Berlino",
+    "pt": "Queda do Muro de Berlim",
+    "ru": "Падение Берлинской стены",
+    "zh": "柏林围墙倒塌",
+    "ar": "سقوط جدار برلين",
+    "hi": "बर्लिन दीवार"
+   }
+  },
+  {
+   "b": "history",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año empezó la Revolución francesa?",
+    "en": "In what year did the French Revolution begin?",
+    "fr": "En quelle année la Révolution française a-t-elle commencé ?",
+    "de": "In welchem Jahr begann die Französische Revolution?",
+    "it": "In che anno iniziò la Rivoluzione francese?",
+    "pt": "Em que ano começou a Revolução Francesa?",
+    "ru": "В каком году началась Великая французская революция?",
+    "zh": "法国大革命在哪一年开始？",
+    "ar": "في أيّ عام بدأت الثورة الفرنسية؟",
+    "hi": "फ़्रांसीसी क्रांति किस वर्ष शुरू हुई?"
+   },
+   "a": 1789,
+   "min": 1500,
+   "max": 2000,
+   "step": 1,
+   "tol": {
+    "kids": 40,
+    "teen": 20,
+    "adult": 10
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Revolución francesa",
+    "en": "French Revolution",
+    "fr": "Révolution française",
+    "de": "Französische Revolution",
+    "it": "Rivoluzione francese",
+    "pt": "Revolução Francesa",
+    "ru": "Великая французская революция",
+    "zh": "法国大革命",
+    "ar": "الثورة الفرنسية",
+    "hi": "फ़्रान्सीसी क्रान्ति"
+   }
+  },
+  {
+   "b": "history",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año terminó la Segunda Guerra Mundial?",
+    "en": "In what year did the Second World War end?",
+    "fr": "En quelle année la Seconde Guerre mondiale s'est-elle terminée ?",
+    "de": "In welchem Jahr endete der Zweite Weltkrieg?",
+    "it": "In che anno finì la seconda guerra mondiale?",
+    "pt": "Em que ano terminou a Segunda Guerra Mundial?",
+    "ru": "В каком году закончилась Вторая мировая война?",
+    "zh": "第二次世界大战在哪一年结束？",
+    "ar": "في أيّ عام انتهت الحرب العالمية الثانية؟",
+    "hi": "द्वितीय विश्व युद्ध किस वर्ष समाप्त हुआ?"
+   },
+   "a": 1945,
+   "min": 1900,
+   "max": 2025,
+   "step": 1,
+   "tol": {
+    "kids": 10,
+    "teen": 5,
+    "adult": 2
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Segunda Guerra Mundial",
+    "en": "World War II",
+    "fr": "Seconde Guerre mondiale",
+    "de": "Zweiter Weltkrieg",
+    "it": "Seconda guerra mondiale",
+    "pt": "Segunda Guerra Mundial",
+    "ru": "Вторая мировая война",
+    "zh": "第二次世界大战",
+    "ar": "الحرب العالمية الثانية",
+    "hi": "द्वितीय विश्वयुद्ध"
+   }
+  },
+  {
+   "b": "science",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿A cuántos grados hierve el agua a nivel del mar?",
+    "en": "At how many degrees does water boil at sea level?",
+    "fr": "À combien de degrés l'eau bout-elle au niveau de la mer ?",
+    "de": "Bei wie viel Grad kocht Wasser auf Meereshöhe?",
+    "it": "A quanti gradi bolle l'acqua al livello del mare?",
+    "pt": "A quantos graus ferve a água ao nível do mar?",
+    "ru": "При скольких градусах кипит вода на уровне моря?",
+    "zh": "在海平面上，水在多少度沸腾？",
+    "ar": "عند كم درجة يغلي الماء عند مستوى سطح البحر؟",
+    "hi": "समुद्र तल पर पानी कितने डिग्री पर उबलता है?"
+   },
+   "a": 100,
+   "min": 0,
+   "max": 300,
+   "step": 1,
+   "tol": {
+    "kids": 10,
+    "teen": 5,
+    "adult": 2
+   },
+   "unit": {
+    "es": "°C",
+    "en": "°C",
+    "fr": "°C",
+    "de": "°C",
+    "it": "°C",
+    "pt": "°C",
+    "ru": "°C",
+    "zh": "°C",
+    "ar": "°م",
+    "hi": "°से"
+   },
+   "w": {
+    "es": "Punto de ebullición",
+    "en": "Boiling point",
+    "fr": "Point d'ébullition",
+    "de": "Siedepunkt",
+    "it": "Punto di ebollizione",
+    "pt": "Ponto de ebulição",
+    "ru": "Температура кипения",
+    "zh": "沸点",
+    "ar": "نقطة الغليان",
+    "hi": "क्वथनांक"
+   }
+  },
+  {
+   "b": "science",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos elementos tiene la tabla periódica?",
+    "en": "How many elements are there in the periodic table?",
+    "fr": "Combien d'éléments compte le tableau périodique ?",
+    "de": "Wie viele Elemente hat das Periodensystem?",
+    "it": "Quanti elementi ci sono nella tavola periodica?",
+    "pt": "Quantos elementos tem a tabela periódica?",
+    "ru": "Сколько элементов в периодической таблице?",
+    "zh": "元素周期表中有多少种元素？",
+    "ar": "كم عدد العناصر في الجدول الدوري؟",
+    "hi": "आवर्त सारणी में कितने तत्व हैं?"
+   },
+   "a": 118,
+   "min": 50,
+   "max": 200,
+   "step": 1,
+   "tol": {
+    "kids": 20,
+    "teen": 10,
+    "adult": 3
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Tabla periódica de los elementos",
+    "en": "Periodic table",
+    "fr": "Tableau périodique des éléments",
+    "de": "Periodensystem",
+    "it": "Tavola periodica degli elementi",
+    "pt": "Tabela periódica",
+    "ru": "Периодическая система химических элементов",
+    "zh": "元素周期表",
+    "ar": "جدول دوري",
+    "hi": "आवर्त सारणी"
+   }
+  },
+  {
+   "b": "science",
+   "bands": [
+    "adult"
+   ],
+   "q": {
+    "es": "¿A cuántos kilómetros por segundo viaja la luz en el vacío?",
+    "en": "How many kilometres per second does light travel in a vacuum?",
+    "fr": "À combien de kilomètres par seconde la lumière voyage-t-elle dans le vide ?",
+    "de": "Wie viele Kilometer pro Sekunde legt das Licht im Vakuum zurück?",
+    "it": "A quanti chilometri al secondo viaggia la luce nel vuoto?",
+    "pt": "A quantos quilómetros por segundo viaja a luz no vácuo?",
+    "ru": "Сколько километров в секунду проходит свет в вакууме?",
+    "zh": "光在真空中每秒传播多少公里？",
+    "ar": "كم كيلومترًا في الثانية يقطع الضوء في الفراغ؟",
+    "hi": "निर्वात में प्रकाश प्रति सेकंड कितने किलोमीटर चलता है?"
+   },
+   "a": 300000,
+   "min": 0,
+   "max": 1000000,
+   "step": 10000,
+   "tol": {
+    "kids": 100000,
+    "teen": 50000,
+    "adult": 20000
+   },
+   "unit": {
+    "es": "km/s",
+    "en": "km/s",
+    "fr": "km/s",
+    "de": "km/s",
+    "it": "km/s",
+    "pt": "km/s",
+    "ru": "км/с",
+    "zh": "公里/秒",
+    "ar": "كم/ث",
+    "hi": "किमी/सेकंड"
+   },
+   "w": {
+    "es": "Velocidad de la luz",
+    "en": "Speed of light",
+    "fr": "Vitesse de la lumière",
+    "de": "Lichtgeschwindigkeit",
+    "it": "Velocità della luce",
+    "pt": "Velocidade da luz",
+    "ru": "Скорость света",
+    "zh": "光速",
+    "ar": "سرعة الضوء",
+    "hi": "प्रकाश का वेग"
+   }
+  },
+  {
+   "b": "science",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año patentó Bell el teléfono?",
+    "en": "In what year did Bell patent the telephone?",
+    "fr": "En quelle année Bell a-t-il breveté le téléphone ?",
+    "de": "In welchem Jahr ließ Bell das Telefon patentieren?",
+    "it": "In che anno Bell brevettò il telefono?",
+    "pt": "Em que ano Bell patenteou o telefone?",
+    "ru": "В каком году Белл запатентовал телефон?",
+    "zh": "贝尔在哪一年为电话申请了专利？",
+    "ar": "في أيّ عام سجّل بيل براءة اختراع الهاتف؟",
+    "hi": "बेल ने टेलीफ़ोन का पेटेंट किस वर्ष कराया?"
+   },
+   "a": 1876,
+   "min": 1700,
+   "max": 2000,
+   "step": 1,
+   "tol": {
+    "kids": 40,
+    "teen": 25,
+    "adult": 10
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Teléfono",
+    "en": "Telephone",
+    "fr": "Téléphone",
+    "de": "Telefon",
+    "it": "Telefono",
+    "pt": "Telefone",
+    "ru": "Телефон",
+    "zh": "电话",
+    "ar": "هاتف",
+    "hi": "टेलीफ़ोन"
+   }
+  },
+  {
+   "b": "art",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántas cuerdas tiene un violín?",
+    "en": "How many strings does a violin have?",
+    "fr": "Combien de cordes a un violon ?",
+    "de": "Wie viele Saiten hat eine Geige?",
+    "it": "Quante corde ha un violino?",
+    "pt": "Quantas cordas tem um violino?",
+    "ru": "Сколько струн у скрипки?",
+    "zh": "小提琴有几根弦？",
+    "ar": "كم وترًا للكمان؟",
+    "hi": "वायलिन में कितने तार होते हैं?"
+   },
+   "a": 4,
+   "min": 1,
+   "max": 12,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Violín",
+    "en": "Violin",
+    "fr": "Violon",
+    "de": "Violine",
+    "it": "Violino",
+    "pt": "Violino",
+    "ru": "Скрипка",
+    "zh": "小提琴",
+    "ar": "كمان",
+    "hi": "वायलिन"
+   }
+  },
+  {
+   "b": "art",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántas teclas tiene un piano normal?",
+    "en": "How many keys does a standard piano have?",
+    "fr": "Combien de touches a un piano standard ?",
+    "de": "Wie viele Tasten hat ein normales Klavier?",
+    "it": "Quanti tasti ha un pianoforte normale?",
+    "pt": "Quantas teclas tem um piano normal?",
+    "ru": "Сколько клавиш у обычного фортепиано?",
+    "zh": "一架标准钢琴有多少个琴键？",
+    "ar": "كم مفتاحًا للبيانو العادي؟",
+    "hi": "एक सामान्य पियानो में कितनी कुंजियाँ होती हैं?"
+   },
+   "a": 88,
+   "min": 20,
+   "max": 150,
+   "step": 1,
+   "tol": {
+    "kids": 15,
+    "teen": 8,
+    "adult": 3
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Piano",
+    "en": "Piano",
+    "fr": "Piano",
+    "de": "Klavier",
+    "it": "Pianoforte",
+    "pt": "Piano",
+    "ru": "Фортепиано",
+    "zh": "钢琴",
+    "ar": "بيانو",
+    "hi": "पियानो"
+   }
+  },
+  {
+   "b": "art",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿En qué año pintó Picasso el Guernica?",
+    "en": "In what year did Picasso paint Guernica?",
+    "fr": "En quelle année Picasso a-t-il peint Guernica ?",
+    "de": "In welchem Jahr malte Picasso Guernica?",
+    "it": "In che anno Picasso dipinse Guernica?",
+    "pt": "Em que ano pintou Picasso a Guernica?",
+    "ru": "В каком году Пикассо написал «Гернику»?",
+    "zh": "毕加索在哪一年画了《格尔尼卡》？",
+    "ar": "في أيّ عام رسم بيكاسو لوحة غرنيكا؟",
+    "hi": "पिकासो ने गेर्निका किस वर्ष बनाई?"
+   },
+   "a": 1937,
+   "min": 1800,
+   "max": 2025,
+   "step": 1,
+   "tol": {
+    "kids": 30,
+    "teen": 20,
+    "adult": 8
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Guernica (cuadro)",
+    "en": "Guernica (Picasso)",
+    "fr": "Guernica (tableau)",
+    "de": "Guernica (Bild)",
+    "it": "Guernica (Picasso)",
+    "pt": "Guernica (quadro)",
+    "ru": "Герника (картина)",
+    "zh": "格尔尼卡 (毕加索)",
+    "ar": "غرنيكا (لوحة)",
+    "hi": "गेर्निका (चित्र)"
+   }
+  },
+  {
+   "b": "art",
+   "bands": [
+    "adult"
+   ],
+   "q": {
+    "es": "¿Hacia qué año empezó Leonardo a pintar la Gioconda?",
+    "en": "Around what year did Leonardo start painting the Mona Lisa?",
+    "fr": "Vers quelle année Léonard de Vinci a-t-il commencé à peindre la Joconde ?",
+    "de": "Um welches Jahr begann Leonardo, die Mona Lisa zu malen?",
+    "it": "Intorno a che anno Leonardo iniziò a dipingere la Gioconda?",
+    "pt": "Por volta de que ano começou Leonardo a pintar a Mona Lisa?",
+    "ru": "Примерно в каком году Леонардо начал писать «Мону Лизу»?",
+    "zh": "列奥纳多大约在哪一年开始画《蒙娜丽莎》？",
+    "ar": "في نحو أيّ عام بدأ ليوناردو رسم الموناليزا؟",
+    "hi": "लियोनार्डो ने मोना लीसा बनाना लगभग किस वर्ष शुरू किया?"
+   },
+   "a": 1503,
+   "min": 1300,
+   "max": 2000,
+   "step": 1,
+   "tol": {
+    "kids": 60,
+    "teen": 40,
+    "adult": 20
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "La Gioconda",
+    "en": "Mona Lisa",
+    "fr": "La Joconde",
+    "de": "Mona Lisa",
+    "it": "Gioconda",
+    "pt": "Mona Lisa",
+    "ru": "Мона Лиза",
+    "zh": "蒙娜丽莎",
+    "ar": "الموناليزا",
+    "hi": "मोना लीसा"
+   }
+  },
+  {
+   "b": "life",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántas patas tiene una araña?",
+    "en": "How many legs does a spider have?",
+    "fr": "Combien de pattes a une araignée ?",
+    "de": "Wie viele Beine hat eine Spinne?",
+    "it": "Quante zampe ha un ragno?",
+    "pt": "Quantas patas tem uma aranha?",
+    "ru": "Сколько ног у паука?",
+    "zh": "蜘蛛有几条腿？",
+    "ar": "كم رجلًا للعنكبوت؟",
+    "hi": "मकड़ी के कितने पैर होते हैं?"
+   },
+   "a": 8,
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Araneae",
+    "en": "Spider",
+    "fr": "Araneae",
+    "de": "Webspinnen",
+    "it": "Araneae",
+    "pt": "Aranha",
+    "ru": "Пауки",
+    "zh": "蜘蛛",
+    "ar": "عنكبوت",
+    "hi": "मकड़ी"
+   }
+  },
+  {
+   "b": "life",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántas patas tiene un insecto?",
+    "en": "How many legs does an insect have?",
+    "fr": "Combien de pattes a un insecte ?",
+    "de": "Wie viele Beine hat ein Insekt?",
+    "it": "Quante zampe ha un insetto?",
+    "pt": "Quantas patas tem um inseto?",
+    "ru": "Сколько ног у насекомого?",
+    "zh": "昆虫有几条腿？",
+    "ar": "كم رجلًا للحشرة؟",
+    "hi": "कीट के कितने पैर होते हैं?"
+   },
+   "a": 6,
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Insecta",
+    "en": "Insect",
+    "fr": "Insecte",
+    "de": "Insekten",
+    "it": "Insecta",
+    "pt": "Inseto",
+    "ru": "Насекомые",
+    "zh": "昆虫",
+    "ar": "حشرة",
+    "hi": "कीट"
+   }
+  },
+  {
+   "b": "life",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos corazones tiene un pulpo?",
+    "en": "How many hearts does an octopus have?",
+    "fr": "Combien de cœurs a une pieuvre ?",
+    "de": "Wie viele Herzen hat ein Krake?",
+    "it": "Quanti cuori ha un polpo?",
+    "pt": "Quantos corações tem um polvo?",
+    "ru": "Сколько сердец у осьминога?",
+    "zh": "章鱼有几颗心脏？",
+    "ar": "كم قلبًا للأخطبوط؟",
+    "hi": "ऑक्टोपस के कितने दिल होते हैं?"
+   },
+   "a": 3,
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Octopoda",
+    "en": "Octopus",
+    "fr": "Octopoda",
+    "de": "Kraken",
+    "it": "Octopoda",
+    "pt": "Polvo",
+    "ru": "Осьминоги",
+    "zh": "章鱼",
+    "ar": "أخطبوط",
+    "hi": "ऑक्टोपस"
+   }
+  },
+  {
+   "b": "life",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos metros puede medir una ballena azul adulta?",
+    "en": "How many metres long can an adult blue whale be?",
+    "fr": "Combien de mètres peut mesurer une baleine bleue adulte ?",
+    "de": "Wie viele Meter lang kann ein ausgewachsener Blauwal werden?",
+    "it": "Quanti metri può essere lunga una balenottera azzurra adulta?",
+    "pt": "Quantos metros pode medir uma baleia-azul adulta?",
+    "ru": "Какой длины в метрах может быть взрослый синий кит?",
+    "zh": "成年蓝鲸最长可达多少米？",
+    "ar": "كم مترًا قد يبلغ طول الحوت الأزرق البالغ؟",
+    "hi": "एक वयस्क नीली व्हेल कितने मीटर तक लंबी हो सकती है?"
+   },
+   "a": 30,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "tol": {
+    "kids": 10,
+    "teen": 6,
+    "adult": 4
+   },
+   "unit": {
+    "es": "m",
+    "en": "m",
+    "fr": "m",
+    "de": "m",
+    "it": "m",
+    "pt": "m",
+    "ru": "м",
+    "zh": "米",
+    "ar": "م",
+    "hi": "मी"
+   },
+   "w": {
+    "es": "Balaenoptera musculus",
+    "en": "Blue whale",
+    "fr": "Rorqual bleu",
+    "de": "Blauwal",
+    "it": "Balaenoptera musculus",
+    "pt": "Baleia-azul",
+    "ru": "Синий кит",
+    "zh": "蓝鲸",
+    "ar": "حوت أزرق",
+    "hi": "नीली व्हेल"
+   }
+  },
+  {
+   "b": "life",
+   "bands": [
+    "adult"
+   ],
+   "q": {
+    "es": "¿A cuántos km/h puede correr un guepardo?",
+    "en": "How many km/h can a cheetah run?",
+    "fr": "À combien de km/h un guépard peut-il courir ?",
+    "de": "Wie viele km/h kann ein Gepard laufen?",
+    "it": "A quanti km/h può correre un ghepardo?",
+    "pt": "A quantos km/h pode correr uma chita?",
+    "ru": "Сколько км/ч может развивать гепард?",
+    "zh": "猎豹每小时能跑多少公里？",
+    "ar": "كم كيلومترًا في الساعة يستطيع الفهد الصياد أن يجري؟",
+    "hi": "चीता कितने किमी/घंटा की रफ़्तार से दौड़ सकता है?"
+   },
+   "a": 110,
+   "min": 0,
+   "max": 250,
+   "step": 5,
+   "tol": {
+    "kids": 30,
+    "teen": 20,
+    "adult": 15
+   },
+   "unit": {
+    "es": "km/h",
+    "en": "km/h",
+    "fr": "km/h",
+    "de": "km/h",
+    "it": "km/h",
+    "pt": "km/h",
+    "ru": "км/ч",
+    "zh": "公里/时",
+    "ar": "كم/س",
+    "hi": "किमी/घंटा"
+   },
+   "w": {
+    "es": "Acinonyx jubatus",
+    "en": "Cheetah",
+    "fr": "Guépard",
+    "de": "Gepard",
+    "it": "Acinonyx jubatus",
+    "pt": "Chita",
+    "ru": "Гепард",
+    "zh": "猎豹",
+    "ar": "فهد صياد",
+    "hi": "चीता"
+   }
+  },
+  {
+   "b": "health",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos huesos tiene el cuerpo de una persona adulta?",
+    "en": "How many bones are there in an adult human body?",
+    "fr": "Combien d'os compte le corps d'un adulte ?",
+    "de": "Wie viele Knochen hat der Körper eines Erwachsenen?",
+    "it": "Quante ossa ha il corpo di una persona adulta?",
+    "pt": "Quantos ossos tem o corpo de uma pessoa adulta?",
+    "ru": "Сколько костей в теле взрослого человека?",
+    "zh": "成年人身体里有多少块骨头？",
+    "ar": "كم عظمة في جسم الإنسان البالغ؟",
+    "hi": "एक वयस्क मनुष्य के शरीर में कितनी हड्डियाँ होती हैं?"
+   },
+   "a": 206,
+   "min": 50,
+   "max": 400,
+   "step": 1,
+   "tol": {
+    "kids": 40,
+    "teen": 20,
+    "adult": 6
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Esqueleto humano",
+    "en": "Human skeleton",
+    "fr": "Squelette humain",
+    "de": "Skelett des Menschen",
+    "it": "Scheletro umano",
+    "pt": "Esqueleto humano",
+    "ru": "Скелет человека",
+    "zh": "人体骨骼",
+    "ar": "هيكل عظمي بشري",
+    "hi": "मानव कंकाल"
+   }
+  },
+  {
+   "b": "health",
+   "bands": [
+    "kids",
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos dientes tiene una persona adulta (con las muelas del juicio)?",
+    "en": "How many teeth does an adult have (including wisdom teeth)?",
+    "fr": "Combien de dents a un adulte (dents de sagesse comprises) ?",
+    "de": "Wie viele Zähne hat ein Erwachsener (mit Weisheitszähnen)?",
+    "it": "Quanti denti ha una persona adulta (compresi i denti del giudizio)?",
+    "pt": "Quantos dentes tem uma pessoa adulta (incluindo os dentes do siso)?",
+    "ru": "Сколько зубов у взрослого человека (вместе с зубами мудрости)?",
+    "zh": "成年人有多少颗牙齿（包括智齿）？",
+    "ar": "كم سنًّا لدى الإنسان البالغ (مع أضراس العقل)؟",
+    "hi": "एक वयस्क के कितने दाँत होते हैं (अक्ल दाढ़ समेत)?"
+   },
+   "a": 32,
+   "min": 10,
+   "max": 60,
+   "step": 1,
+   "tol": {
+    "kids": 4,
+    "teen": 2,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Diente",
+    "en": "Tooth",
+    "fr": "Dent",
+    "de": "Zahn",
+    "it": "Dente",
+    "pt": "Dente",
+    "ru": "Зуб",
+    "zh": "牙齿",
+    "ar": "سن",
+    "hi": "दाँत"
+   }
+  },
+  {
+   "b": "health",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántos dientes de leche tienen los niños?",
+    "en": "How many baby teeth do children have?",
+    "fr": "Combien de dents de lait ont les enfants ?",
+    "de": "Wie viele Milchzähne haben Kinder?",
+    "it": "Quanti denti da latte hanno i bambini?",
+    "pt": "Quantos dentes de leite têm as crianças?",
+    "ru": "Сколько молочных зубов у детей?",
+    "zh": "儿童有多少颗乳牙？",
+    "ar": "كم سنًّا لبنية لدى الأطفال؟",
+    "hi": "बच्चों के कितने दूध के दाँत होते हैं?"
+   },
+   "a": 20,
+   "min": 5,
+   "max": 40,
+   "step": 1,
+   "tol": {
+    "kids": 2,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Dentición decidua",
+    "en": "Deciduous teeth",
+    "fr": "Dent de lait",
+    "de": "Milchgebiss",
+    "it": "Denti decidui",
+    "pt": "Dentição decídua",
+    "ru": "Молочные зубы",
+    "zh": "乳牙",
+    "ar": "أسنان لبنية",
+    "hi": "दूध के दाँत"
+   }
+  },
+  {
+   "b": "health",
+   "bands": [
+    "kids",
+    "teen"
+   ],
+   "q": {
+    "es": "¿Cuántas cavidades (aurículas y ventrículos) tiene el corazón humano?",
+    "en": "How many chambers (atria and ventricles) does the human heart have?",
+    "fr": "Combien de cavités (oreillettes et ventricules) a le cœur humain ?",
+    "de": "Wie viele Kammern (Vorhöfe und Herzkammern) hat das menschliche Herz?",
+    "it": "Quante cavità (atri e ventricoli) ha il cuore umano?",
+    "pt": "Quantas cavidades (aurículas e ventrículos) tem o coração humano?",
+    "ru": "Сколько камер (предсердий и желудочков) в сердце человека?",
+    "zh": "人的心脏有几个腔（心房和心室）？",
+    "ar": "كم حجرة (أذينات وبطينات) في قلب الإنسان؟",
+    "hi": "मानव हृदय में कितने कक्ष (आलिंद और निलय) होते हैं?"
+   },
+   "a": 4,
+   "min": 1,
+   "max": 10,
+   "step": 1,
+   "tol": {
+    "kids": 0,
+    "teen": 0,
+    "adult": 0
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Corazón",
+    "en": "Heart",
+    "fr": "Cœur",
+    "de": "Herz",
+    "it": "Cuore",
+    "pt": "Coração",
+    "ru": "Сердце",
+    "zh": "心脏",
+    "ar": "قلب",
+    "hi": "हृदय"
+   }
+  },
+  {
+   "b": "health",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Qué porcentaje del cuerpo de un adulto es agua, más o menos?",
+    "en": "Roughly what percentage of an adult's body is water?",
+    "fr": "Quel pourcentage du corps d'un adulte est composé d'eau, environ ?",
+    "de": "Wie viel Prozent des Körpers eines Erwachsenen bestehen ungefähr aus Wasser?",
+    "it": "Più o meno, che percentuale del corpo di un adulto è acqua?",
+    "pt": "Mais ou menos, que percentagem do corpo de um adulto é água?",
+    "ru": "Примерно какой процент тела взрослого человека составляет вода?",
+    "zh": "成年人身体大约百分之多少是水？",
+    "ar": "ما النسبة التقريبية للماء في جسم الإنسان البالغ؟",
+    "hi": "एक वयस्क के शरीर का लगभग कितना प्रतिशत पानी होता है?"
+   },
+   "a": 60,
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "tol": {
+    "kids": 15,
+    "teen": 10,
+    "adult": 5
+   },
+   "unit": {
+    "es": "%",
+    "en": "%",
+    "fr": "%",
+    "de": "%",
+    "it": "%",
+    "pt": "%",
+    "ru": "%",
+    "zh": "%",
+    "ar": "%",
+    "hi": "%"
+   },
+   "w": {
+    "es": "Agua corporal",
+    "en": "Body water",
+    "fr": "Corps humain",
+    "de": "Körperwasser",
+    "it": "Corpo umano",
+    "pt": "Corpo humano",
+    "ru": "Вода в организме человека",
+    "zh": "人体水分",
+    "ar": "ماء الجسم",
+    "hi": "शरीर में जल"
+   }
+  },
+  {
+   "b": "peoples",
+   "bands": [
+    "teen",
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos países son miembros de la ONU?",
+    "en": "How many countries are members of the United Nations?",
+    "fr": "Combien de pays sont membres de l'ONU ?",
+    "de": "Wie viele Länder sind Mitglied der Vereinten Nationen?",
+    "it": "Quanti paesi sono membri dell'ONU?",
+    "pt": "Quantos países são membros da ONU?",
+    "ru": "Сколько стран входит в ООН?",
+    "zh": "联合国有多少个会员国？",
+    "ar": "كم دولة عضو في الأمم المتحدة؟",
+    "hi": "संयुक्त राष्ट्र के कितने सदस्य देश हैं?"
+   },
+   "a": 193,
+   "min": 50,
+   "max": 300,
+   "step": 1,
+   "tol": {
+    "kids": 30,
+    "teen": 15,
+    "adult": 5
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Estados miembros de las Naciones Unidas",
+    "en": "Member states of the United Nations",
+    "fr": "États membres de l'Organisation des Nations unies",
+    "de": "Mitgliedstaaten der Vereinten Nationen",
+    "it": "Stati membri delle Nazioni Unite",
+    "pt": "Estados-membros das Nações Unidas",
+    "ru": "Государства — члены ООН",
+    "zh": "联合国会员国",
+    "ar": "الدول الأعضاء في الأمم المتحدة",
+    "hi": "संयुक्त राष्ट्र के सदस्य देश"
+   }
+  },
+  {
+   "b": "peoples",
+   "bands": [
+    "adult"
+   ],
+   "q": {
+    "es": "¿Cuántos idiomas se hablan en el mundo, más o menos?",
+    "en": "Roughly how many languages are spoken in the world?",
+    "fr": "Combien de langues parle-t-on dans le monde, environ ?",
+    "de": "Wie viele Sprachen werden ungefähr auf der Welt gesprochen?",
+    "it": "Più o meno, quante lingue si parlano nel mondo?",
+    "pt": "Mais ou menos, quantas línguas se falam no mundo?",
+    "ru": "Примерно на скольких языках говорят в мире?",
+    "zh": "世界上大约有多少种语言？",
+    "ar": "كم لغة يُتحدث بها في العالم تقريبًا؟",
+    "hi": "दुनिया में लगभग कितनी भाषाएँ बोली जाती हैं?"
+   },
+   "a": 7000,
+   "min": 0,
+   "max": 20000,
+   "step": 100,
+   "tol": {
+    "kids": 3000,
+    "teen": 2000,
+    "adult": 1000
+   },
+   "unit": {
+    "es": "",
+    "en": "",
+    "fr": "",
+    "de": "",
+    "it": "",
+    "pt": "",
+    "ru": "",
+    "zh": "",
+    "ar": "",
+    "hi": ""
+   },
+   "w": {
+    "es": "Idioma",
+    "en": "Language",
+    "fr": "Langue",
+    "de": "Sprache",
+    "it": "Lingua (linguistica)",
+    "pt": "Língua",
+    "ru": "Язык",
+    "zh": "语言",
+    "ar": "لغة",
+    "hi": "भाषा"
+   }
+  }
+ ]
+}

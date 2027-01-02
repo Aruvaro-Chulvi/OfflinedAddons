@@ -21,6 +21,8 @@ respuesta (en el código, en el README o en la pull request).
 
 - **Peticiones.** Cada `fetch()`/`XMLHttpRequest`: adónde, por qué, qué envía. La comprobación lista los endpoints
   con datos personales (🔎). Cada uno tiene que ser necesario para lo que el addon hace a la vista del usuario.
+- **Permisos.** `permissions` pide solo lo que el addon usa de verdad (`contacts`, `files`, `rooms`), y el README explica para
+  qué. Offlined bloquea lo no declarado, y la caja fuerte, el correo, los chats y los ajustes siempre.
 - **Escrituras y borrados.** Nada modifica ni borra los datos del usuario a menos que el usuario lo haya pedido en el addon.
 - **Nada oculto.** Sin código propio ofuscado o minificado, sin cadenas largas codificadas, sin `eval`/`new Function`
   sobre datos, sin código descargado y ejecutado en tiempo de ejecución, sin trucos con `window.parent`.

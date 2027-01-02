@@ -18,7 +18,9 @@ Sudoku addon (shortened):
   "min_offlined": "3.0.0",
   "permissions": [],
   "name_i18n": { "en": "Sudoku", "es": "Sudoku", "zh": "数独", "ar": "سودوكو" },
-  "description_i18n": { "en": "Classic 9×9 sudoku…", "es": "Sudoku clásico de 9×9…" }
+  "description_i18n": { "en": "Classic 9×9 sudoku…", "es": "Sudoku clásico de 9×9…" },
+  "menu_description": "Classic sudoku, 8 levels",
+  "menu_description_i18n": { "en": "Classic sudoku, 8 levels", "es": "Sudoku clásico, 8 niveles" }
 }
 ```
 
@@ -33,7 +35,7 @@ Sudoku addon (shortened):
 | `description` | text | Up to 300 characters, in English. One sentence that says what it does. |
 | `icon` | text | **One emoji.** Shown in the Addons menu, on the Home card and in the catalogue. |
 | `license` | text | The addon's licence (SPDX id): `MIT` (recommended), `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `MPL-2.0`, `Zlib`, `0BSD`, `Unlicense` or `CC0-1.0`. |
-| `min_offlined` | text | The oldest Offlined version your addon works with, e.g. `3.0.0`. Older Offlined versions show the addon as «needs a newer Offlined» instead of installing it. |
+| `min_offlined` | text | The oldest Offlined version your addon works with, e.g. `3.0.0`. Older Offlined versions show the addon as «needs a newer Offlined» instead of installing it; from Offlined 5.0.0 a hand-installed `.zip` is refused too, and an installed addon that needs a newer version doesn't open. Above `4.0.0`, also load `offlined-compat.js` as the first script of `panel.html` (`<script src="offlined-compat.js" data-min="…"></script>`, same version; copy it with `python tools/sync_compat.py`), so that Offlined 4.0.0 shows a notice instead of opening it. |
 
 ## Optional fields
 
@@ -42,10 +44,25 @@ Sudoku addon (shortened):
 | `category` | text | Where it is listed: `office`, `productivity`, `education`, `games`, `media`, `tools`, `lifestyle` or `reference`. Default `tools`. |
 | `name_i18n` | object | The name in Offlined's languages: `en`, `es`, `fr`, `pt`, `it`, `de`, `zh`, `hi`, `ar`, `ru`. Missing languages fall back to `name`. Strongly recommended. |
 | `description_i18n` | object | The description in the same languages; missing ones fall back to `description`. |
+| `menu_description` | string | A very short line (40 characters at most) shown in grey under the addon's button in the Addons menu. Say what it does, not what it is called. Longer text is cut. Users can hide these lines in Settings. |
+| `menu_description_i18n` | object | The short line in the same languages (40 characters at most each); missing ones fall back to English, then to `menu_description`. |
 | `image` | text | A picture to use as icon instead of the emoji: a file inside `frontend/` (square PNG or WebP, 128×128). |
 | `homepage` | text | An `https://` page about your addon. |
 | `author_url` | text | An `https://` page about you (your GitHub profile, for example). |
-| `permissions` | list | Kept for the future [permission system](07-roadmap.md). Not read today: write `[]`. |
+| `permissions` | list | The personal things your addon uses: `contacts`, `files`, `rooms` ([below](#permissions)). `[]` if none. |
+
+## Permissions
+
+From Offlined 5.0, an addon only gets what it declares here. The user sees the list on the addon's card, and
+Offlined asks them the first time the addon uses each one (just this once, always or no). An unsigned addon gets none of them.
+
+| Permission | What it opens |
+|---|---|
+| `contacts` | Reading the contacts and their photos (`GET /api/contacts`). |
+| `files` | Seeing the user's photos, videos, music and documents (`GET /api/media/…`) and converting them (`/api/converter/…`). |
+| `rooms` | Opening a game room on the home network (`/api/party/…`, `/api/race/…`) and showing the family's profiles. |
+
+Declare only what you use: the review checks it. If your addon can work without one, handle the `403`.
 
 ## Fields you must not write
 

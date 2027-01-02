@@ -17,7 +17,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import addonkit as K  # noqa: E402
@@ -50,6 +50,15 @@ CAREFUL = [
 # Offlined APIs that touch personal data. Using them is allowed when the addon
 # needs it, and the review checks that it does.
 # Prefixes as Offlined 4 names them (updated 2026-11-24: /api/files, /api/settings and /api/locations no longer exist).
+# Offlined 5.0 isolates addons (backend/features/addon_sandbox.py): what each permission opens…
+PERMISSION_API = {
+    "contacts": ("/api/contacts",),
+    "files": ("/api/media", "/api/converter"),
+    "rooms": ("/api/party", "/api/race"),
+}
+# …and the personal ones that stay closed whatever the addon declares (users/session, user/avatar… are allowed)
+NEVER_API = ("/api/vault", "/api/mail", "/api/calendar", "/api/chat", "/api/chats", "/api/encartha", "/api/agents", "/api/fs",
+             "/api/fs-meta", "/api/trash", "/api/library", "/api/workspace", "/api/rag", "/api/budget", "/api/recipes")
 SENSITIVE_API = {
     "/api/vault": "the Safe (passwords, documents)", "/api/mail": "mail", "/api/contacts": "contacts",
     "/api/calendar": "calendar", "/api/users": "user profiles", "/api/user": "the active user profile",
@@ -162,8 +171,20 @@ def check_manifest(d: Path, r: Result) -> dict:
 
     if "permissions" in m and not (isinstance(m["permissions"], list) and all(isinstance(x, str) for x in m["permissions"])):
         r.err("`permissions` must be a list of strings")
+    else:
+        bad = [x for x in m.get("permissions", []) if x not in PERMISSION_API]
+        if bad:
+            r.err(f"unknown `permissions`: {', '.join(bad)}. Use: {', '.join(PERMISSION_API)}")
 
-    for k in ("name_i18n", "description_i18n"):
+    md = m.get("menu_description")
+    if md is not None and not (isinstance(md, str) and md.strip()):
+        r.err("`menu_description` must be non-empty text")
+    elif isinstance(md, str) and len(md) > 40:
+        r.err("`menu_description` is longer than 40 characters")
+    elif md is None:
+        r.warn("no `menu_description`: the addon will have no short description in the Addons menu")
+
+    for k in ("name_i18n", "description_i18n", "menu_description_i18n"):
         v = m.get(k)
         if v is None:
             if k == "name_i18n":
@@ -177,7 +198,7 @@ def check_manifest(d: Path, r: Result) -> dict:
                 r.err(f"`{k}` has language {lang!r}; Offlined's languages are {', '.join(K.LANGS)}")
             if not isinstance(txt, str) or not txt.strip():
                 r.err(f"`{k}.{lang}` must be non-empty text")
-            elif k == "name_i18n" and len(txt) > 40:
+            elif k in ("name_i18n", "menu_description_i18n") and len(txt) > 40:
                 r.err(f"`{k}.{lang}` is longer than 40 characters")
             elif k == "description_i18n" and len(txt) > 300:
                 r.err(f"`{k}.{lang}` is longer than 300 characters")
@@ -236,6 +257,10 @@ def check_files(d: Path, r: Result) -> None:
         r.err(f"the addon is {K.human(total)}; the limit is {K.human(K.MAX_TOTAL)}")
 
 
+_COMPAT_FILE = K.ROOT / "shared" / "compat" / "offlined-compat.js"
+_COMPAT_TEXT = _COMPAT_FILE.read_text(encoding="utf-8") if _COMPAT_FILE.is_file() else None
+
+
 def scan_text(rel: str, text: str, r: Result) -> None:
     own = "/vendor/" not in "/" + rel and "/lib/" not in "/" + rel
     if own and "AudioContext" in text and not r.webaudio:
@@ -249,7 +274,9 @@ def scan_text(rel: str, text: str, r: Result) -> None:
         if m:
             line = text.count("\n", 0, m.start()) + 1
             r.err(f"`{rel}` line {line} {what}: Offlined works without internet, ship the file inside the addon or use Offlined's `/vendor/`")
-    for rx, what in CAREFUL:
+    # the shared version check (shared/compat) is known: its XMLHttpRequest only asks Offlined its version
+    known = rel == "frontend/offlined-compat.js" and text == _COMPAT_TEXT
+    for rx, what in ([] if known else CAREFUL):
         m = rx.search(text)
         if m:
             line = text.count("\n", 0, m.start()) + 1
@@ -291,9 +318,60 @@ def validate(d: Path, catalog: dict) -> Result:
                 r.warn(f"`{r.pointerlock}` uses pointer lock, which only works from Offlined 4: set `min_offlined` to 4.0.0")
         except ValueError:
             pass
+    check_compat(d, m, r)
+    check_permissions(d, m, r)
     if m and not r.errors:
         check_version(d, m, r, catalog)
     return r
+
+
+def check_permissions(d: Path, m: Optional[dict], r: Result) -> None:
+    """What the code calls against what it declares: an undeclared call answers 403 from Offlined 5.0."""
+    if not m or not (d / "frontend").is_dir():
+        return
+    code = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (d / "frontend").rglob("*")
+                     if p.suffix in (".js", ".mjs", ".html") and p.is_file())
+    code = re.sub(r"/\*.*?\*/|(?<![:\"'`])//[^\n]*", "", code, flags=re.S)   # comments may name any endpoint
+    uses = lambda pre: re.search(re.escape(pre) + r"(?![\w-])", code) is not None
+    perms = m.get("permissions") if isinstance(m.get("permissions"), list) else []
+    if d.name == "learn-astronomy":   # Offlined opens it one file (the Sky notebook) without the «files» permission
+        code = code.replace('/api/media/file?sub=files&path=" + encodeURIComponent("sky_observations/observations.json")', "")
+    for perm, pres in PERMISSION_API.items():
+        hit = [x for x in pres if uses(x)]
+        if hit and perm not in perms:
+            r.err(f"uses {', '.join(f'`{x}`' for x in hit)}: add \"{perm}\" to `permissions`")
+        elif perm in perms and not hit:
+            r.warn(f"declares the permission \"{perm}\" but nothing seems to use it")
+    for x in NEVER_API:
+        if uses(x):
+            r.err(f"uses `{x}`, which Offlined 5.0 never opens to addons")
+
+
+def check_compat(d: Path, m: Optional[dict], r: Result) -> None:
+    """offlined-compat.js (shared/compat): Offlined 4.0.0 doesn't check
+    `min_offlined` for a .zip installed by hand, so an addon that needs a newer
+    Offlined loads it first. Its data-min must be the same as `min_offlined`."""
+    panel = d / "frontend" / "panel.html"
+    if not m or not panel.is_file():
+        return
+    html = panel.read_text(encoding="utf-8", errors="replace")
+    tag = re.search(r'<script[^>]*src="offlined-compat\.js"[^>]*>', html)
+    try:
+        needs = K.semver(str(m.get("min_offlined", "0.0.0"))) > K.semver("4.0.0")
+    except ValueError:
+        return
+    if not tag:
+        if needs:
+            r.warn("`min_offlined` is above 4.0.0, but panel.html doesn't load offlined-compat.js: "
+                   "Offlined 4.0.0 would open it from a hand-installed .zip (see shared/compat)")
+        return
+    dm = re.search(r'data-min="([^"]*)"', tag.group(0))
+    if not dm or dm.group(1) != str(m.get("min_offlined")):
+        r.err(f"offlined-compat.js has data-min=\"{dm.group(1) if dm else ''}\" but `min_offlined` is {m.get('min_offlined')}: make them the same")
+    if not (d / "frontend" / "offlined-compat.js").is_file():
+        r.err("panel.html loads offlined-compat.js but the file is missing: run python tools/sync_compat.py")
+    elif (d / "frontend" / "offlined-compat.js").read_bytes() != (K.ROOT / "shared" / "compat" / "offlined-compat.js").read_bytes():
+        r.warn("offlined-compat.js is not the same as shared/compat: run python tools/sync_compat.py")
 
 
 def report_md(results: List[Result]) -> str:

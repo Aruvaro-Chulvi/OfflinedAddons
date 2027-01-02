@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="offlined-compat.js" data-min="5.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edu Games Wiki Party</title>
+<script>
+  // Tema antes de pintar (Offlined pasa ?theme=light|dark) y preferencias de la tele
+  (function () {
+    const th = new URLSearchParams(location.search).get("theme");
+    if (th === "dark" || (!th && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches))
+      document.documentElement.setAttribute("data-theme", "dark");
+    try {
+      const p = JSON.parse(localStorage.getItem("wikiparty:prefs") || "{}");
+      if (p.big) document.documentElement.classList.add("wp-big");
+      if (p.contrast) document.documentElement.classList.add("wp-contrast");
+    } catch (_) {}
+  })();
+</script>
+<link rel="stylesheet" href="party.css">
+</head>
+<body>
+  <header class="wp-top">
+    <h1 class="wp-brand">Edu Games Wiki Party</h1>
+    <div class="wp-top-right">
+      <span id="wpCodeTop" class="wp-code-top" hidden></span>
+      <button id="wpPause" class="ui-btn ui-btn--secondary" hidden></button>
+      <button id="wpFull" class="ui-btn ui-btn--secondary wp-icon-btn" hidden></button>
+      <button id="wpClose" class="ui-btn ui-btn--secondary" hidden></button>
+      <button id="wpMenu" class="wp-menu-btn" type="button" hidden>☰</button>
+    </div>
+  </header>
+
+  <main id="wpMain">
+    <!-- Portada: la ilustración a pantalla completa y el menú a la izquierda (estilo Arcade Flow, como Offlined Karts) -->
+    <section id="scHome" class="wp-screen wp-hm">
+      <img class="wp-hm-bg" src="home.webp" alt="">
+      <div class="wp-hm-shade"></div>
+      <div class="wp-hm-menu">
+        <h1 class="wp-logo" aria-label="Edu Games Wiki Party"><small>Edu Games</small><span>Wiki</span><b>Party</b></h1>
+        <p id="txHomeTag" class="wp-hm-tag"></p>
+        <nav class="wp-hm-btns">
+          <button id="wpCreate" class="af-mb af-mb--main" type="button"></button>
+          <button id="wpHomeSolo" class="af-mb" type="button"></button>
+          <button id="wpHomeFame" class="af-mb wp-fame-open" type="button"></button>
+          <button id="wpHomeFamQ" class="af-mb wp-famq-open" type="button"></button>
+          <button id="wpHomeSet" class="af-mb wp-set-open" type="button"></button>
+          <button id="wpHomeFs" class="af-mb af-mb--exit" type="button"></button>
+        </nav>
+        <p id="wpHomeErr" class="wp-hm-err" hidden></p>
+        <p id="txHomeHelp" class="wp-hm-help"></p>
+      </div>
+    </section>
+
+    <!-- Un jugador: modo, categorías y a jugar en esta misma pantalla -->
+    <section id="scSolo" class="wp-screen af-page" hidden>
+      <header class="af-head"><button id="wpSoloBack" class="af-mb af-mb--sm" type="button"></button><h2 id="txSoloTitle"></h2>
+        <nav class="af-tabs"><button class="af-mb af-mb--sm wp-set-open" type="button"></button></nav></header>
+      <div class="af-body"><div class="af-in">
+        <div id="wpSoloModes" class="wp-sm"></div>
+        <div class="af-panel wp-sm-opts">
+          <div class="wp-settings">
+            <div class="wp-cats-pick" id="wpSoloCatsBox"><span id="txSoloCats"></span>
+              <button id="wpSoloCats" class="wp-cats-btn" type="button"></button></div>
+            <label><span id="txSoloSecs"></span><select id="wpSoloSecs"></select></label>
+            <label id="wpSoloAgeBox"><span id="txSoloAge"></span><select id="wpSoloAge"></select></label>
+          </div>
+          <div id="wpSoloThemes" class="wp-chips" hidden></div>
+          <p id="wpSoloNote" class="wp-subtle wp-sm-note" hidden></p>
+          <p id="txSoloKeys" class="wp-subtle wp-sm-note"></p>
+        </div>
+      </div></div>
+      <footer class="af-foot"><span id="wpSoloMe" class="wp-sm-me"></span><b id="wpSoloSum"></b><span id="wpSoloErr" class="wp-hm-err" hidden></span>
+        <button id="wpSoloGo" class="af-mb af-mb--main" type="button"></button></footer>
+    </section>
+
+    <!-- Sala de espera -->
+    <section id="scLobby" class="wp-screen af-page" hidden>
+      <header class="af-head"><button id="wpLobbyBack" class="af-mb af-mb--sm" type="button"></button><h2 id="txLobbyTitle"></h2>
+        <nav class="af-tabs"><button id="wpLobbyFame" class="af-mb af-mb--sm wp-fame-open" type="button"></button>
+          <button class="af-mb af-mb--sm wp-set-open" type="button"></button>
+          <button id="wpLobbyFull" class="af-mb af-mb--sm" type="button">⛶</button></nav></header>
+      <div class="af-body"><div class="af-in">
+      <div class="wp-lobby">
+        <div class="wp-join">
+          <h2 id="txJoinTitle"></h2>
+          <div id="wpQr" class="wp-qr"></div>
+          <p id="txJoinOr" class="wp-subtle"></p>
+          <p id="wpUrl" class="wp-url"></p>
+          <p class="wp-subtle"><span id="txCode"></span> <b id="wpCode" class="wp-code"></b></p>
+          <p id="wpNoNet" class="wp-err" hidden></p>
+          <!-- Sin cable HDMI: la misma pantalla en el navegador de la tele -->
+          <p id="wpTele" class="wp-tele" hidden></p>
+        </div>
+        <div class="wp-players-box">
+          <div class="wp-players-head"><h2><span id="txPlayers"></span> <span id="wpCount" class="wp-subtle"></span></h2></div>
+          <ul id="wpSlots" class="wp-slots"></ul>
+        </div>
+      </div>
+      </div></div>
+      <!-- Empezar, siempre a la vista -->
+      <footer class="af-foot"><button id="wpOptsOpen" class="af-mb af-mb--sm" type="button"></button><span id="wpOptsSum" class="wp-opts-sum"></span>
+        <button id="wpStart" class="af-mb af-mb--main" type="button"></button></footer>
+    </section>
+
+    <!-- Partida: tablero / pregunta / final -->
+    <section id="scGame" class="wp-screen wp-screen--game" hidden>
+      <div class="wp-game">
+        <div class="wp-stage">
+          <div id="wpBanner" class="wp-banner"></div>
+
+          <!-- Tablero: jugadores × ramas + tronco -->
+          <div id="wpTreeBox" class="wp-orchard-box">
+            <div class="wp-timer wp-timer--choose" id="wpChooseTimer" hidden><div id="wpChooseBar"></div></div>
+            <div id="wpGrid" class="wp-orchard"></div>
+            <div id="wpSoloPick" class="wp-solo-pick" hidden></div>
+            <p id="wpLegend" class="wp-legend"></p>
+          </div>
+
+          <!-- Pregunta -->
+          <div id="wpQBox" class="wp-q" hidden>
+            <ul id="wpMini" class="wp-mini" aria-label="Marcador"></ul>
+            <p id="wpQMeta" class="wp-qmeta"></p>
+            <div class="wp-qhead">
+              <h2 id="wpQText" class="wp-qtext"></h2>
+              <span id="wpCount2" class="wp-count" aria-live="off"></span>
+            </div>
+            <img id="wpQImg" class="wp-qimg" alt="" hidden>
+            <p id="wpClaim" class="wp-claim" hidden></p>
+            <div class="wp-timer"><div id="wpTimerBar"></div></div>
+            <ol id="wpOptions" class="wp-options"></ol>
+            <div id="wpExtra" class="wp-extra" hidden></div>
+            <!-- Un jugador: ordenar, número y mapa se responden aquí -->
+            <div id="wpSoloBox" class="wp-solo" hidden></div>
+            <ul id="wpGuesses" class="wp-guesses" hidden></ul>
+            <p id="wpRevealStats" class="wp-reveal-stats" hidden></p>
+            <ul id="wpOthers" class="wp-others"></ul>
+            <div id="wpFact" class="wp-fact" hidden>
+              <img class="wp-fact-face" alt="" src="phone/mk-complicidad.webp">
+              <div class="wp-fact-body">
+                <p class="wp-fact-head"><span id="txFact"></span> <b id="wpFactTitle"></b></p>
+                <p id="wpFactText"></p>
+              </div>
+            </div>
+            <ul id="wpAnswered" class="wp-answered"></ul>
+          </div>
+
+          <!-- Fin -->
+          <div id="wpEndBox" class="wp-end" hidden>
+            <h2 id="wpEndTitle"></h2>
+            <div id="wpSoloEnd" class="wp-solo-end" hidden></div>
+            <p id="wpEndNote" class="wp-subtle"></p>
+            <div id="wpSteps" class="wp-steps3" hidden></div>
+            <ol id="wpPodium" class="wp-podium"></ol>
+            <ul id="wpAwards" class="wp-awards"></ul>
+            <div id="wpLearned" class="wp-learned" hidden></div>
+            <p class="wp-end-fame"><button id="wpEndFame" type="button" class="ui-btn ui-btn--secondary wp-fame-open"></button></p>
+          </div>
+
+          <div class="wp-actions">
+            <button id="wpGo" class="ui-btn ui-btn--primary ui-btn--big" hidden></button>
+            <button id="wpSkip" class="ui-btn ui-btn--secondary" hidden></button>
+            <button id="wpReport" class="ui-btn ui-btn--secondary" hidden></button>
+            <button id="wpAgain" class="ui-btn ui-btn--primary ui-btn--big" hidden></button>
+            <button id="wpToLobby" class="ui-btn ui-btn--secondary ui-btn--big" hidden></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Opciones de la partida: todo lo que no hace falta para empezar (2026-12-22) -->
+  <div id="ovOpts" class="af-page wp-ov" role="dialog" aria-modal="true" aria-labelledby="txOptsTitle" hidden>
+    <header class="af-head"><button id="wpOptsBack" class="af-mb af-mb--sm" type="button"></button><h2 id="txOptsTitle"></h2></header>
+    <div class="af-body"><div class="af-in"><div class="af-panel wp-set wp-opts">
+          <!-- En familia solo hay un modo: el Clásico (2026-12-22) -->
+          <div class="wp-settings">
+            <!-- Categorías: las de siempre o especiales (fútbol, cine, música…), con sus iconos a la vista -->
+            <div class="wp-cats-pick"><span id="txCatsLbl"></span>
+              <button id="wpCats" class="wp-cats-btn" type="button"></button></div>
+            <label id="wpLengthBox"><span id="txLength"></span>
+              <select id="wpLength"></select></label>
+            <label><span id="txSeconds"></span>
+              <select id="wpSeconds"></select></label>
+            <label><span id="txMode"></span>
+              <select id="wpMode"></select></label>
+          </div>
+          <p id="wpCatsNote" class="wp-subtle wp-cats-note" hidden></p>
+          <details class="wp-help wp-rules">
+            <summary id="txRulesSum"></summary>
+            <ul id="txRules"></ul>
+          </details>
+          <details class="wp-help">
+            <summary id="txHelpSum"></summary>
+            <p id="txHelpBody"></p>
+          </details>
+          <p id="txKeys" class="wp-subtle wp-note"></p>
+    </div></div></div>
+  </div>
+
+  <!-- Ajustes de esta pantalla (desde la portada, la sala y «Un jugador») -->
+  <div id="ovSet" class="af-page wp-ov" role="dialog" aria-modal="true" hidden>
+    <header class="af-head"><button id="wpSetBack" class="af-mb af-mb--sm" type="button"></button><h2 id="txSettingsSum"></h2></header>
+    <div class="af-body"><div class="af-in"><div class="af-panel wp-set">
+            <div class="wp-toggles">
+              <label><input type="checkbox" id="wpOptSound"> <span id="txSound"></span></label>
+              <label><input type="checkbox" id="wpOptMusic"> <span id="txMusic"></span></label>
+              <label><input type="checkbox" id="wpOptCrowd"> <span id="txCrowd"></span></label>
+              <label><input type="checkbox" id="wpOptBig"> <span id="txBig"></span></label>
+              <label><input type="checkbox" id="wpOptContrast"> <span id="txContrast"></span></label>
+              <label><input type="checkbox" id="wpOptKids"> <span id="txKidsTime"></span></label>
+            </div>
+      <p class="wp-forget"><button id="wpTeleForget" class="ui-btn ui-btn--secondary" type="button" hidden></button></p>
+    </div></div></div>
+  </div>
+
+  <!-- Momentos grandes (color conseguido, relámpago, sorteo, ganador) y pausa -->
+  <div id="wpMoment" class="wp-moment" hidden><div class="wp-moment-card"><img id="wpMomentFace" class="wp-moment-face" alt="" hidden><div class="wp-moment-body"><div id="wpMomentIcon" class="wp-moment-icon"></div><h2 id="wpMomentTitle"></h2><p id="wpMomentText"></p></div></div></div>
+  <!-- Cartel de ronda (pregunta de color, relámpago, final) -->
+  <div id="wpCard" class="wp-card" hidden><div class="wp-card-band"><div id="wpCardIcon" class="wp-card-icon"></div><h2 id="wpCardTitle"></h2><p id="wpCardSub"></p></div></div>
+  <!-- Pausa: menú a pantalla completa (Esc, P, ☰ o el anfitrión desde su móvil) -->
+  <div id="wpPaused" class="wp-moment wp-paused" hidden><div class="wp-moment-card"><img class="wp-moment-face" alt="" src="phone/mk-complicidad.webp"><div class="wp-moment-body"><div class="wp-moment-icon">⏸</div><h2 id="txPaused"></h2><p id="txPausedHint"></p>
+    <div class="wp-pm"><button id="wpPmResume" class="ui-btn ui-btn--primary ui-btn--big" type="button"></button><button id="wpPmFull" class="ui-btn ui-btn--secondary ui-btn--big" type="button"></button><button id="wpPmClose" class="ui-btn ui-btn--secondary ui-btn--big" type="button"></button></div>
+    <p id="wpPmJoin" class="wp-subtle wp-pm-join"></p></div></div></div>
+  <!-- La partida la lleva otra pantalla (la tele por la red o el ordenador) -->
+  <div id="wpElsewhere" class="wp-moment wp-elsewhere" hidden><div class="wp-moment-card"><img class="wp-moment-face" alt="" src="phone/mk-complicidad.webp"><div class="wp-moment-body"><div class="wp-moment-icon">📺</div><h2 id="wpElseTitle"></h2><p id="wpElseText"></p><div class="wp-actions"><button id="wpBringHere" class="ui-btn ui-btn--primary ui-btn--big" type="button"></button><button id="wpElseClose" class="ui-btn ui-btn--secondary ui-btn--big" type="button"></button></div></div></div></div>
+  <!-- Michael Knowledge, el presentador: 10 caras en phone/mk-<expresión>.webp (las comparten tele y móviles) -->
+  <aside id="wpHost" class="wp-host" hidden>
+    <div class="wp-host-bubble"><span class="wp-host-name">Michael Knowledge</span><span id="wpHostSay" aria-live="polite"></span></div>
+    <img id="wpHostImg" alt="">
+  </aside>
+  <div id="wpToast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n-solo.js"></script>
+  <script src="phone/wp-icons.js"></script>
+  <script src="questions.js"></script>
+  <script src="wp-sound.js"></script>
+  <script src="wp-fx.js"></script>
+  <script src="wp-fame.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

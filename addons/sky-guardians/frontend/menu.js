@@ -1,19 +1,17 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   🧭 Arcade Flow Sky Defender — menús: portada con escena 3D, preparar partida (hangar), ranking, logros, controles,
-   ajustes, pausa y resultados. Botones grises y planos (Offlined): seleccionado = fondo suave + borde.
+   🧭 Arcade Flow Sky Defender — menús: portada con la ilustración (home.webp), ranking y logros, tu avión (libreas), controles,
+   ajustes, pausa y resultados. Estilo ARCADE FLOW (el de Offlined Karts): la ilustración de fondo, cabecera fija con «Volver»,
+   paneles oscuros y botones inclinados; principal = gris claro; elegido = gris claro o borde amarillo; foco = amarillo.
    Todo se maneja también con mando y teclado (ver «Navegación con mando y teclado», al final).
    ═══════════════════════════════════════════════════════════════════════════ */
 import { createMenuScene } from "./menuscene.js";
+import { FEATS, awards } from "./family.js";
 import { LIVERIES } from "./planes.js";
 import { WEAPONS, PERKS } from "./combat.js";
-import { logoSvg } from "./logo.js";
-import { ACHIEVEMENTS, RANKS, rankFor, nextRank, daySeed, today } from "./stats.js";
+import { ACHIEVEMENTS, RANKS, rankFor, nextRank, fmtTime } from "./stats.js";
 import { bindings as B, ACTIONS, PAD_ACTIONS, KB_FIXED, setKey, setPad, resetBindings, keyName, padName, firstPad } from "./controls.js";
 
-const PLANE_INFO = {
-  "sg-attack": { speed: 0.5, agility: 0.95, armor: 0.85, w1: "gun2", w2: "rockets" },
-  "sg-fighter": { speed: 1, agility: 0.7, armor: 0.6, w1: "cannon", w2: "missiles" },
-};
+const PLANE_INFO = { agility: 0.95, armor: 0.85 };   // para la ficha de la nave
 const LS_SET = "sg_settings";
 const PERK_ICON = {}; for (const k in PERKS) PERK_ICON[k] = PERKS[k].icon;
 
@@ -25,217 +23,191 @@ export function createMenu(api, o) {
   // Gráficos por defecto: en una gráfica integrada (Intel, AMD «Graphics»/«Custom GPU», Apple…) se empieza en Rendimiento
   const integrated = (() => { try { const gl = api.renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info"); const n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : "";
     return /Intel|UHD|Iris|Custom GPU|Radeon\(TM\) Graphics|Radeon Graphics|Vega \d+ Graphics|Apple|Mali|Adreno|PowerVR|llvmpipe|SwiftShader/i.test(n) && !/RTX|GTX|RX \d{3,4}|Arc A/i.test(n); } catch { return false; } })();
-  const settings = Object.assign({ invert: false, sens: 1, assist: "mid", cam: "chase", hud: "m", calm: false, gfx: integrated ? "perf" : "bal" }, (() => { try { return JSON.parse(localStorage.getItem(LS_SET) || "{}"); } catch { return {}; } })());
+  const settings = Object.assign({ invert: false, sens: 1, cam: "chase", hud: "m", gfx: integrated || o.family?.tele ? "perf" : "bal" }, (() => { try { return JSON.parse(localStorage.getItem(LS_SET) || "{}"); } catch { return {}; } })());
+  delete settings.calm;   // «Reducir efectos», de versiones anteriores: ahora, lo mismo para todos
   const saveSettings = () => { try { localStorage.setItem(LS_SET, JSON.stringify(settings)); } catch { } o.applySettings(settings); if (scene3) scene3.setLite(settings.gfx === "perf"); };
 
   // ── Estilos ──
   const css = document.createElement("style");
   css.textContent = `
-  #sgm { position: fixed; inset: 0; z-index: 50; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: #e9e9ea; background: #070b12; }
+  #sgm, #sgo { --hf: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; --ink: #1d1628; --pan: rgba(22,17,32,.84); --soft: rgba(255,255,255,.1); --muted: #cfc8dc; --yel: #ffd23a; --it: italic; }
+  html:is(:lang(ar), :lang(hi), :lang(zh)) :is(#sgm, #sgo) { --it: normal; }   /* la cursiva sintética estropea estas escrituras */
+  #sgm { position: fixed; inset: 0; z-index: 50; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; color: #fff; background: #0c0816; }
   #sgm.hide, .sgm-hide { display: none !important; }
   #sgm canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #sgm .side { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: min(440px, 100vw); padding: 34px 32px; box-sizing: border-box; overflow-y: auto;
-               background: linear-gradient(90deg, rgba(9,8,16,.92) 0%, rgba(9,8,16,.80) 72%, rgba(9,8,16,0) 100%); animation: sgmIn .5s ease-out both; }
+  #sgm:not(.v-hangar) canvas.bg, #sgm.v-hangar img.bg { display: none; }   /* la escena 3D, solo en «Mi avión» */
+  #sgm .bg { animation: sgmFade .6s ease-out both; }
+  #sgm img.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 72% 50%; }
   #sgm .vig { position: absolute; inset: 0; z-index: 1; pointer-events: none;
-               background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, rgba(0,0,0,0) 1px 3px),   /* líneas de barrido CRT, muy suaves */
-                           radial-gradient(ellipse 85% 75% at 62% 45%, rgba(0,0,0,0) 55%, rgba(4,3,10,.55) 100%),
-                           linear-gradient(0deg, rgba(4,3,10,.45), rgba(4,3,10,0) 22%); }
-  #sgm canvas.bg { animation: sgmFade 1.2s ease-out both; }
+    background: linear-gradient(90deg, rgba(14,9,24,.78) 0, rgba(14,9,24,.5) 24%, rgba(14,9,24,0) 44%); }
+  #sgm:not(.v-home) .vig { background: linear-gradient(rgba(14,9,24,.74), rgba(14,9,24,.4) 45%, rgba(14,9,24,.56)); }
   @keyframes sgmFade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes sgmIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-  /* Título de portada estilo arcade de los 80: «ARCADE FLOW» cromado (cielo → línea de horizonte → oro y
-     magenta) con contorno y sombra dura escalonada, y «SKY DEFENDER» en neón rosa entre dos franjas. */
-  #sgm .wordmark { display: block; margin: 2px 0 0; text-transform: uppercase; }
-  #sgm .wordmark .w-main { display: block; font: 900 italic 3.45rem/.86 "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif;
-               letter-spacing: -.035em; transform: skewX(-7deg); transform-origin: left bottom; padding: 0 .1em 0 .02em;
-               background: linear-gradient(180deg, #f2fbff 0%, #bfe6ff 22%, #ffffff 40%, #6aa8ff 49%, #1a2160 50.5%, #3b2f8f 54%, #ffd77a 60%, #ff9c3d 76%, #ff4f8b 100%);
-               -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.4px rgba(255,255,255,.55);
-               filter: drop-shadow(2px 2px 0 #7a1d6e) drop-shadow(2px 2px 0 #3a0d45) drop-shadow(0 0 18px rgba(255,79,163,.35)); }
-  #sgm .wordmark .w-main + .w-main { margin-top: -.02em; }
-  #sgm .wordmark .w-sub { display: flex; align-items: center; gap: 10px; margin: 12px 0 0 4px; font: 800 italic 1.12rem/1 system-ui, "Segoe UI", sans-serif;
-               letter-spacing: .32em; color: #ffd9f2; text-shadow: 0 0 4px #ff5fd2, 0 0 12px #ff2fb4, 0 0 26px rgba(255,47,180,.55); white-space: nowrap; }
-  #sgm .wordmark .w-sub::before, #sgm .wordmark .w-sub::after { content: ""; flex: 1 1 auto; min-width: 18px; height: 7px;
-               background: repeating-linear-gradient(180deg, #ff5fd2 0 1.5px, transparent 1.5px 3.5px); box-shadow: 0 0 8px rgba(255,47,180,.45); opacity: .85; }
-  #sgm .wordmark .w-sub::before { max-width: 26px; }
-  #sgm .brand2 { display: flex; align-items: flex-end; gap: 12px; } #sgm .brand2 .sg-logo { flex: none; margin-bottom: 30px; filter: drop-shadow(0 0 10px rgba(255,138,92,.45)); }
-  #sgm .logo { font-size: 2.3rem; font-weight: 800; letter-spacing: .01em; line-height: 1.05; margin: 0; }
-  #sgm .brand { display: flex; align-items: center; gap: 12px; } #sgm .brand .sg-logo { flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
-  #sgm .wsheet { background: #1c1d21; border: 1px solid #2b2c31; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-  #sgm .wsheet b { display: block; margin-bottom: 2px; } #sgm .wsheet p { margin: 0 0 6px; color: #9aa3ad; font-size: .85rem; }
-  #sgm .wsheet table, #sgm .specs { width: 100%; font-size: .85rem; } #sgm .wsheet td:last-child, #sgm .specs td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  #sgm .livgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  #sgm .livgrid button { font: inherit; color: #e9e9ea; background: #1c1d21; border: 1px solid #2b2c31; border-radius: 10px; padding: 8px 6px; cursor: pointer; text-align: center; }
-  #sgm .livgrid button.on { background: #2a2c31; border-color: #8a8f98; } #sgm .livgrid button.prev { border-style: dashed; border-color: #8a8f98; }
-  #sgm .livgrid i { display: block; width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 4px; } #sgm .livgrid small { display: block; color: #8f99a5; font-size: .72rem; }
-  #sgm .tagline { font-size: .8rem; font-weight: 600; color: #8f99a5; letter-spacing: .18em; text-transform: uppercase; margin-top: 8px; }
-  #sgm .pilot { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; padding: 12px 14px; background: rgba(34,35,39,.7); border: 1px solid #2b2c31; border-radius: 12px; }
-  #sgm .badge { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: #222327; border: 1px solid #3a3d44; flex: none; }
-  #sgm .pilot b { display: block; } #sgm .pilot span { color: #9aa3ad; font-size: .85rem; }
-  #sgm .bar { height: 4px; background: rgba(255,255,255,.1); border-radius: 2px; margin-top: 5px; } #sgm .bar i { display: block; height: 100%; background: #c9ced6; border-radius: 2px; }
-  #sgm .nav button, #sgm .btn { display: block; width: 100%; text-align: left; font: inherit; font-size: 1.02rem; color: #e9e9ea; background: #1c1d21; border: 1px solid #2b2c31;
-               border-radius: 10px; padding: 11px 16px; margin: 0 0 8px; cursor: pointer; }
-  #sgm .nav button:hover, #sgm .btn:hover, #sgm .seg button:hover { border-color: #6b7280; }
-  #sgm .nav button.main { font-weight: 700; font-size: 1.12rem; padding: 14px 16px; }
-  #sgm .nav button.quick small { display: block; margin-top: 3px; font-size: .78rem; font-weight: 500; color: #9aa3ad; }
-  #sgm h2 { margin: 0 0 14px; font-size: 1.35rem; } #sgm h3 { margin: 18px 0 8px; font-size: .78rem; color: #8f99a5; text-transform: uppercase; letter-spacing: .08em; }
-  #sgm .back { background: none; border: 0; color: #9aa3ad; font: inherit; cursor: pointer; padding: 0; margin-bottom: 14px; }
-  #sgm .back:hover { color: #e9e9ea; }
-  #sgm select { width: 100%; font: inherit; color: #e9e9ea; background: #1c1d21; border: 1px solid #2b2c31; border-radius: 9px; padding: 8px 10px; }
-  #sgm .seg { display: flex; gap: 6px; } #sgm .seg button { flex: 1; font: inherit; color: #e9e9ea; background: #1c1d21; border: 1px solid #2b2c31; border-radius: 9px; padding: 8px 6px; cursor: pointer; }
-  #sgm .seg button.on, #sgm .card.on { background: #2a2c31; border-color: #8a8f98; }
-  #sgm .seg button { min-width: 0; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }   /* textos largos (alemán, ruso): parten la línea en vez de cortarse */
-  #sgm .liv { display: flex; gap: 6px; flex-wrap: wrap; } #sgm .liv button { position: relative; width: 42px; height: 42px; border-radius: 10px; background: #1c1d21; border: 1px solid #2b2c31; cursor: pointer; padding: 0; display: grid; place-items: center; }
-  #sgm .liv button.on { background: #2a2c31; border-color: #8a8f98; } #sgm .liv button:disabled { cursor: default; opacity: .45; }
-  #sgm .liv i { width: 24px; height: 24px; border-radius: 50%; display: block; } #sgm .liv small { position: absolute; right: 1px; bottom: -1px; font-size: 11px; }
-  #sgm .pt { color: #cfd3d8; font-size: .92rem; margin-top: 6px; }
-  #sgm .card { background: #1c1d21; border: 1px solid #2b2c31; border-radius: 12px; padding: 10px 12px; cursor: pointer; margin-bottom: 8px; }
-  #sgm .card b { display: block; margin-bottom: 4px; } #sgm .stat { display: grid; grid-template-columns: minmax(78px, max-content) 1fr; align-items: center; gap: 8px; font-size: .8rem; color: #9aa3ad; }
-  #sgm .go { width: 100%; font: inherit; font-weight: 700; font-size: 1.1rem; color: #e9e9ea; background: #2a2c31; border: 1px solid #8a8f98; border-radius: 10px; padding: 13px; margin-top: 18px; cursor: pointer; }
-  #sgm .go:disabled { opacity: .4; cursor: default; }
-  #sgm table { width: 100%; border-collapse: collapse; font-size: .9rem; } #sgm td, #sgm th { padding: 5px 4px; text-align: left; } #sgm th { color: #8f99a5; font-weight: 600; font-size: .78rem; }
-  #sgm tr.me td { color: #fff; font-weight: 600; } #sgm td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  #sgm .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-  #sgm .ach { display: grid; grid-template-columns: 1fr; gap: 6px; } #sgm .ach div { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: #1c1d21; border: 1px solid #2b2c31; border-radius: 10px; }
-  #sgm .ach div.off { opacity: .45; } #sgm .ach i { font-style: normal; font-size: 1.3rem; width: 28px; text-align: center; } #sgm .ach small { display: block; color: #9aa3ad; }
-  #sgm .keys td:first-child { color: #cfd3d8; white-space: nowrap; padding-right: 12px; } #sgm kbd { background: #222327; border: 1px solid #3a3d44; border-radius: 5px; padding: 0 6px; font: 600 .82rem system-ui; }
-  #sgm .muted { color: #8f99a5; font-size: .85rem; }
-  .kb { font: 600 .82rem system-ui; color: #e9e9ea; background: #222327; border: 1px solid #3a3d44; border-radius: 6px; padding: 3px 8px; cursor: pointer; min-width: 44px; }
-  .kb:hover { border-color: #8a8f98; } .kb:disabled { opacity: .5; cursor: default; }
-  table.ctl td { padding: 4px 4px; } #sgo table.ctl td:last-child { text-align: left; } #sgm .warn { color: #e0a85a; margin-top: 10px; }
-  #sgm .ver { position: absolute; z-index: 2; right: 16px; bottom: 12px; color: #5d6470; font-size: .75rem; }
-  #sgm input[type=range] { width: 100%; }
-  #sgo { position: fixed; inset: 0; z-index: 52; display: grid; place-items: center; background: rgba(6,9,13,.72); font: 15px/1.5 system-ui, sans-serif; color: #e9e9ea; }
-  #sgo .box { background: #17181a; border: 1px solid #2b2c31; border-radius: 16px; padding: 24px 28px; width: min(470px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; box-sizing: border-box; }
-  #sgo h2 { margin: 0; font-size: 1.6rem; } #sgo .sub { color: #9aa3ad; margin: 2px 0 14px; }
-  #sgo .big { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; } #sgo .rec { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 20px; border: 1px solid #ffd23a; color: #ffd23a; font-size: .85rem; font-weight: 700; vertical-align: middle; }
-  #sgo table { width: 100%; border-collapse: collapse; margin: 10px 0; } #sgo td { padding: 3px 0; vertical-align: top; } #sgo td:first-child { white-space: nowrap; padding-right: 16px; color: #cfd3d8; } #sgo td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  #sgo .news div { padding: 6px 10px; background: #1c1d21; border: 1px solid #2b2c31; border-radius: 9px; margin-bottom: 6px; }
-  #sgo .sgset h3 { margin: 16px 0 8px; font-size: .78rem; color: #8f99a5; text-transform: uppercase; letter-spacing: .08em; }
-  #sgo .sgset .seg { display: flex; gap: 6px; } #sgo .sgset .seg button { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; padding: 8px 6px; background: #1c1d21; }
-  #sgo .sgset .seg button.on { background: #2a2c31; border-color: #8a8f98; } #sgo .sgset .muted { color: #8f99a5; font-size: .85rem; } #sgo .sgset input[type=range] { width: 100%; }
-  #sgo .sgo-set { max-height: calc(100vh - 220px); overflow-y: auto; padding: 0 6px 4px 4px; }
-  #sgo .row { display: flex; gap: 8px; margin-top: 14px; } #sgo button { flex: 1; font: inherit; color: #e9e9ea; background: #222327; border: 1px solid #2b2c31; border-radius: 9px; padding: 10px; cursor: pointer; }
-  #sgo button:hover { border-color: #6b7280; } #sgo button.pri { background: #2a2c31; border-color: #8a8f98; font-weight: 700; }
-  /* Foco al navegar con mando o teclado (body.sg-kn): borde claro y contorno, sin sombra ni azul; con el ratón, nada */
+  #sgm .side { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; min-height: 0; }
+  #sgm .side.in > * { animation: sgmIn .35s ease-out both; }
+
+  /* Botón de la familia: inclinado, plano, sin sombra */
+  .mb { font: 900 17px/1.15 var(--hf); font-style: var(--it); text-align: start; color: #fff; background: var(--pan); border: 0; padding: 11px 24px; cursor: pointer; letter-spacing: .3px;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .12s, background .12s; }
+  .mb:hover:not(:disabled) { background: #4e4660; }
+  .mb:disabled { opacity: .45; cursor: default; }
+  .mb.main, .mb.pri { background: #d7d8d6; color: #1c1d1f; } .mb.main:hover:not(:disabled), .mb.pri:hover:not(:disabled) { background: #fff; }
+  .mb.sm { font-size: 15px; padding: 9px 20px; }
+  #sgm .af-head .back, .pn .mb.sm, #sgo .row .mb:not(.pri) { background: #3b334b; } #sgm .af-head .back:hover, .pn .mb.sm:hover, #sgo .row .mb:not(.pri):hover { background: #554b69; }
+
+  /* Portada */
+  #sgm .hm { position: absolute; left: clamp(20px, 4vw, 64px); top: 0; bottom: 0; width: min(400px, calc(100vw - 40px)); display: flex; flex-direction: column; justify-content: safe center; gap: min(8px, 1vh); margin: 0 -14px; padding: 16px 14px; box-sizing: content-box; height: calc(100% - 32px); overflow-y: auto; scrollbar-width: none; }
+  #sgm .wordmark { display: block; margin: 0 0 4px 6px; font: 900 1em/.86 var(--hf); font-style: italic; color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; transform: rotate(-4deg); transform-origin: left bottom; direction: ltr; text-align: left; padding-top: 14px; }
+  #sgm .wordmark small { display: flex; align-items: center; gap: 8px; font: 800 13px/1 system-ui, sans-serif; letter-spacing: 5px; text-transform: uppercase; -webkit-text-stroke: 0; color: var(--yel); margin: 0 0 8px 2px; }
+  #sgm .wordmark span { display: block; font-size: min(68px, 9.4vh); } #sgm .wordmark b { display: block; font-size: min(74px, 10.2vh); color: var(--yel); letter-spacing: -1px; margin-inline-start: -2px; }
+  #sgm .tagline { margin: 2px 0 min(8px, 1vh) 6px; color: #ece6f4; font-weight: 700; }
+  #sgm .nav { display: flex; flex-direction: column; gap: min(7px, .9vh); }
+  #sgm .nav .mb { font-size: min(18px, 2.5vh); padding: min(11px, 1.35vh) 24px; flex: none; } #sgm .nav .mb:hover:not(:disabled) { transform: translateX(8px); }
+  #sgm .nav .mb.main { font-size: min(23px, 3.2vh); padding: min(14px, 1.7vh) 24px; } #sgm .nav .mb small { display: block; margin-top: 3px; font: 600 12.5px/1.25 system-ui, sans-serif; color: inherit; opacity: .75; letter-spacing: 0; }
+  #sgm .pilotbt { position: absolute; right: clamp(16px, 3vw, 48px); bottom: clamp(30px, 5vh, 48px); width: min(400px, 38vw); display: flex; align-items: center; gap: 14px; padding: 12px 28px 12px 24px; }
+  #sgm .pilotbt .badge { font-size: 28px; line-height: 1; flex: none; } #sgm .pilotbt b { display: block; } #sgm .pilotbt span { display: block; font: 600 13px/1.35 system-ui, sans-serif; color: var(--muted); letter-spacing: 0; }
+  #sgm .bar { height: 5px; background: rgba(255,255,255,.16); border-radius: 3px; overflow: hidden; } #sgm .pilotbt .bar { margin-top: 6px; } #sgm .bar i { display: block; height: 100%; background: var(--yel); }
+  #sgm .ver { position: absolute; z-index: 2; right: 16px; bottom: 10px; color: #a79fb8; font-size: .75rem; pointer-events: none; } #sgm:not(.v-home) .ver { display: none; }
+
+  /* Pantallas: cabecera fija, contenido con paneles, pie con el botón principal */
+  #sgm .af-head { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 18px clamp(16px, 3vw, 48px) 14px; }
+  #sgm h2, #sgo h2 { margin: 0; font: 900 clamp(24px, 2.6vw, 42px)/1.05 var(--hf); font-style: var(--it); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+  #sgm .af-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px clamp(16px, 3vw, 48px) 28px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.45) transparent; }
+  #sgm .af-in { max-width: 1500px; margin: 0 auto; }
+  #sgm .pn { background: var(--pan); border-radius: 12px; padding: 14px 18px 16px; }
+  #sgm .cols { columns: 330px; column-gap: 14px; } #sgm .cols > .pn { break-inside: avoid; margin: 0 0 14px; }
+  #sgm .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; align-items: start; }
+  #sgm h3, #sgo h3 { margin: 0 0 10px; font: 900 18px/1.2 var(--hf); font-style: var(--it); } #sgm .pn h3:not(:first-child), #sgo .sgset h3:not(:first-child) { margin-top: 18px; }
+  #sgm .muted, #sgo .muted { color: var(--muted); font-size: .92em; padding: 0; } #sgm .warn, #sgo .warn { color: #ffc27a; margin-top: 10px; }
+  @media (min-width: 861px) { #sgm.v-hangar .af-in { max-width: max(400px, 44vw); margin: 0 auto 0 0; } #sgm.v-hangar .vig { background: linear-gradient(90deg, rgba(14,9,24,.74) 0, rgba(14,9,24,.5) 42%, rgba(14,9,24,0) 62%); } }
+
+  /* Selectores, tarjetas, listas */
+  :is(#sgm, #sgo) .seg { display: flex; flex-wrap: wrap; gap: 6px; background: none; border: 0; border-radius: 0; padding: 0; }   /* sin el marco de .seg de Offlined */
+  :is(#sgm, #sgo) .seg button { flex: 1 1 30%; min-width: 0; font: 700 15px/1.25 system-ui, "Segoe UI", sans-serif; color: #fff; background: var(--soft); border: 0; border-radius: 8px; padding: 9px 8px; cursor: pointer; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  :is(#sgm, #sgo) .seg button:hover { background: rgba(255,255,255,.2); } :is(#sgm, #sgo) .seg button.on { background: #d7d8d6; color: #1c1d1f; }
+  #sgm .af-head .tabs { margin-inline-start: auto; flex-wrap: nowrap; } #sgm .af-head .tabs button { flex: 0 0 auto; font: 900 15px/1.15 var(--hf); font-style: var(--it); background: var(--pan); border-radius: 0; padding: 10px 22px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); } #sgm .af-head .tabs button.on { background: #d7d8d6; }
+  :is(#sgm, #sgo) input[type=range] { width: 100%; accent-color: var(--yel); }
+  #sgm .livgrid button { font: inherit; color: #fff; background: var(--soft); border: 3px solid transparent; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  #sgm .livgrid button:hover { background: rgba(255,255,255,.17); } #sgm .livgrid button.on { border-color: var(--yel); background: rgba(255,210,58,.14); } #sgm .livgrid button.prev { border: 3px dashed var(--yel); }
+  #sgm .liv button.on { border-color: var(--yel); } #sgm .liv button:disabled { cursor: default; opacity: .5; } #sgm .liv i { width: 28px; height: 28px; border-radius: 50%; display: block; } #sgm .liv small { position: absolute; right: 1px; bottom: -1px; font-size: 11px; }
+  #sgm .livgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; } #sgm .livgrid button { text-align: center; padding: 10px 6px; font-weight: 700; } #sgm .livgrid i { display: block; width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 6px; } #sgm .livgrid small { display: block; color: var(--muted); font-weight: 500; }
+  #sgm .wsheet + .wsheet { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); } #sgm .wsheet b { font-size: 1.05rem; } #sgm .wsheet p { margin: 2px 0 6px; color: var(--muted); }
+  #sgm table, #sgo table { width: 100%; border-collapse: collapse; } #sgm td, #sgm th { padding: 5px 6px; text-align: start; } #sgm th { color: var(--muted); font-weight: 600; font-size: .84rem; }
+  #sgm .wsheet td:last-child, #sgm .specs td:last-child, #sgm td.num, #sgm th.num { text-align: end; font-variant-numeric: tabular-nums; } [dir="rtl"] #sgm .specs td:last-child { text-align: left; unicode-bidi: plaintext; } #sgm .wsheet td, #sgm .specs td { padding: 3px 0; } #sgm .wsheet td:last-child, #sgm .specs td:last-child { font-weight: 700; }
+  #sgm table.rk { border-collapse: separate; border-spacing: 0 5px; font-size: 1.02rem; } #sgm .rk td { background: var(--soft); padding: 9px 12px; } #sgm .rk td:first-child { border-inline-start: 6px solid var(--pc, transparent); width: 34px; font: 900 17px/1 var(--hf); font-style: var(--it); color: var(--pc, #fff); }
+  #sgm .rk tr.m1 { --pc: #ffd23a; } #sgm .rk tr.m2 { --pc: #dfe5ee; } #sgm .rk tr.m3 { --pc: #e59a5a; } #sgm .rk tr.me td { background: rgba(255,255,255,.22); } #sgm .rk .tm { font: 900 19px/1 var(--hf); font-style: var(--it); }
+  #sgm .ach { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; margin-bottom: 14px; } #sgm .ach div { display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: var(--pan); border-radius: 10px; border-inline-start: 6px solid var(--yel); }
+  #sgm .ach div.off { border-color: rgba(255,255,255,.18); } #sgm .ach div.off :is(b, small, i) { opacity: .68; } #sgm .ach i { font-style: normal; font-size: 1.4rem; width: 30px; text-align: center; flex: none; } #sgm .ach small { display: block; color: var(--muted); font-size: .88rem; }
+  .kb { font: 700 .9rem system-ui; color: #fff; background: rgba(255,255,255,.14); border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; min-width: 52px; } .kb:hover:not(:disabled) { background: rgba(255,255,255,.26); } .kb:disabled { opacity: .55; cursor: default; }
+  :is(#sgm, #sgo) table.ctl td { padding: 4px; text-align: start; font-weight: 400; } :is(#sgm, #sgo) table.ctl th { text-align: start; padding: 4px; }
+
+  /* Sala de «Jugar en familia» */
+  #sgm .famqr { text-align: center; } #sgm .qr { width: min(300px, 38vh); margin: 4px auto 14px; background: #fff; border-radius: 10px; padding: 6px; } #sgm .qr svg { display: block; width: 100%; height: auto; } #sgm .qr[hidden] { display: none; }
+  #sgm .famqr p { margin: 6px 0; } #sgm .famqr .url { color: #fff; font-weight: 700; } #sgm .famqr .code { color: var(--yel); font-size: 1.5em; letter-spacing: 3px; } #sgm .famqr .mb { margin-top: 8px; }
+  #sgm .famqr .tv { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--soft); } #sgm .famqr .tvcode { display: block; width: 7.5em; margin: 16px auto; padding: 10px; font: inherit; font-size: 1.8em; font-weight: 800; letter-spacing: 6px; text-align: center; text-transform: uppercase; color: #1d1628; background: #fff; border: 0; border-radius: 10px; }
+  :is(#sgm, #sgo) .famlist { display: grid; gap: 6px; } #sgo .feats div { flex-wrap: wrap; } #sgo .feats span { display: flex; gap: 14px; font-weight: 700; } #sgo .feats span i { font-style: normal; white-space: nowrap; } #sgo .feats p { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } #sgo .feats em { font-style: normal; font-size: .82em; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: var(--yel); color: #1d1628; } :is(#sgm, #sgo) .famlist div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: var(--soft); border-inline-start: 8px solid var(--pc); font-size: 1.1em; }
+  #sgm #sgm-fam .row { margin: 14px 0 6px; } #sgm #sgm-fam .row .mb { width: 100%; text-align: center; font-size: 1.4em; padding: 14px; } #sgm #sgm-fam p { margin: 6px 0; }
+
+  /* Ventanas sobre el juego: pausa, resultados, avisos */
+  #sgo { position: fixed; inset: 0; z-index: 52; display: grid; place-items: center; background: rgba(14,9,24,.62); font: 15px/1.5 system-ui, sans-serif; color: #fff; }
+  #sgo .box { background: rgba(22,17,32,.94); border-radius: 14px; padding: 24px 28px; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.45) transparent; }
+  #sgo .box.k-results { width: min(980px, calc(100vw - 32px)); } #sgo .box.k-pauseSub { width: min(680px, calc(100vw - 32px)); }
+  #sgo .sub { color: var(--muted); margin: 4px 0 14px; } #sgo .res { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 6px 32px; align-items: start; }
+  #sgo .big { font: 900 clamp(46px, 6vw, 72px)/1.05 var(--hf); font-style: var(--it); color: var(--yel); font-variant-numeric: tabular-nums; } #sgo .rec { display: inline-block; margin-inline-start: 10px; padding: 5px 14px; background: var(--yel); color: #1d1628; font: 900 15px/1.1 var(--hf); font-style: var(--it); vertical-align: middle; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  #sgo .res table { margin: 0 0 8px; } #sgo .res td { padding: 4px 0; vertical-align: top; } #sgo .res td:first-child { color: var(--muted); padding-inline-end: 16px; } #sgo .res td:last-child { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #sgo .news { margin-top: 10px; } #sgo .news div { padding: 8px 14px; background: var(--soft); border-inline-start: 5px solid var(--yel); margin-bottom: 6px; }
+  #sgo .sgo-set { max-height: calc(100vh - 210px); overflow-y: auto; padding: 0 8px 4px 4px; }
+  #sgo .row { display: flex; gap: 8px; margin-top: 14px; } #sgo .row.col { flex-direction: column; } #sgo .row .mb { flex: 1; text-align: center; padding: 13px 18px; } #sgo .row.col .mb { flex: none; text-align: start; }
+  /* Foco al navegar con mando o teclado (body.sg-kn): amarillo lleno (el recorte inclinado se comería un contorno) */
   #sgm :focus, #sgo :focus { outline: none; }
-  body.sg-kn #sgm .side :focus, body.sg-kn #sgo :focus { outline: 2px solid #d5d9df; outline-offset: 2px; }
-  body.sg-kn #sgm .nav button:focus, body.sg-kn #sgm .btn:focus, body.sg-kn #sgm .seg button:focus, body.sg-kn #sgm .card:focus, body.sg-kn #sgm .livgrid button:focus,
-  body.sg-kn #sgm .liv button:focus, body.sg-kn #sgm .go:focus, body.sg-kn #sgm select:focus, body.sg-kn #sgo button:focus, body.sg-kn .kb:focus { background-color: #2a2c31; border-color: #c9ced6; }
-  body.sg-kn #sgm .back:focus { color: #e9e9ea; outline-offset: 4px; border-radius: 4px; }`;
+  body.sg-kn :is(#sgm, #sgo) :is(.mb, .seg button, .kb):focus, body.sg-kn #sgm .af-head .tabs button:focus { background: var(--yel); color: #1d1628; } body.sg-kn #sgm .nav .mb:focus { transform: translateX(8px); }
+  body.sg-kn #sgm .pilotbt:focus span { color: #3a3148; } body.sg-kn #sgm .pilotbt:focus .bar { background: rgba(0,0,0,.25); } body.sg-kn #sgm .pilotbt:focus .bar i { background: #1d1628; }
+  body.sg-kn :is(#sgm .livgrid button, #sgm input, #sgo input):focus { outline: 3px solid var(--yel); outline-offset: 3px; }
+  @media (max-width: 860px) { #sgm .pilotbt { display: none; } #sgm .af-head { padding-top: 12px; } #sgm .af-head .tabs { margin: 0; width: 100%; } #sgm .af-head .tabs button { flex: 1; } }
+  /* Pantallas grandes (la tele): todo crece, para leerlo desde el sofá */
+  @media (min-width: 1500px) and (min-height: 800px) {
+    #sgm, #sgo { font-size: 18px; } #sgm .hm { width: 27vw; } #sgm .af-in { max-width: 1720px; }
+    #sgm .wordmark span { font-size: min(4.8vw, 9.4vh); } #sgm .wordmark b { font-size: min(5.2vw, 10.2vh); } #sgm .wordmark small { font-size: 17px; }
+    #sgm .nav .mb { font-size: min(1.35vw, 2.4vh); padding: min(1.35vh, .8vw) 1.8vw; } #sgm .nav .mb.main { font-size: min(1.75vw, 3.1vh); } #sgm .nav .mb small, #sgm .pilotbt span { font-size: 16px; } #sgm .pilotbt { width: 24vw; font-size: 22px; }
+    :is(#sgm, #sgo) .seg button { font-size: 18px; } #sgm .af-head .tabs button, .mb.sm { font-size: 20px; } .mb { font-size: 21px; } #sgm h3, #sgo h3 { font-size: 22px; } #sgm .cols { columns: 400px; }
+    #sgo .box { width: 640px; } #sgo .box.k-results { width: 1180px; } #sgo .box.k-pauseSub { width: 840px; }
+  }`;
   document.head.appendChild(css);
 
   const root = document.createElement("div"); root.id = "sgm";
-  root.innerHTML = `<canvas class="bg"></canvas><div class="vig"></div><div class="side" id="sgm-side"></div><div class="ver">${esc(o.version)}</div>`;
+  root.innerHTML = `<img class="bg" src="${new URL("./home.webp", import.meta.url).href}" alt=""><canvas class="bg"></canvas><div class="vig"></div><div class="side" id="sgm-side"></div><div class="ver">${esc(o.version)}</div>`;
   document.body.appendChild(root);
   const ov = document.createElement("div"); ov.id = "sgo"; ov.className = "sgm-hide"; document.body.appendChild(ov);
   const side = $("sgm-side");
 
-  // ══ Escena 3D de la portada (menuscene.js): atardecer, torre, reflectores y la nave dejando su estela ══
-  // Tiene su propio contexto WebGL: se crea al enseñar el menú, con los gráficos de ese momento, y se libera entera al
-  // empezar la partida (antes seguía viva todo el combate). sc3 recuerda la vista y la nave para la próxima.
+  // ══ Escena 3D de «Mi avión» (menuscene.js): la nave girando ante la torre al atardecer. Las demás pantallas usan la ilustración ══
+  // Tiene su propio contexto WebGL: se crea al entrar en «Mi avión», con los gráficos de ese momento, y se libera entera al
+  // empezar la partida (antes seguía viva todo el combate). sc3 recuerda la nave para la próxima.
   // (Dibujarla con el renderer del motor sería un solo contexto, pero el motor no está en marcha en los menús y
   // cambiaría su estado: tamaño, resolución automática, tono, niebla… Liberar y recrear es más seguro.)
-  let scene3 = null, sceneView = "home", scenePlane = null;
+  let scene3 = null, scenePlane = null;
   const sc3 = {
     start() {
       if (!scene3) {
         const cv = document.createElement("canvas"); cv.className = "bg"; root.querySelector("canvas.bg").replaceWith(cv);   // el lienzo de antes perdió su contexto
-        scene3 = createMenuScene(api, cv, { lite: settings.gfx === "perf" }); scene3.view(sceneView); if (scenePlane) scene3.plane(scenePlane);
+        scene3 = createMenuScene(api, cv, { lite: settings.gfx === "perf", city: o.city }); if (scenePlane) scene3.plane(scenePlane);
       }
       scene3.start();
     },
     stop() { if (scene3) scene3.stop(); },
     dispose() { if (scene3) { scene3.dispose(); scene3 = null; } },
-    view(m) { sceneView = m; if (scene3) scene3.view(m); },
     plane(id) { scenePlane = id; if (scene3) scene3.plane(id); },
   };
 
   // ══ Pantallas ══
-  const PLANES = o.PLANES;
+  const myRank = () => Math.max(0, RANKS.findIndex(r => r.id === stats.rank().id));
   function pilotCard() {
-    const T = stats.totals(), rk = rankFor(T.bestWave), nx = nextRank(T.bestWave);
-    const prog = nx ? Math.min(1, (T.bestWave - rk.wave) / (nx.wave - rk.wave)) : 1;
+    const T = stats.totals(), rk = rankFor(T), nx = nextRank(T), bt = T.bestTime || 0;
+    const prog = nx ? Math.max(0, Math.min(1, (bt / 60 - rk.min) / (nx.min - rk.min))) : 1;
     const icons = { cadet: "🪖", pilot: "✈️", lieutenant: "🎖️", captain: "⭐", ace: "🏅", guardian: "🛡️" };
-    return `<div class="pilot"><div class="badge">${icons[rk.id]}</div><div style="flex:1"><b>${esc(stats.user.name || t("pilotAnon"))} · ${t("rank_" + rk.id)}</b>
-      <span>${t("bestWave", { n: T.bestWave })}${nx ? " · " + t("nextRank", { r: t("rank_" + nx.id), n: nx.wave }) : ""}</span><div class="bar"><i style="width:${prog * 100}%"></i></div></div></div>`;
+    return `<button class="mb pilotbt" data-go="ranking"><i class="badge" style="font-style:normal">${icons[rk.id]}</i><div style="flex:1;min-width:0"><b>${esc(stats.user.name || t("pilotAnon"))} · ${t("rank_" + rk.id)}</b>
+      <span>${t("bestTime", { s: fmtTime(bt) })}${nx ? " · " + t("nextRank", { r: t("rank_" + nx.id), n: nx.min }) : ""}</span><div class="bar"><i style="width:${prog * 100}%"></i></div></div></button>`;
   }
+  // Una pantalla: cabecera fija (Volver, título y pestañas) y contenido que hace scroll
+  const page = (title, body, { tabs = "" } = {}) => `<header class="af-head"><button class="mb sm back" data-go="home">‹ ${t("back")}</button><h2>${title}</h2>${tabs}</header>
+    <div class="af-body"><div class="af-in">${body}</div></div>`;
+  const tabs = (...L) => `<nav class="seg tabs">${L.map(([id, k]) => `<button data-go="${id}" class="${id === screenNow ? "on" : ""}">${t(k)}</button>`).join("")}</nav>`;
+  const rankTabs = () => tabs(["ranking", "ranking"], ...(o.canFamily || stats.topTeams().length ? [["teams", "teams"]] : []), ["ach", "achievements"]);
+  // La librería del QR (MIT, Kazuhiko Arase), solo al abrir la sala
+  let qrP = null;
+  const qrLib = () => qrP || (qrP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = new URL("./vendor/qrcode.js", import.meta.url).href; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+  let screenNow = "home";
+  const pn = (title, body) => `<section class="pn">${title ? `<h3>${title}</h3>` : ""}${body}</section>`;
   const screens = {
     home() {
-      sc3.view("home"); sc3.plane(PLANES[st.plane].id);
-      side.innerHTML = `<div class="brand2">${logoSvg(76)}<h1 class="wordmark" aria-label="${esc(o.title)}"><span class="w-main">Arcade</span><span class="w-main">Flow</span><span class="w-sub">Sky Defender</span></h1></div><div class="tagline">${t("tag")}</div>${pilotCard()}
-        <div class="nav">${canQuick() ? `<button class="main quick" data-go="quick">${t("quickPlay")}<small>${esc(placeName())} · ${esc(t("m_" + (st.mode || "short")))} · ${st.mode === "daily" ? "" : esc(t("d_" + st.diff)) + " · "}${esc(t((PLANES[st.plane] || PLANES[0]).key))}</small></button>` : ""}<button class="${canQuick() ? "" : "main"}" data-go="play">${canQuick() ? t("prepare") : t("play")}</button><button data-go="hangar">${t("hangar")}</button><button data-go="training">${t("training")}</button>
-        <button data-go="ranking">${t("ranking")}</button><button data-go="ach">${t("achievements")}</button>
-        <button data-go="controls">${t("controls")}</button><button data-go="settings">${t("settings")}</button></div>`;
+      if ((LIVERIES.find(L => L.id === st.livery) || LIVERIES[0]).rank > myRank()) o.setLivery("std");   // otro perfil, con menos rango
+      const B1 = (go, k) => `<button class="mb" data-go="${go}">${t(k)}</button>`, best = stats.best();
+      side.innerHTML = `<div class="hm"><h1 class="wordmark" aria-label="${esc(o.title)}"><small>Arcade Flow</small><span>Sky</span><b>Defender</b></h1><div class="tagline">${t("tag")}</div>
+        ${o.family.tele ? `<nav class="nav"><button class="mb main" data-go="family">${t("family")}<small>${t("famSub")}</small></button>${B1("teams", "teamRank")}${B1("settings", "settings")}</nav></div>` : `<nav class="nav">${o.canFamily ? `<button class="mb main" data-go="family">${t("family")}<small>${t("famSub")}</small></button>` : ""}<button class="mb${o.canFamily ? "" : " main"}" id="sgm-play">${t("play")}${best ? `<small>${t("yourBest", { s: fmtTime(best.time) })}</small>` : ""}</button>
+        <button class="mb" id="sgm-train">${t("training")}</button>${B1("ranking", "rankAch")}${B1("hangar", "myPlane")}${B1("settings", "settings")}
+        <button class="mb" id="sgm-exit"></button></nav></div>${pilotCard()}`}`;
+      if (o.family.tele) return;   // en la tele, solo la partida de la familia
+      fsLabel();
+      $("sgm-play").onclick = () => { if (firstTime()) offerTraining(); else play(); };
+      $("sgm-train").onclick = train;
+      $("sgm-exit").onclick = () => o.full.set(!o.full.on);
     },
-    play() {
-      const md = st.mode || "survival", daily = md === "daily", dp = daySeed() % PLANES.length, city = !arenaOK || (!daily && st.place === "city");
-      sc3.view("hangar"); sc3.plane(PLANES[daily ? dp : st.plane].id);
-      const dTop = daily ? stats.top(null, false, "daily") : [], dMine = daily ? stats.best(null, "daily") : null;
-      const rkI = Math.max(0, RANKS.findIndex(r => r.id === stats.rank().id));
-      let liv = st.livery || "std"; if ((LIVERIES.find(L => L.id === liv) || LIVERIES[0]).rank > rkI) { liv = "std"; o.setLivery(liv); }
-      side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("prepare")}</h2>
-        <h3>${t("mode")}</h3><div class="seg" id="sgm-mode" style="flex-wrap:wrap">${["short", "blitz", "survival", "daily"].map(m => `<button style="flex:1 1 40%" data-m="${m}" class="${md === m ? "on" : ""}">${t("m_" + m)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("mh_" + md)}</div>
-        ${daily ? `<div class="muted" style="margin-top:6px">${dTop.length ? t("dailyLeader", { n: esc(dTop[0].name || t("pilotAnon")), s: dTop[0].score.toLocaleString(api.LOCALE) }) : t("dailyNone")}${dMine ? " · " + t("dailyMine", { s: dMine.score.toLocaleString(api.LOCALE) }) : ""}</div>` : ""}
-        ${!arenaOK ? `<h3>${t("placeH")}</h3><div class="warn" style="font-size:.85rem">${t("arenaOld")}</div>` : daily ? `<h3>${t("placeH")}</h3><div class="muted">${t("dailyArena")}</div>` : `<h3>${t("placeH")}</h3><div class="seg" id="sgm-place">${["arena", "city"].map(x => `<button data-p="${x}" class="${st.place === x ? "on" : ""}">${t("pl_" + x)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("plh_" + st.place)}</div>`}
-        ${!daily && !city ? `<h3>${t("palH")}</h3><div class="seg" id="sgm-pal" style="flex-wrap:wrap">${["auto", "sunset", "midnight", "vapor"].map(x => `<button style="flex:1 1 40%" data-v="${x}" class="${(st.palette || "auto") === x ? "on" : ""}">${t("pal_" + x)}</button>`).join("")}</div>` : ""}
-        ${city ? `<h3>${t("map")}</h3><select id="sgm-map"></select>` : ""}
-        ${!city || daily ? "" : `<h3>${t("defH")}</h3><div class="seg" id="sgm-def">${["tower", "monument"].map(x => `<button data-t="${x}" class="${(st.target || "tower") === x ? "on" : ""}">${t("def_" + x)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("defh_" + (st.target || "tower"))}</div>`}
-        ${!city ? "" : st.target === "monument" && !daily ? `<h3>${t("lmPick")}</h3><select id="sgm-lm"><option>${t("lmLoading")}</option></select><div class="warn sgm-hide" id="sgm-lmnone" style="font-size:.85rem">${t("lmNone")}</div><div class="pt" id="sgm-pt"></div>` : `<h3>${t("point")}</h3>${pointHtml()}`}
-        ${daily ? "" : `<h3>${t("wxH")}</h3><div class="seg" id="sgm-wx" style="flex-wrap:wrap">${["auto", "clear", "storm", "night"].map(x => `<button style="flex:1 1 40%" data-x="${x}" class="${(st.weather || "auto") === x ? "on" : ""}">${t("wxm_" + x)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("wxh_" + (st.weather || "auto"))}</div>`}
-        <h3>${t("plane")}</h3>${daily ? `<div class="muted">${t("dailyPlane", { p: t(PLANES[dp].key) })}</div>` : `<div id="sgm-planes">${PLANES.map((p, i) => planeCard(p, i)).join("")}</div>`}
-        <h3>${t("livery")}</h3><div class="liv" id="sgm-liv">${LIVERIES.map(L => { const lock = L.rank > rkI;
-          return `<button data-l="${L.id}" class="${L.id === liv ? "on" : ""}" ${lock ? "disabled" : ""} title="${esc(lock ? t("livLock", { r: t("rank_" + RANKS[L.rank].id) }) : t("liv_" + L.id))}"><i style="background:linear-gradient(135deg, ${L.base} 0 58%, ${L.stripe} 58% 72%, ${L.belly} 72%)"></i>${lock ? "<small>🔒</small>" : ""}</button>`; }).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("liv_" + liv)} · ${t("livHint")}</div>
-        ${daily ? "" : `<h3>${t("wingH")}</h3><div class="seg" id="sgm-wing"><button data-w="0" class="${st.wing ? "" : "on"}">${t("wingOff")}</button><button data-w="1" class="${st.wing ? "on" : ""}">${t("wingOn")}</button></div>
-        <div class="muted" style="margin-top:6px">${t("wingHint")}</div>`}
-        ${daily ? "" : `<h3>${t("diff")}</h3><div class="seg" id="sgm-diff">${["easy", "normal", "hard"].map(d => `<button data-d="${d}" class="${st.diff === d ? "on" : ""}">${t("d_" + d)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("dh_" + st.diff)}</div>`}
-        <div class="warn sgm-hide" id="sgm-nomap">${t("noMap")}</div>
-        <button class="go" id="sgm-go">${t("go")}</button>`;
-      if (city) fillMaps();
-      if ($("sgm-pal")) $("sgm-pal").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { st.palette = b.dataset.v; o.save(); show("play"); } };
-      if ($("sgm-place")) $("sgm-place").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { st.place = b.dataset.p; o.save(); show("play"); } };
-      if ($("sgm-def")) $("sgm-def").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { st.target = b.dataset.t; if (st.target === "tower" && st.lm) { st.point = st.towerPoint || st.point; } o.save(); show("play"); } };
-      if ($("sgm-wx")) $("sgm-wx").onclick = e => { const b = e.target.closest("[data-x]"); if (b) { st.weather = b.dataset.x; o.save(); show("play"); } };
-      $("sgm-mode").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { st.mode = b.dataset.m; o.save(); show("play"); } };
-      $("sgm-liv").onclick = e => { const b = e.target.closest("[data-l]"); if (b && !b.disabled) { o.setLivery(b.dataset.l); show("play"); } };
-      if ($("sgm-wing")) $("sgm-wing").onclick = e => { const b = e.target.closest("[data-w]"); if (b) { st.wing = b.dataset.w === "1"; o.save(); show("play"); } };
-      if (!daily) {
-        $("sgm-planes").onclick = e => { const c = e.target.closest("[data-i]"); if (c) { st.plane = +c.dataset.i; o.save(); show("play"); } };
-        $("sgm-diff").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { st.diff = b.dataset.d; o.save(); show("play"); } };
-      }
-      if (city) { if (st.target === "monument" && !daily) fillMonuments(); else wirePoint(); }
-      $("sgm-go").onclick = () => { if (!$("sgm-go").disabled) { hide(); o.onPlay(); } };
-    },
-    // Hangar: la nave girando, su ficha, las fichas de sus dos armas y las libreas (las bloqueadas, en vista previa)
+    // Mi avión: la nave girando, sus libreas (las bloqueadas, en vista previa), su ficha y las de sus dos armas
     hangar() {
-      const pi = screens._hp ?? st.plane, p = PLANES[pi], P = api.AIRCRAFT.find(a => a.id === p.id) || {}, Wp = WEAPONS[p.id], I = PLANE_INFO[p.id];
-      const rkI = Math.max(0, RANKS.findIndex(r => r.id === stats.rank().id)), prev = screens._lp || null;
+      const P = api.AIRCRAFT.find(a => a.id === o.plane) || {}, Wp = WEAPONS[o.plane], I = PLANE_INFO, rkI = myRank(), prev = screens._lp || null;
       o.previewLivery(prev);
-      sc3.view("hangar"); sc3.plane(p.id);
+      sc3.plane(o.plane);
       const n = (v, d = 0) => v.toLocaleString(api.LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
       const row = (k, v) => `<tr><td>${t(k)}</td><td>${v}</td></tr>`;
       const G = Wp.gun, Sx = Wp.sec;
       const gunRows = row("w_rate", `${n(G.rate * G.muzzles.length)}/s`) + row("w_dmg", n(G.dmg, 1)) + row("w_burst", `${n(1 / G.heat / G.rate, 1)} s`) + row("w_range", `${n(G.speed * 1.8 / 1000, 1)} km`);
-      const secRows = Sx.kind === "rockets"
-        ? row("w_salvo", `×${Sx.salvo}`) + row("w_ammo", Sx.ammo) + row("w_dmg", `${Sx.dmg} · ${t("w_area", { m: Sx.splash })}`) + row("w_reload", `${n(Sx.reload, 1)} s`)
-        : row("w_lock", `×${Sx.maxLock}`) + row("w_range", `${n(Sx.range / 1000, 1)} km`) + row("w_dmg", Sx.dmg) + row("w_reload", `${n(Sx.reload, 1)} s`);
-      side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("hangar")}</h2>
-        <div class="seg" id="sgm-hp">${PLANES.map((x, i) => `<button data-i="${i}" class="${i === pi ? "on" : ""}">${t(x.key)}</button>`).join("")}</div>
-        <h3>${t("hSpecs")}</h3><table class="specs">${row("sp_vmax", `${n(P.vmax * 3.6)} km/h`)}${row("sp_vmin", `${n(P.vstall * 3.6)} km/h`)}${row("sp_size", `${n(P.len, 1)} × ${n(P.span, 1)} m`)}
-          ${row("sAgility", `${Math.round(I.agility * 100)} %`)}${row("sArmor", `${Math.round(I.armor * 100)} %`)}</table>
-        <h3>${t("hWeapons")}</h3>
-        <div class="wsheet"><b>${t(G.name)}</b><p>${t("wd_" + G.name)}</p><table>${gunRows}</table></div>
-        <div class="wsheet"><b>${t(Sx.name)}</b><p>${t("wd_" + Sx.name)}</p><table>${secRows}</table></div>
-        <h3>${t("livery")}</h3><div class="livgrid" id="sgm-hl">${LIVERIES.map(L => { const lock = L.rank > rkI, on = (prev || st.livery || "std") === L.id;
+      const secRows = row("w_salvo", `×${Sx.salvo}`) + row("w_ammo", Sx.ammo) + row("w_dmg", `${Sx.dmg} · ${t("w_area", { m: Sx.splash })}`) + row("w_reload", `${n(Sx.reload, 1)} s`);
+      side.innerHTML = page(t("myPlane"), `<div class="cols">${pn(t("livery"), `<div class="livgrid" id="sgm-hl">${LIVERIES.map(L => { const lock = L.rank > rkI, on = (prev || st.livery || "std") === L.id;
           return `<button data-l="${L.id}" class="${on ? (prev ? "prev" : "on") : ""}"><i style="background:linear-gradient(135deg, ${L.base} 0 58%, ${L.stripe} 58% 72%, ${L.belly} 72%)"></i>${t("liv_" + L.id)}
             <small>${lock ? "🔒 " + t("rank_" + RANKS[L.rank].id) : L.id === (st.livery || "std") ? t("livChosen") : t("livUse")}</small></button>`; }).join("")}</div>
-        <div class="muted" style="margin-top:6px">${prev ? t("livPreview", { l: t("liv_" + prev), r: t("rank_" + RANKS[LIVERIES.find(L => L.id === prev).rank].id) }) : t("livHangarHint")}</div>`;
-      $("sgm-hp").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { screens._hp = +b.dataset.i; show("hangar"); } };
+        <div class="muted" style="margin-top:8px">${prev ? t("livPreview", { l: t("liv_" + prev), r: t("rank_" + RANKS[LIVERIES.find(L => L.id === prev).rank].id) }) : t("livHangarHint")}</div>`)}${pn(t("hSpecs"), `<table class="specs">${row("sp_vmax", `${n(P.vmax * 3.6)} km/h`)}${row("sp_vmin", `${n(P.vstall * 3.6)} km/h`)}${row("sp_size", `${n(P.len, 1)} × ${n(P.span, 1)} m`)}
+          ${row("sAgility", `${Math.round(I.agility * 100)} %`)}${row("sArmor", `${Math.round(I.armor * 100)} %`)}</table>`)}${pn(t("hWeapons"), `<div class="wsheet"><b>${t(G.name)}</b><p>${t("wd_" + G.name)}</p><table>${gunRows}</table></div>
+        <div class="wsheet"><b>${t(Sx.name)}</b><p>${t("wd_" + Sx.name)}</p><table>${secRows}</table></div>`)}</div>`);
       $("sgm-hl").onclick = e => {
         const b = e.target.closest("[data-l]"); if (!b) return;
         const L = LIVERIES.find(x => x.id === b.dataset.l);
@@ -243,118 +215,85 @@ export function createMenu(api, o) {
         show("hangar");
       };
     },
-    training() {
-      sc3.view("home");
-      side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("training")}</h2>
-        <p class="muted">${t("trainingDesc")}</p>${arenaOK ? `<h3>${t("placeH")}</h3><div class="muted">${t("trainArena")}</div>`
-          : `<h3>${t("map")}</h3><select id="sgm-map"></select><h3>${t("point")}</h3>${pointHtml()}<div class="warn sgm-hide" id="sgm-nomap">${t("noMap")}</div>`}
-        <button class="go" id="sgm-go">${t("startTraining")}</button>`;
-      if (!arenaOK) { fillMaps(); wirePoint(); }
-      $("sgm-go").onclick = () => { if (!$("sgm-go").disabled) { hide(); o.onTraining(); } };
+    // «Jugar en familia»: la sala. El QR y la dirección para entrar con el móvil, quién está ya y el botón de empezar
+    family() {
+      const fam = o.family; stats.latest();
+      side.innerHTML = page(t("family"), `<div class="two" id="sgm-fam"><section class="pn famqr"><div id="sgf-qr" class="qr"></div><div id="sgf-how"></div></section>
+        <section class="pn"><h3 id="sgf-n"></h3><div id="sgf-list" class="famlist"></div><div class="row"><button class="mb pri" id="sgf-go">${t("famStart")}</button></div><p class="muted" id="sgf-note"></p><p class="muted">${t("famHow")}</p></section></div>`);
+      let shown = "";
+      const draw = () => {
+        if (screenNow !== "family" || !$("sgf-go")) return;
+        const i = fam.info, on = fam.players.filter(p => p.on), url = i && i.urls && i.urls[0];
+        const key = fam.error || url || "…", tv = i && i.tele && i.tele[0];
+        if (key !== shown) {
+          shown = key; const q = $("sgf-qr"); q.innerHTML = ""; q.hidden = !url;
+          if (url) qrLib().then(() => { try { const c = window.qrcode(0, "M"); c.addData(url); c.make(); q.innerHTML = c.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch { q.hidden = true; } });
+          const askCode = fam.error === "code" || fam.error === "badcode";   // en la tele: el código que se ve en el ordenador
+          $("sgf-how").innerHTML = askCode ? `<form id="sgf-tv"><b>📺 ${t("teleCode")}</b><input id="sgf-code" class="tvcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("teleCode")}">${fam.error === "badcode" ? `<p class="warn">${t("teleBad")}</p>` : ""}<button class="mb sm">${t("teleGo")}</button></form>` : url ? `<b>${t("famScan")}</b><p class="muted">${t("famOr", { u: `<bdi class="url">${esc(url.replace(/^http:\/\//, "").replace(/\/\?c=.*$/, ""))}</bdi>`, c: `<b class="code">${esc(i.code)}</b>` })}</p><p class="muted">${t("famWifi")}</p>${tv ? `<p class="tv">📺 ${t("teleL")} <bdi class="url">${esc(tv.replace(/^http:\/\//, ""))}</bdi></p>` : ""}`
+            : fam.error ? `<p class="warn">${t(fam.error === "taken" ? "famTaken" : "famErr")}</p><button class="mb sm" id="sgf-retry">${t(fam.error === "taken" ? "famBring" : "famRetry")}</button>` : i ? `<p class="warn">${t("famNoNet")}</p>` : `<p class="muted">…</p>`;
+          if (askCode) { $("sgf-code").focus(); $("sgf-tv").onsubmit = e => { e.preventDefault(); const c = $("sgf-code").value; try { document.documentElement.requestFullscreen().catch(() => { }); } catch { } shown = ""; fam.error = ""; fam.enter(c); }; }
+          if ($("sgf-retry")) $("sgf-retry").onclick = () => { shown = ""; fam.error = ""; fam.open(); draw(); };
+        }
+        $("sgf-n").textContent = t("famPilots", { n: on.length, m: fam.max });
+        $("sgf-list").innerHTML = on.length ? on.map(p => `<div style="--pc:${/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#888"}"><b>${esc(p.name)}</b><button class="kb" data-k="${esc(p.id)}" title="${t("famKick")}" aria-label="${t("famKick")}">✕</button></div>`).join("") : `<p class="muted">${t("famWait")}</p>`;
+        $("sgf-go").disabled = !on.length; $("sgf-note").textContent = on.length === 1 ? t("famOne") : "";
+      };
+      fam.onChange = draw; $("sgf-list").onclick = e => { const b = e.target.closest("[data-k]"); if (b) fam.kick(b.dataset.k); };
+      $("sgf-go").onclick = () => { if (fam.start()) { hide(); o.onFamily(); } };
+      if (fam.error === "taken") draw(); else { fam.error = ""; fam.open(); draw(); }   // si la tiene otra pantalla, no se le quita sin pedirlo
+    },
+    // Récords de partidas multijugador
+    teams() {
+      stats.latest().then(more => { if (more && screenNow === "teams") show("teams"); });   // las jugadas en la tele con esto abierto
+      const rows = stats.topTeams(), date = r => new Date(r.date).toLocaleDateString(api.LOCALE);
+      side.innerHTML = page(t("teamRank"), `<div class="two" style="grid-template-columns:minmax(0,1000px)">${pn("", rows.length ? `<table class="rk"><tr><th>#</th><th>${t("teamCol")}</th><th class="num">${t("teamN")}</th><th class="num">${t("overTime")}</th><th class="num">${t("overKills")}</th></tr>
+        ${rows.map((r, i) => `<tr class="m${i + 1}" title="${date(r)}"><td>${i + 1}</td><td>${r.team.map(p => esc(p.name)).join(" · ")}</td><td class="num">${r.n}</td><td class="num tm">${fmtTime(r.time)}</td><td class="num">${r.kills}</td></tr>`).join("")}</table>
+        <div class="muted" style="margin-top:8px">${t("teamRules")}</div>` : `<div class="muted">${t("noRuns")}</div>`)}</div>`, { tabs: rankTabs() });
     },
     ranking() {
-      sc3.view("home");
-      const d = screens._rd || st.diff, mine = !!screens._rm, rmo = screens._rmo || st.mode || "survival";
-      const rows = stats.top(d, mine, rmo), me = stats.user.id;
-      const pn = id => t((PLANES.find(p => p.id === id) || {}).key || "");
-      side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("ranking")}</h2>
-        <div class="seg" id="sgm-rmo" style="flex-wrap:wrap">${["short", "blitz", "survival", "daily"].map(x => `<button style="flex:1 1 40%" data-m="${x}" class="${x === rmo ? "on" : ""}">${t("m_" + x)}</button>`).join("")}</div>
-        ${rmo === "daily" ? `<div class="muted" style="margin-top:6px">${t("dailyToday", { d: new Date().toLocaleDateString(api.LOCALE) })}</div><div id="sgm-rd"></div>`
-          : `<div class="seg" id="sgm-rd" style="margin-top:6px">${["easy", "normal", "hard"].map(x => `<button data-d="${x}" class="${x === d ? "on" : ""}">${t("d_" + x)}</button>`).join("")}</div>`}
-        <div class="seg" id="sgm-rm" style="margin-top:6px"><button data-m="0" class="${mine ? "" : "on"}">${t("rankAll")}</button><button data-m="1" class="${mine ? "on" : ""}">${t("rankMine")}</button></div>
-        <table style="margin-top:12px"><tr><th>#</th><th>${t("pilotCol")}</th><th class="num">${t("waveCol")}</th><th class="num">${t("scoreCol")}</th></tr>
-        ${rows.map((r, i) => `<tr class="${r.uid === me ? "me" : ""}" title="${esc(pn(r.plane))} · ${new Date(r.date).toLocaleDateString(api.LOCALE)}"><td>${i + 1}</td><td>${esc(r.name || t("pilotAnon"))}${r.wing ? ` <span title="${esc(t("wingOn"))}">🤝</span>` : ""}${r.lm ? ` <span title="${esc(r.lm)}">🏛️</span>` : ""}</td><td class="num">${r.wave}</td><td class="num">${r.score.toLocaleString(api.LOCALE)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">${t("noRuns")}</td></tr>`}</table>
-        ${stats.hasOldRuns() ? `<div class="muted" style="margin-top:6px;font-size:.8rem">${t("rankRules")}</div>` : ""}
-        <h3>${t("history")}</h3><table>${stats.history(10).map(r => `<tr><td class="muted">${new Date(r.date).toLocaleDateString(api.LOCALE)}</td><td>${t("m_" + (r.mode || "survival"))} · ${t("d_" + r.diff)}${r.won ? " 🏁" : ""}</td><td class="num">${t("waveN", { n: r.wave })}</td><td class="num">${r.score.toLocaleString(api.LOCALE)}</td></tr>`).join("") || `<tr><td class="muted">${t("noRuns")}</td></tr>`}</table>`;
-      $("sgm-rd").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { screens._rd = b.dataset.d; show("ranking"); } };
-      $("sgm-rmo").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { screens._rmo = b.dataset.m; show("ranking"); } };
+      const mine = !!screens._rm, rows = stats.top(mine), me = stats.user.id, date = r => new Date(r.date).toLocaleDateString(api.LOCALE);
+      const top = `<div class="seg" id="sgm-rm" style="margin-bottom:8px"><button data-m="0" class="${mine ? "" : "on"}">${t("rankAll")}</button><button data-m="1" class="${mine ? "on" : ""}">${t("rankMine")}</button></div>
+        ${rows.length ? `<table class="rk"><tr><th>#</th><th>${t("pilotCol")}</th><th class="num">${t("overTime")}</th><th class="num">${t("overKills")}</th></tr>
+        ${rows.map((r, i) => `<tr class="m${i + 1}${r.uid === me ? " me" : ""}" title="${date(r)}"><td>${i + 1}</td><td>${esc(r.name || t("pilotAnon"))}</td><td class="num tm">${fmtTime(r.time)}</td><td class="num">${r.kills}</td></tr>`).join("")}</table>` : `<div class="muted">${t("noRuns")}</div>`}
+        ${stats.hasOldRuns() ? `<div class="muted" style="margin-top:8px;font-size:.86rem">${t("rankRules")}</div>` : ""}`;
+      const hist = stats.history(10).map(r => `<tr><td class="muted">${date(r)}</td><td class="num">${t("overKills")}: ${r.kills}</td><td class="num"><b>${fmtTime(r.time)}</b></td></tr>`).join("");
+      side.innerHTML = page(t("ranking"), `<div class="two">${pn("", top)}${pn(t("history"), hist ? `<table>${hist}</table>` : `<div class="muted">${t("noRuns")}</div>`)}</div>`, { tabs: rankTabs() });
       $("sgm-rm").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { screens._rm = b.dataset.m === "1"; show("ranking"); } };
     },
     ach() {
-      sc3.view("home");
-      const A = stats.achievements(), n = ACHIEVEMENTS.filter(a => A[a.id]).length;
-      side.innerHTML = `<button class="back" data-go="home">← ${t("back")}</button><h2>${t("achievements")} <span class="muted">${n}/${ACHIEVEMENTS.length}</span></h2>
-        <div class="ach">${ACHIEVEMENTS.map(a => `<div class="${A[a.id] ? "" : "off"}"><i>${A[a.id] ? a.icon : "🔒"}</i><span><b>${t("a_" + a.id)}</b><small>${t("ad_" + a.id)}${A[a.id] ? " · " + new Date(A[a.id]).toLocaleDateString(api.LOCALE) : ""}</small></span></div>`).join("")}</div>
-        <h3>${t("ranks")}</h3><table>${RANKS.map(r => `<tr><td>${t("rank_" + r.id)}</td><td class="num muted">${t("fromWave", { n: r.wave })}</td></tr>`).join("")}</table>`;
+      const A = stats.achievements(), L = ACHIEVEMENTS.filter(a => !a.old || A[a.id]), n = L.filter(a => A[a.id]).length;
+      side.innerHTML = page(`${t("achievements")} ${n}/${L.length}`, `<div class="ach">${L.map(a => `<div class="${A[a.id] ? "" : "off"}"><i>${A[a.id] ? a.icon : "🔒"}</i><span><b>${t("a_" + a.id)}</b><small>${t("ad_" + a.id)}${A[a.id] ? " · " + new Date(A[a.id]).toLocaleDateString(api.LOCALE) : ""}</small></span></div>`).join("")}</div>
+        <div class="two">${pn(t("ranks"), `<table>${RANKS.map(r => `<tr><td>${t("rank_" + r.id)}</td><td class="num muted">${r.min ? t("fromMin", { n: r.min }) : ""}</td></tr>`).join("")}</table>`)}</div>`, { tabs: rankTabs() });
     },
-    controls() { sc3.view("home"); side.innerHTML = `<button class="back" data-go="${screens._back || "home"}">← ${t("back")}</button><div id="sgm-ctl"></div>`; controlsEditor($("sgm-ctl")); },
-    settings() {
-      sc3.view("home");
-      side.innerHTML = `<button class="back" data-go="${screens._back || "home"}">← ${t("back")}</button><h2>${t("settings")}</h2><div id="sgm-setbox"></div>`;
-      settingsPanel($("sgm-setbox"));
-    },
+    settings() { side.innerHTML = page(t("settings"), `<div id="sgm-setbox"></div>`, { tabs: tabs(["settings", "settings"], ["controls", "controls"]) }); settingsPanel($("sgm-setbox")); },
+    controls() { side.innerHTML = page(t("controls"), `<div class="two" style="max-width:820px">${pn("", `<div id="sgm-ctl"></div>`)}</div>`, { tabs: tabs(["settings", "settings"], ["controls", "controls"]) }); controlsEditor($("sgm-ctl")); },
   };
   // ══ Ajustes: el mismo panel en el menú y en la pausa (se redibuja en su sitio al cambiar algo) ══
   function settingsPanel(box) {
-    box.innerHTML = `<div class="sgset">        <h3>${t("setAssist")}</h3><div class="seg" id="sgm-as">${["low", "mid", "high"].map(x => `<button data-v="${x}" class="${settings.assist === x ? "on" : ""}">${t("lv_" + x)}</button>`).join("")}</div>
-        <div class="muted" style="margin-top:6px">${t("setAssistH")}</div>
-        <h3>${t("setInvert")}</h3><div class="seg" id="sgm-inv"><button data-v="0" class="${settings.invert ? "" : "on"}">${t("invNo")}</button><button data-v="1" class="${settings.invert ? "on" : ""}">${t("invYes")}</button></div>
+    const inMenu = root.contains(box), cut = inMenu ? `</section><section class="pn">` : "";
+    box.innerHTML = `<div class="sgset${inMenu ? " cols" : ""}">${inMenu ? `<section class="pn">` : ""}<h3>${t("setInvert")}</h3><div class="seg" id="sgm-inv"><button data-v="0" class="${settings.invert ? "" : "on"}">${t("invNo")}</button><button data-v="1" class="${settings.invert ? "on" : ""}">${t("invYes")}</button></div>
         <h3>${t("setSens")}</h3><input type="range" id="sgm-sens" min="0.4" max="2" step="0.1" value="${settings.sens}"><div class="muted" id="sgm-sensv">×${settings.sens}</div>
-        <h3>${t("volMusic")}</h3><input type="range" id="sgm-vm" min="0" max="1" step="0.05" value="${o.sound ? o.sound.volume.music : 0.85}">
-        <div id="sgm-um" hidden><h3 id="sgm-um-lbl"></h3><div class="seg" id="sgm-um-seg"></div><div class="muted" id="sgm-um-cur" style="margin-top:6px" hidden></div></div>
+        ${cut}<h3>${t("volMusic")}</h3><input type="range" id="sgm-vm" min="0" max="1" step="0.05" value="${o.sound ? o.sound.volume.music : 0.85}">
         <h3>${t("volSfx")}</h3><input type="range" id="sgm-vs" min="0" max="1" step="0.05" value="${o.sound ? o.sound.volume.sfx : 0.15}">
-        <h3>${t("setGfx")}</h3><div class="seg" id="sgm-gfx">${["perf", "bal", "quality"].map(x => `<button data-v="${x}" class="${settings.gfx === x ? "on" : ""}">${t("gfx_" + x)}</button>`).join("")}</div>
+        ${cut}<h3>${t("setGfx")}</h3><div class="seg" id="sgm-gfx">${["perf", "bal", "quality"].map(x => `<button data-v="${x}" class="${settings.gfx === x ? "on" : ""}">${t("gfx_" + x)}</button>`).join("")}</div>
         <div class="muted" style="margin-top:6px">${t("gfxh_" + settings.gfx)}</div>
         <h3>${t("setFps")}</h3><div class="seg" id="sgm-fps"><button data-v="0" class="${settings.fps ? "" : "on"}">${t("fpsHide")}</button><button data-v="1" class="${settings.fps ? "on" : ""}">${t("fpsShow")}</button></div>
-        <h3>${t("setHud")}</h3><div class="seg" id="sgm-hud">${["s", "m", "l"].map(x => `<button data-v="${x}" class="${settings.hud === x ? "on" : ""}">${t("hud" + x.toUpperCase())}</button>`).join("")}</div>
-        <h3>${t("setCalm")}</h3><div class="seg" id="sgm-calm"><button data-v="0" class="${settings.calm ? "" : "on"}">${t("calmNo")}</button><button data-v="1" class="${settings.calm ? "on" : ""}">${t("calmYes")}</button></div>
-        <div class="muted" style="margin-top:6px">${t("calmH")}</div>
-        <h3>${t("setCam")}</h3><div class="seg" id="sgm-cam"><button data-v="chase" class="${settings.cam === "chase" ? "on" : ""}">${t("camNear")}</button><button data-v="far" class="${settings.cam === "far" ? "on" : ""}">${t("camFar")}</button></div></div>`;
+        ${cut}<h3>${t("setHud")}</h3><div class="seg" id="sgm-hud">${["s", "m", "l"].map(x => `<button data-v="${x}" class="${settings.hud === x ? "on" : ""}">${t("hud" + x.toUpperCase())}</button>`).join("")}</div>
+        <h3>${t("setCam")}</h3><div class="seg" id="sgm-cam"><button data-v="chase" class="${settings.cam === "chase" ? "on" : ""}">${t("camNear")}</button><button data-v="far" class="${settings.cam === "far" ? "on" : ""}">${t("camFar")}</button></div>${inMenu ? "</section>" : ""}</div>`;
     const q = id => box.querySelector("#" + id);
     const seg = (id, key, conv = v => v) => { q(id).onclick = e => { const b = e.target.closest("[data-v]"); if (b) { settings[key] = conv(b.dataset.v); saveSettings(); settingsPanel(box); } }; };
-    seg("sgm-as", "assist"); seg("sgm-inv", "invert", v => v === "1"); seg("sgm-cam", "cam"); seg("sgm-hud", "hud"); seg("sgm-gfx", "gfx"); seg("sgm-fps", "fps", v => v === "1"); seg("sgm-calm", "calm", v => v === "1");
+    seg("sgm-inv", "invert", v => v === "1"); seg("sgm-cam", "cam"); seg("sgm-hud", "hud"); seg("sgm-gfx", "gfx"); seg("sgm-fps", "fps", v => v === "1");
     if (o.sound) { q("sgm-vm").oninput = e => o.sound.setVolume("music", +e.target.value); q("sgm-vs").oninput = e => { o.sound.setVolume("sfx", +e.target.value); o.sound.play("hit"); }; }
     q("sgm-sens").oninput = e => { settings.sens = +e.target.value; q("sgm-sensv").textContent = "×" + settings.sens; saveSettings(); };
-    // Tu música (Offlined 4): «Original · Mi música…»
-    const um = o.sound && o.sound.userMusic && o.sound.userMusic();
-    if (um) { q("sgm-um").hidden = false; q("sgm-um-lbl").textContent = um.mod.gmText("label"); um.mod.bindMusicChooser(q("sgm-um-seg"), q("sgm-um-cur"), um); }
-  }
-  function planeCard(p, i) {
-    const I = PLANE_INFO[p.id], bar = v => `<div class="bar"><i style="width:${v * 100}%"></i></div>`;
-    return `<div class="card ${st.plane === i ? "on" : ""}" data-i="${i}" tabindex="0" role="button"><b>${t(p.key)}</b>
-      <div class="stat"><span>${t("sSpeed")}</span>${bar(I.speed)}</div><div class="stat"><span>${t("sAgility")}</span>${bar(I.agility)}</div>
-      <div class="stat"><span>${t("sArmor")}</span>${bar(I.armor)}</div><div class="muted" style="margin-top:4px">${t(I.w1)} · ${t(I.w2)}</div></div>`;
-  }
-
-  // ── Punto: elegir en el mapa, al azar o uno reciente; aviso si está en plena ciudad ──
-  function pointHtml() {
-    const rec = (st.recent || []).slice(0, 5);
-    return `<div class="seg"><button id="sgm-pick">${t("pick")}</button><button id="sgm-rand">${t("randomSpot")}</button></div>
-      <div class="pt" id="sgm-pt"></div><div class="warn sgm-hide" id="sgm-urban" style="font-size:.85rem">${t("urbanWarn")}</div>
-      ${rec.length ? `<div class="muted" style="margin-top:8px">${t("recent")}</div><div class="seg" id="sgm-rec" style="flex-wrap:wrap">${rec.map((p, i) => `<button data-r="${i}" style="flex:0 1 auto;font-size:.82rem">${esc(p.name)}</button>`).join("")}</div>` : ""}`;
-  }
-  function wirePoint() {
-    $("sgm-pick").onclick = pick;
-    $("sgm-rand").onclick = randomSpot;
-    if ($("sgm-rec")) $("sgm-rec").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { st.point = { ...st.recent[+b.dataset.r] }; o.save(); show(cur); } };
-    urbanCheck();
-  }
-  const geo = (lat, lon, d, limit) => fetch(`/api/wiki-geo?types=city&lang=${api.LANG}&min_lon=${lon - d}&max_lon=${lon + d}&min_lat=${lat - d}&max_lat=${lat + d}&zoom=12&limit=${limit}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  async function urbanCheck() {
-    const p = st.point, el = $("sgm-urban"); if (!p || !el) return;
-    if (p.urban === undefined) { const f = await geo(p.lat, p.lon, 0.012, 5); p.urban = !!(f && f.features && f.features.length); o.save(); }
-    if ($("sgm-urban")) $("sgm-urban").classList.toggle("sgm-hide", !p.urban);
-  }
-  async function randomSpot() {
-    const list = await api.maps(), m = list.find(x => x.url === st.map) || list[0]; if (!m) return;
-    const b = m.bounds || [-10, 35, 5, 44];
-    const cLat = (b[1] + b[3]) / 2, cLon = (b[0] + b[2]) / 2, dd = Math.min(3, Math.max(b[2] - b[0], b[3] - b[1]) / 2);
-    const f = await geo(cLat, cLon, dd, 200), towns = ((f && f.features) || []).filter(x => { const [lo, la] = x.geometry.coordinates; return lo > b[0] && lo < b[2] && la > b[1] && la < b[3]; });
-    let lat, lon, name;
-    if (towns.length) {   // a las afueras de un pueblo o ciudad al azar del mapa (1,5–3 km)
-      const c = towns[(Math.random() * towns.length) | 0], [lo, la] = c.geometry.coordinates, a = Math.random() * Math.PI * 2, r = (1.5 + Math.random() * 1.5) / 111;
-      lat = la + Math.sin(a) * r; lon = lo + Math.cos(a) * r / Math.cos(la * Math.PI / 180); name = c.properties.title;
-    } else { lat = b[1] + Math.random() * (b[3] - b[1]); lon = b[0] + Math.random() * (b[2] - b[0]); name = `${lat.toFixed(3)}, ${lon.toFixed(3)}`; }
-    st.point = { lat, lon, name }; st.map = m.url; o.save(); show(cur);
   }
   // ── Editor de controles: una fila por acción, con su tecla y su botón del mando ──
   function controlsEditor(box) {
     const row = a => `<tr><td>${t("act_" + a)}</td>
       <td><button class="kb" data-k="${a}" ${KB_FIXED[a] ? "disabled" : ""}>${B.kb[a].map(c => esc(keyName(c, t))).join(" · ")}</button></td>
       <td>${PAD_ACTIONS.includes(a) ? `<button class="kb" data-p="${a}">${padName(B.pad[a])}</button>` : `<span class="muted">${["up", "down", "left", "right"].includes(a) ? t("stickL") : ""}</span>`}</td></tr>`;
-    box.innerHTML = `<h2>${t("controls")}</h2><table class="keys ctl"><tr><th></th><th>⌨️ ${t("colKb")}</th><th>🎮 ${t("colPad")}</th></tr>${ACTIONS.map(row).join("")}</table>
+    box.innerHTML = `<table class="keys ctl"><tr><th></th><th>⌨️ ${t("colKb")}</th><th>🎮 ${t("colPad")}</th></tr>${ACTIONS.map(row).join("")}</table>
       <p class="muted">🖱 ${t("mouseRow")}<br>🎮 ${t("stickRow")}</p><div id="sgm-ctlmsg" class="warn" style="min-height:1.3em"></div>
-      <button class="btn" id="sgm-ctlreset">${t("resetCtl")}</button>`;
+      <button class="mb sm" id="sgm-ctlreset">${t("resetCtl")}</button>`;
     const msg = box.querySelector("#sgm-ctlmsg");
     box.querySelector("#sgm-ctlreset").onclick = () => { resetBindings(); controlsEditor(box); };
     box.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => {
@@ -387,85 +326,28 @@ export function createMenu(api, o) {
     g.strokeStyle = gr; g.lineWidth = 5; g.beginPath(); L.forEach(([s, h], i) => (i ? g.lineTo(X(s), Y(h)) : g.moveTo(X(s), Y(h)))); g.stroke();
   }
 
-  // ── Monumentos 3D (Offlined Landmarks 3D) dentro del mapa elegido: el punto de la batalla es el monumento ──
-  let lmCache = null;
-  async function fillMonuments() {
-    const sel = $("sgm-lm"); if (!sel) return;
-    if (!lmCache) { try { const r = await fetch("/api/landmarks3d/status").then(r => (r.ok ? r.json() : null)); lmCache = (r && r.models) || {}; } catch { lmCache = {}; } }
-    const maps = await api.maps(), m = maps.find(x => x.url === st.map) || maps[0], b = m && m.bounds;
-    const name = (id, x) => (x.titles && (x.titles[api.LANG] || x.titles.en)) || x.name || id;
-    const list = Object.entries(lmCache).filter(([, x]) => x.position && Array.isArray(x.footprint) && (!b || (x.position.lon >= b[0] && x.position.lon <= b[2] && x.position.lat >= b[1] && x.position.lat <= b[3])))
-      .map(([id, x]) => ({ id, name: name(id, x), lat: x.position.lat, lon: x.position.lon })).sort((a, c) => a.name.localeCompare(c.name, api.LOCALE));
-    if (!$("sgm-lm")) return;
-    $("sgm-lmnone").classList.toggle("sgm-hide", list.length > 0);
-    sel.innerHTML = list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("") || `<option value="">—</option>`;
-    sel.disabled = !list.length;
-    const pickLm = id => {
-      const x = list.find(y => y.id === id); if (!x) { st.lm = null; return; }
-      if (!st.lm && st.point) st.towerPoint = st.point;   // para volver a la torre con el punto de antes
-      st.lm = { id: x.id, name: x.name }; st.point = { lat: x.lat, lon: x.lon, name: x.name, urban: false }; o.save();
-    };
-    if (list.length) { pickLm(st.lm && list.some(x => x.id === st.lm.id) ? st.lm.id : list[0].id); sel.value = st.lm.id; }
-    else st.lm = null;
-    sel.onchange = () => { pickLm(sel.value); syncGo(maps); };
-    syncGo(maps);
-  }
-  // Mapas y punto
-  function fillMaps() {
-    const sel = $("sgm-map");
-    api.maps().then(list => {
-      sel.innerHTML = list.map(m => `<option value="${esc(m.url)}">${esc(m.name)}</option>`).join("");
-      if (!list.length) $("sgm-nomap").classList.remove("sgm-hide");
-      if (st.map && list.some(m => m.url === st.map)) sel.value = st.map; else if (list.length) { st.map = sel.value; o.save(); }
-      syncGo(list);
-      sel.onchange = () => { st.map = sel.value; o.save(); syncGo(list); if (cur === "play" && st.target === "monument" && st.mode !== "daily") fillMonuments(); };
-    });
-  }
-  function syncGo(list) {
-    const m = list.find(x => x.url === st.map), p = st.point, ok = !!(m && p && (!m.bounds || (p.lon >= m.bounds[0] && p.lon <= m.bounds[2] && p.lat >= m.bounds[1] && p.lat <= m.bounds[3])))
-      && !(cur === "play" && st.target === "monument" && st.mode !== "daily" && !st.lm);
-    if ($("sgm-go")) $("sgm-go").disabled = !ok;
-    if ($("sgm-pt")) $("sgm-pt").textContent = ok ? p.name : t("noPoint");
-  }
-  async function pick() {
-    root.classList.add("hide"); sc3.stop();
-    const p = await api.pickPoint(st.map, o.overlay, { title: t("pickTitle"), ok: t("pickOk") });
-    root.classList.remove("hide"); sc3.start();
-    if (p) { st.point = { lat: p.lat, lon: p.lon, name: p.name }; o.save(); }
-    show(cur);
-  }
-
   // ══ Navegación ══
   let cur = "home";
   function show(name) {
-    if (cur === "hangar" && name !== "hangar") { screens._lp = null; screens._hp = null; o.previewLivery(null); }
+    if (cur === "hangar" && name !== "hangar") { screens._lp = null; o.previewLivery(null); }
+    if (name !== "family" && o.family) o.family.close();   // fuera de la sala, cerrada
     const fresh = name !== cur || root.classList.contains("hide");   // otra pantalla (no la misma redibujada)
-    cur = name; root.classList.remove("hide"); sc3.start(); screens[name]();
+    const sc = side.querySelector(".af-body"), top = !fresh && sc ? sc.scrollTop : 0;
+    cur = screenNow = name; root.classList.remove("hide"); root.classList.toggle("v-home", name === "home"); root.classList.toggle("v-hangar", name === "hangar"); if (name === "hangar") sc3.start(); else sc3.stop(); screens[name]();
+    side.classList.remove("in"); if (fresh) { void side.offsetWidth; side.classList.add("in"); }
+    const nb = side.querySelector(".af-body"); if (nb && top) nb.scrollTop = top;
     navScreen(fresh);
   }
-  function hide() { root.classList.add("hide"); sc3.dispose(); }   // a jugar: la portada, liberada
+  function hide() { root.classList.add("hide"); sc3.dispose(); }   // a jugar: la escena 3D, liberada
   side.addEventListener("click", e => {
     if (e.target.closest("button")) o.sound && o.sound.play("click");
     const b = e.target.closest("[data-go]"); if (!b) return;
-    if ((b.dataset.go === "play" || b.dataset.go === "quick") && firstTime()) { offerTraining(); return; }
-    if (b.dataset.go === "quick") { quickPlay(); return; }
     show(b.dataset.go);
   });
-  // Partida rápida: con lo último que elegiste, sin pasar por «Preparar la partida». Hace las mismas
-  // comprobaciones que «Despegar» (mapa descargado, punto dentro, monumento si toca); si falta algo, te lleva allí.
-  async function quickPlay() {
-    if (inArenaNow()) { hide(); o.onPlay(); return; }   // la arena no necesita mapa
-    let list = []; try { list = await api.maps(); } catch { }
-    const m = list.find(x => x.url === st.map), p = st.point;
-    const ok = !!(m && p && (!m.bounds || (p.lon >= m.bounds[0] && p.lon <= m.bounds[2] && p.lat >= m.bounds[1] && p.lat <= m.bounds[3])))
-      && !(st.target === "monument" && st.mode !== "daily" && !st.lm);
-    if (!ok) { show("play"); return; }
-    hide(); o.onPlay();
-  }
-  const arenaOK = o.arenaOK !== false;   // motor v3: si no, todo en «Tu ciudad»
-  const inArenaNow = () => arenaOK && (st.place !== "city" || st.mode === "daily");
-  const canQuick = () => inArenaNow() || !!st.point;
-  const placeName = () => (inArenaNow() || !st.point ? t("arenaName") : st.point.name);
+  const play = () => { hide(); o.onPlay(); }, train = () => { hide(); o.onTraining(); };
+  // «Salir»: quita la pantalla completa (vuelven la cabecera y el pie de Offlined). Sin ella, el botón la vuelve a poner
+  function fsLabel() { const b = $("sgm-exit"); if (!b) return; b.hidden = !o.full.can; b.textContent = t(o.full.on ? "exitFs" : "goFs"); }
+  o.full.onChange = fsLabel;
   function firstTime() {
     const T = stats.totals(); let asked = false; try { asked = localStorage.getItem("sg_trainAsked") === "1"; } catch { }
     return !T.trained && !T.games && !asked;
@@ -474,14 +356,15 @@ export function createMenu(api, o) {
     try { localStorage.setItem("sg_trainAsked", "1"); } catch { }
     overlay(`<h2>🎓 ${t("firstTitle")}</h2><div class="sub">${t("firstBody")}</div><div class="row"><button class="pri" id="sgo-ft">${t("firstTrain")}</button><button id="sgo-fp">${t("firstPlay")}</button></div>`,
       { kind: "first", focus: "#sgo-ft", back: () => closeOverlay() });
-    $("sgo-ft").onclick = () => { closeOverlay(); show("training"); };
-    $("sgo-fp").onclick = () => { closeOverlay(); show("play"); };
+    $("sgo-ft").onclick = () => { closeOverlay(); train(); };
+    $("sgo-fp").onclick = () => { closeOverlay(); play(); };
   }
 
   // ══ Pausa y resultados (encima del juego) ══
   // kind: qué ventana es (pausa, resultados…) · focus: el botón que recibe el foco al abrirse · back: lo que hacen B / Esc
   function overlay(html, { kind = null, focus = null, back = null } = {}) {
-    ov.innerHTML = `<div class="box">${html}</div>`; ov.classList.remove("sgm-hide");
+    ov.innerHTML = `<div class="box k-${kind || "x"}">${html}</div>`;
+    ov.querySelectorAll(".row button").forEach(b => b.classList.add("mb")); ov.classList.remove("sgm-hide");
     ovKind = kind; ovFocus = focus; ovBack = back;
     navOpened(kind === "results" || kind === "trainDone" ? 600 : 0);   // tras la partida, un momento sin aceptar (Espacio es disparar)
   }
@@ -489,7 +372,7 @@ export function createMenu(api, o) {
   function showPause(on) {
     if (!on) { closeOverlay(); return; }
     overlay(`<h2>${t("paused")}</h2><div class="sub">${esc(o.title)}</div>
-      <div class="row" style="flex-direction:column"><button class="pri" id="sgo-res">${t("resume")}</button><button id="sgo-ctl">${t("controls")}</button>
+      <div class="row col"><button class="pri" id="sgo-res">${t("resume")}</button><button id="sgo-ctl">${t("controls")}</button>
       <button id="sgo-set">${t("settings")}</button><button id="sgo-quit">${t("quit")}</button></div>`, { kind: "pause", focus: "#sgo-res", back: () => o.onResume() });
     $("sgo-res").onclick = () => o.onResume();
     $("sgo-quit").onclick = () => {
@@ -503,32 +386,46 @@ export function createMenu(api, o) {
   // Controles y Ajustes de la pausa. También los abren la rueda dentada y el botón de controles de la barra
   // de arriba del motor (HOOK.openSettings / HOOK.openControls): un solo sitio para los ajustes.
   function pauseControls() {
-    overlay(`<div id="sgo-ctl-ed"></div><div class="row"><button class="pri" id="sgo-b">${t("back")}</button></div>`, { kind: "pauseSub", back: () => showPause(true) });
+    overlay(`<h2 style="margin-bottom:12px">${t("controls")}</h2><div id="sgo-ctl-ed" class="sgo-set"></div><div class="row"><button class="pri" id="sgo-b">${t("back")}</button></div>`, { kind: "pauseSub", back: () => showPause(true) });
     controlsEditor($("sgo-ctl-ed")); $("sgo-b").onclick = () => showPause(true);
   }
   function pauseSettings() {
-    overlay(`<h2>${t("settings")}</h2><div id="sgo-setbox" class="sgo-set"></div><div class="row"><button class="pri" id="sgo-b">${t("back")}</button></div>`, { kind: "pauseSub", back: () => showPause(true) });
+    overlay(`<h2 style="margin-bottom:12px">${t("settings")}</h2><div id="sgo-setbox" class="sgo-set"></div><div class="row"><button class="pri" id="sgo-b">${t("back")}</button></div>`, { kind: "pauseSub", back: () => showPause(true) });
     settingsPanel($("sgo-setbox")); $("sgo-b").onclick = () => showPause(true);
   }
+  // Fin de una partida en familia: el tiempo del equipo y los derribos de cada uno
+  function showTeam(r, res) {
+    const T = res.team, best = [...r.crew].sort((a, b) => b.kills - a.kills), aw = awards(best);
+    overlay(`<h2>${t("overTitle")}</h2><div class="sub">${t("gameOver")}</div>
+      <div class="res"><div><div class="muted">${t("heldFor")}</div><div><span class="big">${fmtTime(r.time)}</span>${T && T.record ? `<span class="rec">${t("newRecord")}</span>` : ""}</div>
+      <div class="muted">${T ? (T.prevBest && !T.record ? t("teamBestWas", { s: fmtTime(T.prevBest.time) }) : "") : t("famOne")}</div>
+      <div class="news">${T && T.place ? `<div>🏆 ${t("placeIn", { n: T.place })}</div>` : ""}</div></div>
+      <div class="famlist feats">${best.map((p, i) => `<div style="--pc:${p.color}"><b>${esc(p.name)}</b><span>${Object.keys(FEATS).map(k => `<i title="${esc(t("aw" + k.toUpperCase()))}">${FEATS[k][1]} ${p[FEATS[k][0]] || 0}</i>`).join("")}</span>${aw[i].length ? `<p>${aw[i].map(k => `<em>${FEATS[k][1]} ${t("aw" + k.toUpperCase())}</em>`).join("")}</p>` : ""}</div>`).join("")}</div></div>
+      ${r.hpLog && r.hpLog.length > 2 ? `<div class="muted">${t("graphTitle")}</div><canvas id="sgo-graph" width="820" height="200" style="width:100%;height:100px;margin:4px 0 10px"></canvas>` : ""}
+      <div class="row"><button class="pri" id="sgo-again">${t("again")}</button><button id="sgo-rank">${t("teamRank")}</button><button id="sgo-menu">${t("famRoom")}</button></div>`, { kind: "results", focus: "#sgo-again" });
+    if ($("sgo-graph")) drawGraph($("sgo-graph"), r);
+    $("sgo-again").onclick = () => { closeOverlay(); o.onAgain(); };
+    $("sgo-rank").onclick = () => { closeOverlay(); o.onQuit(); show("teams"); };
+    $("sgo-menu").onclick = () => { closeOverlay(); o.onQuit(); };
+  }
   function showResults(r, res, training) {
-    const pn = t((PLANES.find(p => p.id === r.plane) || {}).key || "");
-    const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    if (r.crew) { lastResults = [r, res, training]; showTeam(r, res); return; }
+    const fmt = fmtTime;
     const kinds = Object.entries(r.killsBy).filter(([k]) => k !== "dummy").map(([k, n]) => `${t("k_" + k)}: ${n}`).join(" · ");
     const news = [
       res.rankUp ? `<div>🎖️ ${t("rankUp", { r: t("rank_" + res.rankUp.id) })}</div>` : "",
-      res.place ? `<div>🏆 ${t("placeIn", { n: res.place, d: r.mode === "daily" ? t("rankDaily") : `${t("m_" + (r.mode || "survival"))} · ${t("d_" + r.diff)}` })}</div>` : "",
+      res.place ? `<div>🏆 ${t("placeIn", { n: res.place })}</div>` : "",
       ...res.newAch.map(id => { const a = ACHIEVEMENTS.find(x => x.id === id); return `<div>${a.icon} ${t("newAch")}: <b>${t("a_" + id)}</b></div>`; }),
     ].join("");
-    overlay(`<h2>${r.won ? "🏁 " + t("victoryTitle") : t("overTitle")}</h2><div class="sub">${r.won ? t("victory") : t("gameOver")} · ${t("m_" + (r.mode || "survival"))} · ${t("d_" + r.diff)} · ${esc(pn)}</div>
-      <div><span class="big">${r.score.toLocaleString(api.LOCALE)}</span>${res.record ? `<span class="rec">${t("newRecord")}</span>` : ""}</div>
-      <div class="muted">${res.prevBest && !res.record ? t("yourBestWas", { s: res.prevBest.score.toLocaleString(api.LOCALE) }) : ""}</div>
-      <table><tr><td>${t("overWave")}</td><td>${r.wave}</td></tr><tr><td>${t("overKills")}</td><td>${r.kills}</td></tr><tr><td>${t("overTime")}</td><td>${fmt(r.time)}</td></tr>
-      <tr><td>${t("overAcc")}</td><td>${Math.round(r.accuracy * 100)} %</td></tr><tr><td>${t("overStreak")}</td><td>×${Math.max(1, r.bestStreak)}</td></tr><tr><td>${t("overKits")}</td><td>${r.kits}</td></tr><tr><td>${t("overSaves")}</td><td>${r.saves || 0}</td></tr><tr><td>${t("overAA")}</td><td>${r.aaKills || 0}</td></tr>${r.wing ? `<tr><td>${t("overWing")}</td><td>${r.wingKills || 0}</td></tr>` : ""}${r.dodged ? `<tr><td>${t("overDodged")}</td><td>${r.dodged}</td></tr>` : ""}${r.perks && r.perks.length ? `<tr><td>${t("overPerks")}</td><td>${r.perks.map(k => `<span title="${esc(t("perk_" + k))}">${PERK_ICON[k] || ""}</span>`).join(" ")}</td></tr>` : ""}
+    overlay(`<h2>${t("overTitle")}</h2><div class="sub">${t("gameOver")}</div>
+      <div class="res"><div><div class="muted">${t("heldFor")}</div><div><span class="big">${fmt(r.time)}</span>${res.record ? `<span class="rec">${t("newRecord")}</span>` : ""}</div>
+      <div class="muted">${res.prevBest && !res.record ? t("yourBestWas", { s: fmt(res.prevBest.time) }) : ""}</div>
+      <div class="news">${news}</div></div>
+      <div><table><tr><td>${t("overKills")}</td><td>${r.kills}</td></tr>
+      <tr><td>${t("overAcc")}</td><td>${Math.round(r.accuracy * 100)} %</td></tr><tr><td>${t("overStreak")}</td><td>×${Math.max(1, r.bestStreak)}</td></tr><tr><td>${t("overKits")}</td><td>${r.kits}</td></tr><tr><td>${t("overSaves")}</td><td>${r.saves || 0}</td></tr><tr><td>${t("overLured")}</td><td>${r.lured || 0}</td></tr><tr><td>${t("overUnders")}</td><td>${r.unders || 0}</td></tr>${r.runs ? `<tr><td>${t("overRuns")}</td><td>${r.runs}</td></tr>` : ""}<tr><td>${t("overAA")}</td><td>${r.aaKills || 0}</td></tr>${r.dodged ? `<tr><td>${t("overDodged")}</td><td>${r.dodged}</td></tr>` : ""}${r.perks && r.perks.length ? `<tr><td>${t("overPerks")}</td><td>${r.perks.map(k => `<span title="${esc(t("perk_" + k))}">${PERK_ICON[k] || ""}</span>`).join(" ")}</td></tr>` : ""}
       </table>
       <div class="muted" style="margin-bottom:10px">${kinds}</div>
-      ${r.hpLog && r.hpLog.length > 2 ? `<div class="muted">${t("graphTitle")}</div><canvas id="sgo-graph" width="820" height="200" style="width:100%;height:100px;margin:4px 0 10px"></canvas>` : ""}
-      ${res.prevBest && !res.record ? `<div class="muted" style="margin-bottom:8px">${t("bestCmp", { w: res.prevBest.wave, s: res.prevBest.score.toLocaleString(api.LOCALE), d: fmt(res.prevBest.time || 0) })}</div>` : ""}
-      <div class="news">${news}</div>
+      ${r.hpLog && r.hpLog.length > 2 ? `<div class="muted">${t("graphTitle")}</div><canvas id="sgo-graph" width="820" height="200" style="width:100%;height:100px;margin:4px 0 10px"></canvas>` : ""}</div></div>
       ${o.canReplay && o.canReplay() ? `<div class="row" style="margin-top:10px"><button id="sgo-replay">${t("rpBtn")}</button></div>` : ""}
       <div class="row"><button class="pri" id="sgo-again">${t("again")}</button><button id="sgo-rank">${t("ranking")}</button><button id="sgo-menu">${t("menu")}</button></div>`,
       { kind: "results", focus: "#sgo-again" });   // sin «atrás»: B (bengalas) o Esc al morir no te sacan de los resultados
@@ -536,7 +433,7 @@ export function createMenu(api, o) {
     if ($("sgo-replay")) $("sgo-replay").onclick = () => { closeOverlay(); o.onReplay(); };
     if ($("sgo-graph")) drawGraph($("sgo-graph"), r);
     $("sgo-again").onclick = () => { closeOverlay(); o.onAgain(); };
-    $("sgo-rank").onclick = () => { closeOverlay(); o.onQuit(); screens._rd = r.diff; screens._rmo = r.mode || "survival"; show("ranking"); };
+    $("sgo-rank").onclick = () => { closeOverlay(); o.onQuit(); show("ranking"); };
     $("sgo-menu").onclick = () => { closeOverlay(); o.onQuit(); };
   }
   let lastResults = null;
@@ -545,7 +442,7 @@ export function createMenu(api, o) {
     overlay(`<h2>🎓 ${t("trainDone")}</h2><div class="sub">${t("trainDoneSub")}</div>
       <div class="news">${newAch.map(id => { const a = ACHIEVEMENTS.find(x => x.id === id); return `<div>${a.icon} ${t("newAch")}: <b>${t("a_" + id)}</b></div>`; }).join("")}</div>
       <div class="row"><button class="pri" id="sgo-play">${t("play")}</button><button id="sgo-menu">${t("menu")}</button></div>`, { kind: "trainDone", focus: "#sgo-play" });
-    $("sgo-play").onclick = () => { closeOverlay(); o.onQuit(); show("play"); };
+    $("sgo-play").onclick = () => { closeOverlay(); o.onQuit(); play(); };
     $("sgo-menu").onclick = () => { closeOverlay(); o.onQuit(); };
   }
 
@@ -558,7 +455,6 @@ export function createMenu(api, o) {
   //   A y B actúan al soltarlos: así, al volver al vuelo, ya no están pulsados (B también es bengalas).
   // · El foco se ve solo al navegar así (body.sg-kn); un clic con el ratón lo esconde.
   const FOCUSABLE = "button, select, input[type=range], [tabindex='0']";
-  const NO_AUTO = "#sgm-um-seg";            // «Música del juego»: elegir abre cosas, así que ← → solo mueven el foco
   const PAD = { A: 0, B: 1, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
   const rtl = document.documentElement.dir === "rtl";
   let ovKind = null, ovFocus = null, ovBack = null, capturing = false, navMode = false, lastKey = null;
@@ -581,7 +477,7 @@ export function createMenu(api, o) {
   function focusEl(el) {
     if (!el) return;
     // Al entrar en un selector, el foco va a la opción elegida (así ← → cambian desde ella)
-    const seg = el.closest(".seg"), on = seg && !seg.matches(NO_AUTO) && seg.querySelector("button.on"), a = document.activeElement;
+    const seg = el.closest(".seg"), on = seg && seg.querySelector("button.on"), a = document.activeElement;
     if (on && on !== el && visible(on) && !(a && seg.contains(a))) el = on;
     el.focus({ preventScroll: true }); el.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
@@ -644,7 +540,7 @@ export function createMenu(api, o) {
       }
       if (a.tagName === "SELECT") { stepSelect(a, dir === "right" ? 1 : -1, false); afterChange(); return; }
       const seg = a.closest(".seg");
-      if (seg && seg.querySelector(".on") && !seg.matches(NO_AUTO)) {   // selector: ← → eligen la opción de al lado
+      if (seg && seg.querySelector(".on")) {   // selector: ← → eligen la opción de al lado
         const bs = [...seg.querySelectorAll("button")].filter(visible), i = bs.indexOf(a), nb = bs[i + ((dir === "right") !== rtl ? 1 : -1)];
         if (nb) { lastKey = keyOf(nb, c); nb.click(); if (nb.isConnected) focusEl(nb); else afterChange(); }   // casi siempre se redibuja
         return;

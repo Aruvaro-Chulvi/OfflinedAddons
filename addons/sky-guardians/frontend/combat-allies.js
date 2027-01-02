@@ -7,6 +7,7 @@ import { AA_MIN, PC, AA_RANGE, AA_SPEED, AA_RATE, AA_DMG, AA_SPREAD } from "./co
 import { TOWER_SCALE as TS } from "./tower.js";
 import { disposeModel } from "./models.js";
 import { createSearchlights } from "./lights.js";
+import { toon } from "./toon.js";
 
 export function initAllies(C) {
   const { api, THREE, S, scene, towers, snd, distToMe, V, rnd, game, pl, pk, enemies, models } = C;
@@ -14,7 +15,7 @@ export function initAllies(C) {
   // ── Torretas antiaéreas en la explanada de la torre (y, de noche, reflectores) ──
   const turrets = [];
   const lights = createSearchlights(api);
-  const tMat = new THREE.MeshStandardMaterial({ color: 0x5a6068, roughness: 0.6, metalness: 0.4 }), tDark = new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.7 });
+  const tMat = toon(THREE, { color: 0x5a6068, roughness: 0.6, metalness: 0.4 }), tDark = toon(THREE, { color: 0x2a2e33, roughness: 0.7 });
   const tLampOn = new THREE.MeshBasicMaterial({ color: 0x6dff8a }), tLampOff = new THREE.MeshBasicMaterial({ color: 0xff4030 });
   // Geometrías de las torretas: compartidas por todas (antes, nuevas en cada partida y sin liberar)
   const TG = { base: new THREE.CylinderGeometry(2.2, 2.8, 2, 12), body: new THREE.BoxGeometry(3, 1.8, 2.6), barrel: new THREE.CylinderGeometry(0.18, 0.22, 5, 6), lamp: new THREE.SphereGeometry(0.35, 8, 6) };
@@ -67,24 +68,27 @@ export function initAllies(C) {
   function removeTurrets() { for (const u of turrets) scene.remove(u.m.g); turrets.length = 0; lights.clear(); }
   const _tA = V(), _tB = V(), _tZ = V();
   function updateTurrets(dt) {
+    if (!turrets.length) return;
+    // En familia, la fuerza de las torretas crece con los pilotos (como los enemigos) y la ventaja de cada uno suma
+    const range = AA_RANGE * (1 + 0.15 * (C.N < 2 ? pk("aa") : C.sum(() => pk("aa")) / C.N)), force = C.sum(() => 1 + 0.35 * pk("aa"));
     for (const u of turrets) {
       if (u.free && game.time < 40 && (u.settleT -= dt) <= 0) { u.settleT = 2; settleTurret(u); }
       const on = u.o.hp >= AA_MIN && !game.over && !game.training;
       if (u.on !== on) { u.on = on; u.m.lamp.material = on ? tLampOn : tLampOff; }
       if (!on) { u.m.pitch.rotation.x += (-0.2 - u.m.pitch.rotation.x) * Math.min(1, dt * 2); continue; }
       if ((u.scanT -= dt) <= 0) {   // blanco: el más cercano; los que van a por la torre, primero
-        u.scanT = 0.5; u.tgt = null; let bd = AA_RANGE * (1 + 0.15 * pk("aa"));
+        u.scanT = 0.5; u.tgt = null; let bd = range;
         for (const e of enemies) if (e.alive && e.kind !== "dummy" && e.pos.y > u.pos.y + 15) { const d = e.pos.distanceTo(u.pos) * (C.KIND[e.kind].tower ? 1 : 1.6); if (d < bd) { bd = d; u.tgt = e; } }
       }
       const e = u.tgt; if (!e || !e.alive) { u.tgt = null; continue; }
       const lp = C.leadPoint(u.muz, _tZ, e, AA_SPEED, _tA), dir = _tB.copy(lp).sub(u.muz).normalize();
       u.m.yaw.rotation.y = Math.atan2(-dir.x, -dir.z); u.m.pitch.rotation.x = Math.asin(Math.max(-1, Math.min(1, dir.y)));
       if ((u.burstT -= dt) <= -0.9) u.burstT = 1.2;   // ráfagas de 1,2 s con 0,9 s de pausa
-      if (u.burstT > 0 && (u.cd -= dt) <= 0 && lp.distanceTo(u.muz) < AA_RANGE * (1 + 0.15 * pk("aa"))) {
+      if (u.burstT > 0 && (u.cd -= dt) <= 0 && lp.distanceTo(u.muz) < range) {
         u.cd = 1 / AA_RATE;
         dir.x += (rnd() - 0.5) * AA_SPREAD * 2; dir.y += (rnd() - 0.5) * AA_SPREAD * 2; dir.z += (rnd() - 0.5) * AA_SPREAD * 2; dir.normalize();
         const p0 = _tA.copy(u.muz).addScaledVector(dir, 4 * TS);
-        C.addBullet(p0, _tB.copy(dir).multiplyScalar(AA_SPEED), AA_DMG * game.D.aaK * (1 + 0.35 * pk("aa")), "a", 10);
+        C.addBullet(p0, _tB.copy(dir).multiplyScalar(AA_SPEED), AA_DMG * game.D.aaK * force, "a", 10);
         if (rnd() < 0.5) C.fx.fire.spawn(p0.x, p0.y, p0.z, 0, 0, 0, 0.05, 3, 1, PC.aa0, PC.mz1, 0, 0);
         snd("aa", distToMe(u.muz));
       }

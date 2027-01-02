@@ -1,0 +1,556 @@
+{
+ "_info": "Categorías especiales de WikiParty (orden del selector). avail = elementos usables por idioma.",
+ "packs": [
+  {
+   "id": "football",
+   "emoji": "⚽",
+   "color": "#2e7d32",
+   "name": {
+    "es": "Fútbol",
+    "en": "Football",
+    "fr": "Football",
+    "pt": "Futebol",
+    "it": "Calcio",
+    "de": "Fußball",
+    "zh": "足球",
+    "hi": "फ़ुटबॉल",
+    "ar": "كرة القدم",
+    "ru": "Футбол"
+   },
+   "avail": {
+    "es": 2873,
+    "en": 2873,
+    "fr": 2873,
+    "pt": 2439,
+    "it": 2872,
+    "de": 2871,
+    "zh": 2866,
+    "hi": 253,
+    "ar": 2872,
+    "ru": 2753
+   }
+  },
+  {
+   "id": "sports",
+   "emoji": "🏅",
+   "color": "#0277bd",
+   "name": {
+    "es": "Deportes",
+    "en": "Sports",
+    "fr": "Sports",
+    "pt": "Desporto",
+    "it": "Sport",
+    "de": "Sport",
+    "zh": "体育",
+    "hi": "खेल",
+    "ar": "الرياضة",
+    "ru": "Спорт"
+   },
+   "avail": {
+    "es": 186,
+    "en": 186,
+    "fr": 186,
+    "pt": 186,
+    "it": 186,
+    "de": 186,
+    "zh": 186,
+    "hi": 113,
+    "ar": 186,
+    "ru": 186
+   }
+  },
+  {
+   "id": "anime",
+   "emoji": "🎌",
+   "color": "#e53935",
+   "name": {
+    "es": "Anime y manga",
+    "en": "Anime & manga",
+    "fr": "Anime et manga",
+    "pt": "Anime e manga",
+    "it": "Anime e manga",
+    "de": "Anime & Manga",
+    "zh": "动漫",
+    "hi": "एनीमे और मांगा",
+    "ar": "الأنمي والمانغا",
+    "ru": "Аниме и манга"
+   },
+   "avail": {
+    "es": 472,
+    "en": 500,
+    "fr": 481,
+    "pt": 444,
+    "it": 511,
+    "de": 344,
+    "zh": 496,
+    "hi": 54,
+    "ar": 452,
+    "ru": 406
+   }
+  },
+  {
+   "id": "books",
+   "emoji": "📚",
+   "color": "#6d4c41",
+   "name": {
+    "es": "Libros",
+    "en": "Books",
+    "fr": "Livres",
+    "pt": "Livros",
+    "it": "Libri",
+    "de": "Bücher",
+    "zh": "书籍",
+    "hi": "किताबें",
+    "ar": "الكتب",
+    "ru": "Книги"
+   },
+   "avail": {
+    "es": 470,
+    "en": 472,
+    "fr": 469,
+    "pt": 460,
+    "it": 469,
+    "de": 458,
+    "zh": 460,
+    "hi": 165,
+    "ar": 457,
+    "ru": 471
+   }
+  },
+  {
+   "id": "film",
+   "emoji": "🎬",
+   "color": "#00acc1",
+   "name": {
+    "es": "Cine",
+    "en": "Film",
+    "fr": "Cinéma",
+    "pt": "Cinema",
+    "it": "Cinema",
+    "de": "Kino",
+    "zh": "电影",
+    "hi": "सिनेमा",
+    "ar": "السينما",
+    "ru": "Кино"
+   },
+   "avail": {
+    "es": 1632,
+    "en": 1634,
+    "fr": 1634,
+    "pt": 1628,
+    "it": 1632,
+    "de": 1632,
+    "zh": 1617,
+    "hi": 631,
+    "ar": 1627,
+    "ru": 1632
+   }
+  },
+  {
+   "id": "tv",
+   "emoji": "📺",
+   "color": "#5e35b1",
+   "name": {
+    "es": "Series de TV",
+    "en": "TV series",
+    "fr": "Séries TV",
+    "pt": "Séries de TV",
+    "it": "Serie TV",
+    "de": "TV-Serien",
+    "zh": "电视剧",
+    "hi": "टीवी धारावाहिक",
+    "ar": "المسلسلات",
+    "ru": "Сериалы"
+   },
+   "avail": {
+    "es": 366,
+    "en": 366,
+    "fr": 366,
+    "pt": 365,
+    "it": 364,
+    "de": 364,
+    "zh": 361,
+    "hi": 155,
+    "ar": 354,
+    "ru": 364
+   }
+  },
+  {
+   "id": "music",
+   "emoji": "🎵",
+   "color": "#d81b60",
+   "name": {
+    "es": "Música",
+    "en": "Music",
+    "fr": "Musique",
+    "pt": "Música",
+    "it": "Musica",
+    "de": "Musik",
+    "zh": "音乐",
+    "hi": "संगीत",
+    "ar": "الموسيقى",
+    "ru": "Музыка"
+   },
+   "avail": {
+    "es": 2206,
+    "en": 2288,
+    "fr": 2291,
+    "pt": 2141,
+    "it": 2282,
+    "de": 2254,
+    "zh": 1615,
+    "hi": 278,
+    "ar": 1371,
+    "ru": 2176
+   }
+  },
+  {
+   "id": "games",
+   "emoji": "🎮",
+   "color": "#3949ab",
+   "name": {
+    "es": "Videojuegos",
+    "en": "Video games",
+    "fr": "Jeux vidéo",
+    "pt": "Videojogos",
+    "it": "Videogiochi",
+    "de": "Videospiele",
+    "zh": "电子游戏",
+    "hi": "वीडियो गेम",
+    "ar": "ألعاب الفيديو",
+    "ru": "Видеоигры"
+   },
+   "avail": {
+    "es": 540,
+    "en": 543,
+    "fr": 542,
+    "pt": 533,
+    "it": 539,
+    "de": 493,
+    "zh": 526,
+    "hi": 75,
+    "ar": 523,
+    "ru": 537
+   }
+  },
+  {
+   "id": "comics",
+   "emoji": "🦸",
+   "color": "#ff6f00",
+   "name": {
+    "es": "Cómics",
+    "en": "Comics",
+    "fr": "BD et comics",
+    "pt": "Banda desenhada",
+    "it": "Fumetti",
+    "de": "Comics",
+    "zh": "漫画英雄",
+    "hi": "कॉमिक्स",
+    "ar": "القصص المصورة",
+    "ru": "Комиксы"
+   },
+   "avail": {
+    "es": 231,
+    "en": 232,
+    "fr": 231,
+    "pt": 222,
+    "it": 229,
+    "de": 140,
+    "zh": 181,
+    "hi": 50,
+    "ar": 179,
+    "ru": 207
+   }
+  },
+  {
+   "id": "inventions",
+   "emoji": "💡",
+   "color": "#fbc02d",
+   "name": {
+    "es": "Inventos",
+    "en": "Inventions",
+    "fr": "Inventions",
+    "pt": "Invenções",
+    "it": "Invenzioni",
+    "de": "Erfindungen",
+    "zh": "发明与发现",
+    "hi": "आविष्कार",
+    "ar": "الاختراعات",
+    "ru": "Изобретения"
+   },
+   "avail": {
+    "es": 844,
+    "en": 850,
+    "fr": 839,
+    "pt": 828,
+    "it": 818,
+    "de": 831,
+    "zh": 834,
+    "hi": 442,
+    "ar": 799,
+    "ru": 839
+   }
+  },
+  {
+   "id": "paintings",
+   "emoji": "🖼️",
+   "color": "#8e24aa",
+   "name": {
+    "es": "Cuadros famosos",
+    "en": "Famous paintings",
+    "fr": "Tableaux célèbres",
+    "pt": "Pinturas famosas",
+    "it": "Quadri famosi",
+    "de": "Berühmte Gemälde",
+    "zh": "名画",
+    "hi": "प्रसिद्ध चित्र",
+    "ar": "لوحات شهيرة",
+    "ru": "Знаменитые картины"
+   },
+   "avail": {
+    "es": 441,
+    "en": 454,
+    "fr": 454,
+    "pt": 291,
+    "it": 432,
+    "de": 304,
+    "zh": 283,
+    "hi": 11,
+    "ar": 285,
+    "ru": 446
+   }
+  },
+  {
+   "id": "monuments",
+   "emoji": "🗽",
+   "color": "#558b2f",
+   "name": {
+    "es": "Monumentos",
+    "en": "Landmarks",
+    "fr": "Monuments",
+    "pt": "Monumentos",
+    "it": "Monumenti",
+    "de": "Bauwerke",
+    "zh": "名胜古迹",
+    "hi": "स्मारक",
+    "ar": "المعالم",
+    "ru": "Достопримечательности"
+   },
+   "avail": {
+    "es": 727,
+    "en": 729,
+    "fr": 727,
+    "pt": 721,
+    "it": 727,
+    "de": 723,
+    "zh": 723,
+    "hi": 360,
+    "ar": 639,
+    "ru": 728
+   }
+  },
+  {
+   "id": "nobel",
+   "emoji": "🏆",
+   "color": "#546e7a",
+   "name": {
+    "es": "Premios Nobel",
+    "en": "Nobel Prizes",
+    "fr": "Prix Nobel",
+    "pt": "Prémios Nobel",
+    "it": "Premi Nobel",
+    "de": "Nobelpreise",
+    "zh": "诺贝尔奖",
+    "hi": "नोबेल पुरस्कार",
+    "ar": "جوائز نوبل",
+    "ru": "Нобелевские премии"
+   },
+   "avail": {
+    "es": 1000,
+    "en": 1000,
+    "fr": 1000,
+    "pt": 1000,
+    "it": 1000,
+    "de": 1000,
+    "zh": 1000,
+    "hi": 662,
+    "ar": 1000,
+    "ru": 1000
+   }
+  },
+  {
+   "id": "rulers",
+   "emoji": "👑",
+   "color": "#b71c1c",
+   "name": {
+    "es": "Reyes y personajes",
+    "en": "Rulers & figures",
+    "fr": "Rois et personnages",
+    "pt": "Reis e figuras",
+    "it": "Re e personaggi",
+    "de": "Herrscher & Persönlichkeiten",
+    "zh": "帝王与历史人物",
+    "hi": "राजा और ऐतिहासिक व्यक्ति",
+    "ar": "ملوك وشخصيات",
+    "ru": "Правители и личности"
+   },
+   "avail": {
+    "es": 1275,
+    "en": 1276,
+    "fr": 1276,
+    "pt": 1276,
+    "it": 1276,
+    "de": 1276,
+    "zh": 1276,
+    "hi": 526,
+    "ar": 1276,
+    "ru": 1276
+   }
+  },
+  {
+   "id": "myth",
+   "emoji": "🐉",
+   "color": "#283593",
+   "name": {
+    "es": "Mitologías",
+    "en": "Mythologies",
+    "fr": "Mythologies",
+    "pt": "Mitologias",
+    "it": "Mitologie",
+    "de": "Mythologien",
+    "zh": "神话",
+    "hi": "पौराणिक कथाएँ",
+    "ar": "الأساطير",
+    "ru": "Мифологии"
+   },
+   "avail": {
+    "es": 2045,
+    "en": 2132,
+    "fr": 2082,
+    "pt": 1758,
+    "it": 2014,
+    "de": 1956,
+    "zh": 1484,
+    "hi": 304,
+    "ar": 1055,
+    "ru": 2011
+   }
+  },
+  {
+   "id": "dinos",
+   "emoji": "🦖",
+   "color": "#9e9d24",
+   "name": {
+    "es": "Dinosaurios",
+    "en": "Dinosaurs",
+    "fr": "Dinosaures",
+    "pt": "Dinossauros",
+    "it": "Dinosauri",
+    "de": "Dinosaurier",
+    "zh": "恐龙",
+    "hi": "डायनासोर",
+    "ar": "الديناصورات",
+    "ru": "Динозавры"
+   },
+   "avail": {
+    "es": 984,
+    "en": 1136,
+    "fr": 1088,
+    "pt": 742,
+    "it": 895,
+    "de": 674,
+    "zh": 1156,
+    "hi": 287,
+    "ar": 433,
+    "ru": 904
+   }
+  },
+  {
+   "id": "cuisine",
+   "emoji": "🍲",
+   "color": "#e64a19",
+   "name": {
+    "es": "Cocinas del mundo",
+    "en": "World cuisines",
+    "fr": "Cuisines du monde",
+    "pt": "Cozinhas do mundo",
+    "it": "Cucine del mondo",
+    "de": "Küchen der Welt",
+    "zh": "世界美食",
+    "hi": "दुनिया के व्यंजन",
+    "ar": "مطابخ العالم",
+    "ru": "Кухни мира"
+   },
+   "avail": {
+    "es": 1726,
+    "en": 1816,
+    "fr": 1719,
+    "pt": 1157,
+    "it": 1638,
+    "de": 1499,
+    "zh": 1139,
+    "hi": 199,
+    "ar": 1140,
+    "ru": 1575
+   }
+  },
+  {
+   "id": "flags",
+   "emoji": "🚩",
+   "color": "#c62828",
+   "name": {
+    "es": "Banderas y capitales",
+    "en": "Flags & capitals",
+    "fr": "Drapeaux et capitales",
+    "pt": "Bandeiras e capitais",
+    "it": "Bandiere e capitali",
+    "de": "Flaggen & Hauptstädte",
+    "zh": "国旗与首都",
+    "hi": "झंडे और राजधानियाँ",
+    "ar": "الأعلام والعواصم",
+    "ru": "Флаги и столицы"
+   },
+   "avail": {
+    "es": 196,
+    "en": 196,
+    "fr": 196,
+    "pt": 196,
+    "it": 196,
+    "de": 196,
+    "zh": 196,
+    "hi": 196,
+    "ar": 196,
+    "ru": 196
+   }
+  },
+  {
+   "id": "langs",
+   "emoji": "🔤",
+   "color": "#00838f",
+   "name": {
+    "es": "Lenguas",
+    "en": "Languages",
+    "fr": "Langues",
+    "pt": "Línguas",
+    "it": "Lingue",
+    "de": "Sprachen",
+    "zh": "语言",
+    "hi": "भाषाएँ",
+    "ar": "اللغات",
+    "ru": "Языки"
+   },
+   "avail": {
+    "es": 949,
+    "en": 1082,
+    "fr": 1070,
+    "pt": 995,
+    "it": 827,
+    "de": 896,
+    "zh": 827,
+    "hi": 437,
+    "ar": 628,
+    "ru": 1057
+   }
+  }
+ ]
+}

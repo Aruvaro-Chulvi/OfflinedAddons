@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script src="offlined-compat.js" data-min="5.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade Flow Offlined Karts</title>
+<script>
+  (function () {
+    const th = new URLSearchParams(location.search).get("theme");
+    if (th === "dark" || (!th && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches))
+      document.documentElement.setAttribute("data-theme", "dark");
+  })();
+</script>
+<link rel="stylesheet" href="racing.css">
+<script src="vendor/qrcode.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three-0.169.0/three.module.min.js" } }</script>
+</head>
+<body>
+  <!-- Portada: la ilustración a pantalla completa, el menú a la izquierda y «Tu kart» abajo a la derecha -->
+  <section id="scHome" class="rc-screen rc-home2">
+    <img class="rc-hm-bg" src="home.webp" alt="">
+    <div class="rc-hm-shade"></div>
+    <div class="rc-hm-menu">
+      <h1 class="rc-logo2" aria-label="Offlined Karts"><small>Arcade Flow</small><span>Offlined</span><b>Karts</b></h1>
+      <p id="txTag" class="rc-hm-tag"></p>
+      <nav class="rc-hm-btns">
+        <button id="btParty" class="rc-mb rc-mb--main"></button>
+        <button id="btSolo" class="rc-mb"></button>
+        <button id="btChamp" class="rc-mb"></button>
+        <button id="btPractice" class="rc-mb"></button>
+        <button id="btTut" class="rc-mb"></button>
+        <button id="btStats" class="rc-mb"></button>
+        <button id="btFs" class="rc-mb rc-mb--exit"></button>
+      </nav>
+      <p id="txPartyHelp" class="rc-hm-help"></p>
+    </div>
+    <button id="btKart" class="rc-mb rc-hm-kartbt"></button>
+    <div id="newsCard" class="rc-news" hidden></div>
+  </section>
+
+  <!-- Elegir circuito (solo y contrarreloj): uno grande en el centro y la tira con todos debajo -->
+  <section id="scSel" class="rc-screen rc-sel" hidden>
+    <div class="rc-sel-bg" id="selBg"></div>
+    <div class="rc-sel-top"><button id="selBack" class="rc-mb rc-mb--sm"></button><h2 id="selTitle"></h2><span id="selNum" class="rc-sel-num"></span></div>
+    <div class="rc-sel-main">
+      <button id="selPrev" class="rc-sel-arr" aria-label="‹">‹</button>
+      <div class="rc-sel-card"><img id="selImg" alt=""></div>
+      <div class="rc-sel-info">
+        <div id="selEnv" class="rc-sel-env"></div>
+        <h1 id="selName"></h1>
+        <p id="selDesc"></p>
+        <div id="selFacts" class="rc-sel-facts"></div>
+        <div id="selPod" class="rc-sel-pod"></div>
+        <div class="rc-opts"><div class="rc-lapsel"><span class="txRivSel"></span><div class="rc-seg rc-seg--small segRivSel"><button data-v="0">✕</button><button data-v="1">🥇</button><button data-v="2">🥈</button><button data-v="3">🥉</button><button data-v="4">🙋</button></div></div></div>
+        <div class="rc-sel-go"><button id="selHall" class="rc-mb rc-mb--sm"></button><button id="selGo" class="rc-mb rc-mb--main"></button></div>
+      </div>
+      <button id="selNext" class="rc-sel-arr" aria-label="›">›</button>
+    </div>
+    <div id="selStrip" class="rc-sel-strip"></div>
+  </section>
+
+  <!-- Sala: los móviles entran -->
+  <section id="scLobby" class="rc-screen af-page" hidden>
+    <header class="af-head"><button id="lbBack" class="rc-mb rc-mb--sm"></button><h2 id="txLobby"></h2><nav class="af-tabs"><button id="lbChamp" class="rc-mb rc-mb--sm"></button><button id="lbHall" class="rc-mb rc-mb--sm"></button></nav></header>
+    <div class="af-body"><div class="af-in rc-lobby">
+      <div class="rc-lb-join af-panel">
+        <h2 id="txJoin"></h2>
+        <div id="lbQr" class="rc-qr"></div>
+        <p id="lbUrl" class="rc-url"></p>
+        <p class="rc-subtle"><span id="txCodeL"></span> <b id="lbCode" class="rc-code"></b></p>
+        <p id="txJoinHelp" class="rc-subtle rc-small"></p>
+        <p id="lbTele" class="rc-subtle rc-small rc-tele" hidden></p>
+        <p id="lbErr" class="rc-err" hidden></p>
+      </div>
+      <div class="rc-lb-main">
+        <section class="af-panel rc-lb-sec">
+        <h2><span id="txPlayersL"></span> <span id="lbCount" class="rc-subtle"></span></h2>
+        <div class="rc-grid"><canvas id="lbGrid"></canvas></div>
+        <div id="lbPlayers" class="rc-players"></div>
+        <label class="rc-check"><input type="checkbox" id="lbLocal"> <span id="txLocal"></span></label>
+        </section>
+        <section class="af-panel rc-lb-sec">
+        <div class="rc-h2row"><h2 id="txCircuitL"></h2><div class="rc-opts"><div class="rc-lapsel"><span class="txRivSel"></span><div class="rc-seg rc-seg--small segRivSel"><button data-v="0">✕</button><button data-v="1">🥇</button><button data-v="2">🥈</button><button data-v="3">🥉</button><button data-v="4">🙋</button></div></div></div></div>
+        <div id="lbCups" class="af-tabs rc-lb-cups"></div>
+        <div id="lbCircuits" class="rc-list rc-list-sel"></div>
+        </section>
+      </div>
+    </div></div>
+    <footer class="rc-lb-foot"><img id="lbSelImg" alt=""><b id="lbSelName"></b><button id="lbStart" class="rc-mb rc-mb--main" disabled></button></footer>
+  </section>
+
+  <!-- Preparando -->
+  <section id="scLoad" class="rc-screen" hidden>
+    <div class="rc-load">
+      <div class="rc-logo" aria-hidden="true">🏁</div>
+      <h2 id="txBuilding"></h2>
+      <p id="loadName" class="rc-lead"></p>
+      <div class="rc-bar"><i id="loadBar"></i></div>
+      <p id="loadStep" class="rc-subtle"></p>
+    </div>
+  </section>
+
+  <!-- Carrera -->
+  <section id="scRace" class="rc-screen rc-race" hidden>
+    <canvas id="cv"></canvas>
+    <div class="rc-hud">
+      <div id="hudViews"></div>
+      <div id="hudTop" class="rc-hud-top"><b id="hudTime">0:00.00</b></div>
+      <div id="board" class="rc-board" hidden><canvas id="miniBig" width="400" height="400"></canvas><ol id="standings"></ol></div>
+      <canvas id="mini" class="rc-mini" width="200" height="200"></canvas>
+      <div id="hudLights" class="rc-lights" hidden><i></i><i></i><i></i><i class="g"></i></div>
+      <div id="hudCount" class="rc-count" hidden></div>
+      <div id="hudFade" class="rc-fade" hidden></div>
+      <div id="hudIntro" class="rc-intro" hidden><b></b><span></span><small></small></div>
+      <div id="hudTut" class="rc-tut" hidden><small id="tutHead"></small><b id="tutTx"></b><div id="tutDots" class="rc-tut-dots"><i></i><i></i><i></i><i></i></div><button id="btTutSkip" class="rc-btn"></button></div>
+      <div id="hudReplay" class="rc-replay" hidden><b><i></i><span id="txReplay"></span></b><button id="btSkip" class="rc-btn"></button></div>
+    </div>
+    <div id="ovPause" class="rc-over" hidden>
+      <div class="rc-card">
+        <h2 id="txPause"></h2>
+        <button id="btResume" class="rc-btn rc-btn--main"></button>
+        <button id="btRestart" class="rc-btn"></button>
+        <button id="btSound" class="rc-btn"></button>
+        <button id="btVoice" class="rc-btn"></button>
+        <button id="btBig" class="rc-btn"></button>
+        <button id="btMirror" class="rc-btn"></button>
+        <button id="btQuit" class="rc-btn"></button>
+        <div class="rc-keys"><b id="txKeys"></b><p id="kDrive"></p><p id="kSteer"></p><p id="kDrift"></p><p id="kMisc"></p><p id="kCam"></p></div>
+      </div>
+    </div>
+    <div id="ovResult" class="rc-over" hidden>
+      <div class="rc-card rc-card--wide">
+        <h2 id="txRes"></h2>
+        <p id="resChamp" class="rc-subtle" hidden></p>
+        <div id="resSolo"><p class="rc-subtle" id="txYour"></p><p class="rc-big-time" id="resTime"></p><p id="resMedal" class="rc-medal"></p><p id="resBest" class="rc-subtle"></p></div>
+        <p id="resFam" class="rc-fam" hidden></p>
+        <p id="resVotes" class="rc-subtle" hidden></p>
+        <table id="resTable" class="rc-res" hidden></table>
+        <div id="resSec" class="rc-sec" hidden><div></div><canvas width="260" height="260"></canvas></div>
+        <button id="btAgain" class="rc-btn rc-btn--main"></button>
+        <button id="btOther" class="rc-btn"></button>
+        <button id="btMenu" class="rc-btn"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tu kart: el garaje en 3D y los colores -->
+  <div id="ovKart" class="rc-over rc-over-top" hidden>
+    <div class="rc-card rc-kartw" role="dialog" aria-modal="true" aria-labelledby="txKart">
+      <h2 id="txKart"></h2>
+      <div class="rc-kartw-in">
+        <canvas id="hmGarage"></canvas>
+        <div class="rc-hm-kart">
+          <div class="rc-mk-row"><span id="txBodyL"></span><div id="mkBody" class="rc-sw"></div></div>
+          <div class="rc-mk-row"><span id="txHelmL"></span><div id="mkHelm" class="rc-sw"></div></div>
+          <div class="rc-mk-row"><span id="txDsgL"></span><div id="mkDsg" class="rc-sw rc-stk"></div></div>
+          <div class="rc-mk-row"><span id="txNumL"></span><div class="rc-num"><button id="mkMinus" class="rc-btn">−</button><b id="mkNum">1</b><button id="mkPlus" class="rc-btn">+</button></div></div>
+          <div class="rc-mk-row"><span id="txStkL"></span><div id="mkStk" class="rc-sw rc-stk"></div></div>
+        </div>
+      </div>
+      <button id="kartOk" class="rc-btn rc-btn--main"></button>
+    </div>
+  </div>
+  <div id="ovCup" class="rc-over-top af-page" hidden>
+    <header class="af-head"><button id="cupClose" class="rc-mb rc-mb--sm"></button><h2 id="cupTitle"></h2></header>
+    <div class="af-body" tabindex="-1"><div class="af-in"><p id="cupHelp" class="af-lead"></p><div id="cupList" class="af-cups"></div></div></div>
+  </div>
+  <div id="ovHall" class="rc-over-top af-page" hidden></div>
+  <div id="ovRank" class="rc-over rc-over-top" hidden>
+    <div class="rc-card rc-card--wide"><h2 id="rkTitle"></h2><p id="rkSub" class="rc-subtle"></p><table id="rkTable" class="rc-res"></table><button id="rkClose" class="rc-btn rc-btn--main"></button></div>
+  </div>
+  <script type="module" src="rc-main.js"></script>
+</body>
+</html>

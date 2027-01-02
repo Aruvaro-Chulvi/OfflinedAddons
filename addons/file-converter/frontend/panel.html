@@ -676,7 +676,12 @@ function defaultTarget(kind, ext) {
     if (!k || (it.size != null && it.size > 40 * 1048576)) return;
     try {
       const buf = await (await fileOf(it)).arrayBuffer();
-      if (k[0] === "doc") { await loadScript("/addon-panels/notes/frontend/importer.js"); it.baseLoss = await OflImport.fidelity(buf, k[1]); }
+      if (k[0] === "doc") {
+        await needDocs();                                              // fidelity() mira si el editor sabe de notas y comentarios
+        it.baseLoss = await OflImport.fidelity(buf, k[1]);
+        const z = fflate.unzipSync(new Uint8Array(buf), { filter: f => f.name === "word/document.xml" || f.name === "content.xml" });
+        it.comments = Object.values(z).some(u => /<(w:commentReference|office:annotation)[\s/>]/.test(new TextDecoder().decode(u)));
+      }
       else { await loadScript("/addon-panels/spreadsheet/frontend/sheet-import.js"); it.baseLoss = await OflSheetImport.fidelity(buf, k[1]); }
     } catch (e) { console.warn("[converter] fidelity", e); it.baseLoss = []; }
     render();
@@ -691,6 +696,7 @@ function defaultTarget(kind, ext) {
     } else if (it.kind === "doc" && ext !== "txt") {
       if (tg === "txt") { out.add("lossFormatting"); out.add("lossPictures"); }
       else if (tg === "md") out.add("lossFormatting");
+      if (it.comments && tg !== "docx" && tg !== "odt") out.add("lossComments");
     }
     return [...out].filter(c => I18N.en[c]).map(t);
   }
@@ -1092,6 +1098,8 @@ function defaultTarget(kind, ext) {
   const loadScript = src => loaded[src] || (loaded[src] = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("load " + src)); document.head.append(s); }));
   async function needDocs() {
     await loadScript("/addon-panels/notes/frontend/vendor/prosemirror.min.js");
+    // Notas al pie y comentarios (Offlined 5.0 o posterior), antes del editor. Sin ellos se convierte como siempre.
+    try { await loadScript("/addon-panels/notes/frontend/refs-i18n.js"); await loadScript("/addon-panels/notes/frontend/refs.js"); } catch (_) {}
     await loadScript("/addon-panels/notes/frontend/editor.js");
     await loadScript("/addon-panels/notes/frontend/importer.js");
     await loadScript("/addon-panels/notes/frontend/exporter.js");
@@ -1133,9 +1141,10 @@ function defaultTarget(kind, ext) {
       await needDocs(); chk();
       const { html, title } = await OflImport.toHtml(f); chk();
       const doc = OflEditor.htmlToDoc(html), name = title || stem;
-      if (tg === "pdf") { toast(t("printing")); await OflExport.printPdf(html, name, _LANG, doc); it.printed = true; return ["PDF"]; }
+      const body = window.OflRefs ? OflEditor.savedHtml({ doc: doc.toJSON() }) : html;   // con las notas numeradas y su texto al final
+      if (tg === "pdf") { toast(t("printing")); await OflExport.printPdf(body, name, _LANG, doc); it.printed = true; return ["PDF"]; }
       const blob = tg === "docx" ? await OflExport.toDocx(doc, name, _LANG) : tg === "odt" ? await OflExport.toOdt(doc, name, _LANG)
-        : tg === "md" ? new Blob([OflExport.toMarkdown(doc, name)], { type: typ.md }) : tg === "html" ? new Blob([OflExport.toHtml(html, name, _LANG, doc)], { type: typ.html })
+        : tg === "md" ? new Blob([OflExport.toMarkdown(doc, name)], { type: typ.md }) : tg === "html" ? new Blob([OflExport.toHtml(body, name, _LANG, doc)], { type: typ.html })
         : new Blob([OflExport.toText(doc, name)], { type: typ.txt });
       chk();
       out.push(await saveExport(blob, `${stem}.${tg}`, signal));

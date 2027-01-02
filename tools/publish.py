@@ -49,7 +49,7 @@ import validate as V  # noqa: E402
 
 DIST = K.ROOT / "dist"
 DEFAULT_KEYS = [K.ROOT.parent / "SurvivalAI-phi4" / ".signing" / "offlined_addons_ed25519.pem"]
-CATALOG_KEYS = ("id", "name", "name_i18n", "description", "description_i18n", "icon", "version", "author",
+CATALOG_KEYS = ("id", "name", "name_i18n", "description", "description_i18n", "menu_description", "menu_description_i18n", "icon", "version", "author",
                 "author_url", "license", "category", "min_offlined", "permissions", "homepage")
 
 

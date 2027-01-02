@@ -8,17 +8,18 @@
    · Stick derecho: mirar alrededor (al soltarlo, la cámara vuelve detrás).
    · RT: arma 1 · LT: arma 2 (con el caza, mantener para fijar misiles y soltar para lanzarlos).
    · RB: acelerar (postcombustión en el caza) · LB: frenar. Sin tocarlos, velocidad de combate automática.
-   · Y: siguiente objetivo; mantenido, la cámara mira al objetivo. · B: bengalas · X: llamar ya a la oleada.
+   · Y: siguiente objetivo; mantenido, la cámara mira al objetivo. · B: bengalas.
    · Cruceta ↑: cámara cerca/lejos · Start: pausa (y seguir). Todo reasignable en Controles (controls.js).
 
    TECLADO Y RATÓN (como el modo arcade de War Thunder: «apuntado con el ratón»):
    · Clic en la pantalla para capturar el ratón. Mueve el ratón y la nave vuela sola hacia donde apuntas
      (el círculo pequeño). Clic izquierdo: arma 1 · clic derecho: arma 2.
    · W acelerar (Shift también) · S frenar · Tab o E: siguiente objetivo; mantenido, cámara al objetivo.
-   · Sin ratón: flechas o A/D para volar (↑↓ morro, ←→ girar), Espacio arma 1, V arma 2, F bengalas, N oleada.
+   · Sin ratón: flechas o A/D para volar (↑↓ morro, ←→ girar), Espacio arma 1, V arma 2, F bengalas.
    · Esc suelta el ratón y pausa.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+import { TURBO_NRG_S } from "./combat-risk.js";
 import { bindings as B, kbAny, kbHas, firstPad } from "./controls.js";
 
 const TURN = { "sg-attack": 1.15, "sg-fighter": 0.95 };   // rad/s de giro con el mando a tope
@@ -38,7 +39,7 @@ export function createArcade(api, combat) {
   const ext = { startBlocked: () => false };   // game.js: true con una ventana delante que no es la pausa
 
   // ── Ratón: se captura con un clic; mueve la dirección de apuntado ──
-  canvas.addEventListener("click", () => { if (st.on && !S.paused && !document.pointerLockElement) canvas.requestPointerLock && Promise.resolve(canvas.requestPointerLock()).catch(() => { }); });
+  canvas.addEventListener("click", () => { if (st.on && !combat.crew.src && !S.paused && !document.pointerLockElement) canvas.requestPointerLock && Promise.resolve(canvas.requestPointerLock()).catch(() => { }); });
   document.addEventListener("pointerlockchange", () => { st.mouseOn = document.pointerLockElement === canvas; if (st.mouseOn) syncAimToPlane(); });
   addEventListener("mousemove", e => {
     if (!st.on || !st.mouseOn || S.paused) return;
@@ -72,6 +73,7 @@ export function createArcade(api, combat) {
   // ── HOOK.input: lo que el motor usa para mover la nave ──
   function input(dt) {
     if (!st.on) return null;
+    if (combat.crew.src) return phoneInput(dt);
     const k = S.keys, f = S.flight, P = S.P;
     const has = (...c) => c.some(x => k.has(x));
     // Teclado sin ratón, según la asignación del jugador (controls.js): por defecto flechas (y A/D para girar)
@@ -121,40 +123,65 @@ export function createArcade(api, combat) {
     if (lookX || lookY) { st.look = 1; o.yaw = -lookX * 2.7; o.pitch = THREE.MathUtils.clamp(lookY * 0.9, -0.6, 1.2); o.idle = 0; }
     else if (st.look) { o.yaw *= Math.exp(-dt * 6); o.pitch *= Math.exp(-dt * 6); if (Math.abs(o.yaw) + Math.abs(o.pitch) < 0.01) { o.yaw = o.pitch = 0; st.look = 0; } }
     api.rig.aimPitch = 0;
+    return steer(st, accel, brake, bankMax, right);
+  }
+  // Lo que hace la nave con el mando ya suavizado (s: turn y pitch, de −1 a 1)
+  function steer(s, accel, brake, bankMax, right) {
+    const f = S.flight, P = S.P;
     // Alabeo automático: el que toca para el giro (al soltar, vuelve a nivel)
-    const wantRY = -Math.sin(bankMax * st.turn);
+    const wantRY = -Math.sin(bankMax * s.turn);
     const roll = THREE.MathUtils.clamp((right.y - wantRY) * 3.2, -1, 1);
     // Velocidad: la de combate; acelerar / frenar mientras se pulsa
-    const vt = P.vmax * (accel ? 1 : brake ? 0.45 : 0.72);
-    st.vt = accel || brake ? vt : 0;
+    // Con energía (se carga rozando fachadas, bajo los puentes y derrapando), acelerar es turbo
+    const pl = combat.state.pl;
+    pl.boosting = !!accel && !brake && pl.nrg > (pl.boosting ? 0 : 0.1);
+    const vt = P.vmax * (pl.boosting ? 1.25 : accel ? 1 : brake ? 0.45 : 0.72);
+    s.vt = accel || brake ? vt : 0; s.acc = !!accel; s.brk = !!brake;
     f.throttle = accel ? 1 : THREE.MathUtils.clamp(P.cruise + (vt - f.speed) * 0.04, brake ? 0 : 0.15, 1);
     // Morro más tranquilo que en Wiki Flight (unos 60°/s a tope): arcade, sin bandazos
     const PK = PITCH_K[P.id] || 0.6;
-    return { pitch: st.pitch * PK, roll, yaw: 0, brake: false, boost: accel };
+    return { pitch: s.pitch * PK, roll, yaw: 0, brake: false, boost: accel };
+  }
+
+  // En familia: el piloto que esté puesto vuela con su móvil (x: girar, y: subir). Su suavizado va en su ficha (crew.stick)
+  function phoneInput(dt) {
+    const k = combat.crew.src.read(), s = combat.crew.stick, r = 1 - Math.exp(-dt * 7);
+    s.pitch = (s.pitch || 0) + (k.y - (s.pitch || 0)) * r; s.turn = (s.turn || 0) + (k.x - (s.turn || 0)) * r;
+    if (k.cm && !s.cm) { if (combat.crew.N > 1) api.rig.next(); else api.setCam(api.rig.next()); }
+    s.cm = k.cm; api.rig.focus = null;
+    return steer(s, k.b, k.k, BANK, S.flight.axes().right);
   }
 
   // Después de la física: el giro directo (en planta), independiente del alabeo
   function post(dt) {
     if (!st.on) return;
-    const f = S.flight;
+    const f = S.flight, s = combat.crew.src ? combat.crew.stick : st;
     if (!f || f.onGround || !(S.crashT <= 0)) return;
     // Acelerar y frenar se notan enseguida (arcade): empujón directo hacia la velocidad pedida
-    if (st.vt) { const dv = THREE.MathUtils.clamp((st.vt - f.speed) * 0.9, -30, 30) * dt; f.vel.addScaledVector(f.axes().fwd, dv); }
-    const step = -st.turn * (TURN[S.P.id] || 1) * dt;
+    if (s.vt) { const dv = THREE.MathUtils.clamp((s.vt - f.speed) * 0.9, -30, 30) * dt; f.vel.addScaledVector(f.axes().fwd, dv); }
+    const pl = combat.state.pl;
+    if (pl.boosting) pl.nrg = Math.max(0, pl.nrg - dt / TURBO_NRG_S);
+    // Derrape: frenando y girando a la vez, la nave gira mucho más deprisa y sigue un momento hacia donde iba
+    const want = s.brk && Math.abs(s.turn || 0) > 0.45 ? 1 : 0;
+    pl.drift += (want - pl.drift) * Math.min(1, dt * (want ? 6 : 3));
+    const step = -(s.turn || 0) * (TURN[S.P.id] || 1) * (1 + 0.8 * pl.drift) * dt;
     if (Math.abs(step) < 1e-6) return;
     _q.setFromAxisAngle(UP, step);
-    f.q.premultiply(_q).normalize(); f.vel.applyQuaternion(_q);
+    f.q.premultiply(_q).normalize();
+    if (pl.drift > 0.02) _q.setFromAxisAngle(UP, step * (1 - 0.5 * pl.drift));
+    f.vel.applyQuaternion(_q);
   }
 
   return {
     input, post,
     start() { Object.assign(st, { turn: 0, pitch: 0, holdT: 0, look: 0, camTgt: false, on: true }); api.rig.lockDrag = true; syncAimToPlane(); },
-    respawn() { st.turn = st.pitch = 0; syncAimToPlane(); },
+    respawn() { if (combat.crew.src) { Object.assign(combat.crew.stick, { turn: 0, pitch: 0 }); return; } st.turn = st.pitch = 0; syncAimToPlane(); },
     stop() {
       st.on = false; api.rig.focus = null; api.rig.aimPitch = 0; api.rig.lockDrag = false; combat.setMouseAim(null);
       if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     },
     get mouseOn() { return st.mouseOn; },
+    get turn() { return st.turn; },
     /** ¿La cámara mira al objetivo porque se mantiene su tecla o su botón? */
     get camOnTarget() { return st.on && !!st.camTgt; },
     set startBlocked(fn) { ext.startBlocked = typeof fn === "function" ? fn : () => false; },

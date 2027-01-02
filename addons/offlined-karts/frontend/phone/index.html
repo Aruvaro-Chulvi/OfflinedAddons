@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1d1f">
+<title>Arcade Flow Offlined Karts</title>
+<link rel="stylesheet" href="/s/phone.css">
+</head>
+<body>
+  <canvas id="bg" class="land" hidden></canvas>
+  <!-- Entrar -->
+  <section id="scJoin" class="ph-screen">
+    <div class="ph-box">
+      <div class="ph-logo">🏁</div>
+      <h1>Offlined Karts</h1>
+      <label class="ph-lbl" id="lbCode"></label>
+      <input id="inCode" class="ph-in ph-code" maxlength="4" autocomplete="off" autocapitalize="characters">
+      <div id="profiles" class="ph-profiles"></div>
+      <label class="ph-lbl" id="lbName"></label>
+      <input id="inName" class="ph-in" maxlength="20" autocomplete="off">
+      <button id="btJoin" class="ph-btn ph-main"></button>
+      <p id="joinErr" class="ph-err" hidden></p>
+    </div>
+  </section>
+
+  <!-- Esperando: a la izquierda, tú y tus ajustes; a la derecha, tu kart -->
+  <section id="scWait" class="ph-screen land" hidden>
+    <div class="ph-box ph-cols">
+      <div>
+        <div class="ph-me"><div id="meDot" class="ph-dot"></div><h2 id="meName"></h2></div>
+        <p id="waitTx" class="ph-sub"></p>
+        <label class="ph-opt"><input type="checkbox" id="opAuto"> <span id="lbAuto"></span></label>
+        <label class="ph-opt"><input type="checkbox" id="opTilt"> <span id="lbTilt"></span></label>
+      </div>
+      <div class="ph-kart">
+        <h3 id="kTitle"></h3>
+        <canvas id="kPrev" width="320" height="150"></canvas>
+        <div class="ph-krow"><span id="kBodyL"></span><div id="kBody" class="ph-sw"></div></div>
+        <div class="ph-krow"><span id="kHelmL"></span><div id="kHelm" class="ph-sw"></div></div>
+        <div class="ph-krow"><span id="kDsgL"></span><div id="kDsg" class="ph-sw ph-stk"></div></div>
+        <div class="ph-krow"><span id="kNumL"></span><div class="ph-num"><button id="kMinus">−</button><b id="kNum">1</b><button id="kPlus">+</button></div></div>
+        <div class="ph-krow"><span id="kStkL"></span><div id="kStk" class="ph-sw ph-stk"></div></div>
+      </div>
+      <p id="howTx" class="ph-sub ph-small"></p>
+    </div>
+  </section>
+
+  <!-- Conducir: siempre apaisado (html.rot lo gira si el móvil está en vertical) -->
+  <section id="scDrive" class="ph-screen land ph-drive" hidden>
+    <div id="zSteer" class="ph-steer"><div id="rail"><span>◀</span><span>▶</span><div id="knob"></div></div></div>
+    <div class="ph-top"><b id="dPos"></b><span id="dLap"></span><button id="bCam" class="ph-cam" aria-label="🎥">🎥 1</button></div>
+    <span id="dMsg"></span>
+    <div class="ph-pads">
+      <button id="bBrake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 7 7 7-7M5 12l7 7 7-7"/></svg><span></span></button>
+      <button id="bGas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><span></span></button>
+    </div>
+    <div id="dCount" class="ph-count" hidden></div>
+  </section>
+
+  <!-- Resultado / cerrado -->
+  <section id="scEnd" class="ph-screen land" hidden>
+    <div class="ph-box">
+      <div id="endBig" class="ph-big"></div>
+      <p id="endTx" class="ph-sub"></p>
+      <p id="endMedal" class="ph-medal"></p>
+      <button id="btVote" class="ph-vote" hidden></button>
+    </div>
+  </section>
+
+  <script src="/s/phone.js"></script>
+</body>
+</html>

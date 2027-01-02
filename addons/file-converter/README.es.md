@@ -40,7 +40,8 @@ El panel es el addon. El trabajo pesado lo hace el propio Offlined, con lo que y
   (`/api/converter/*`: Pillow, el ffmpeg incluido y pypdf), en segundo plano, como mucho dos a la vez. Las fotos
   HEIC/HEIF las abre el ffmpeg de Offlined (o pillow-heif, si está instalado).
 - Documentos y hojas de cálculo: en el panel, con el código de importar/exportar de las apps *Documento de texto*
-  y *Hoja de cálculo* de Offlined.
+  y *Hoja de cálculo* de Offlined. Con Offlined 5.0 o posterior se conservan las notas al pie y las notas al final;
+  los comentarios, entre Word y OpenDocument (los demás formatos no los guardan, y el panel lo avisa).
 - PDF a imágenes o texto: en el panel, con el pdf.js de Offlined.
 - SVG: en el panel, dibujado como imagen (sus scripts no se ejecutan).
 

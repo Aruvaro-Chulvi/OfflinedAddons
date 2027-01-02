@@ -69,6 +69,8 @@ en *Avanzado* del addon.
 
 ## Addons oficiales
 
+`tools/retired.json` lista los addons cuyo código sigue aquí pero que ya no se publican (por ejemplo, porque ahora vienen con Offlined): `publish.py` los deja fuera y los anota como «Withdrawn».
+
 `tools/official.json` lista los addons hechos por Offlined; el catálogo los marca como «Oficial». Las apps de
 oficina (hoja de cálculo, notas, pizarra y notas de audio) vienen integradas en Offlined 4 y se retiraron del
 catálogo el 27 de noviembre de 2026; sus últimas versiones como addon están en el historial de git (por ejemplo, en la etiqueta `addons-2026-12-03d`).

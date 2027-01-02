@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   🕹️ Arcade Flow kit — estilos comunes de la familia Arcade Flow (Space Orbit, Forest Firefighter, Coastal
+   Captain…). Mismo aspecto que Sky Defender: portada oscura con escena 3D detrás, rótulo cromado
+   «ARCADE / FLOW» + subtítulo de neón con el color de cada juego (--af-neon), botones grises y planos
+   (Offlined: seleccionado = fondo más claro + borde, nunca sombra ni relieve).
+   Este archivo se copia en cada addon con tools/sync_arcade_kit.py: edita el de shared/, no las copias.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --af-neon: #b06bff;          /* color del juego (subtítulo, acentos dentro del juego) */
+  --af-neon2: #6be4ff;         /* segundo color del juego */
+  --af-bg: #07070d; --af-panel: #17181a; --af-btn: #1c1d21; --af-btn-on: #2a2c31; --af-line: #2b2c31; --af-line-on: #8a8f98;
+  --af-ink: #e9e9ea; --af-sub: #9aa3ad; --af-dim: #5d6470; --af-gold: #ffd23a;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--af-bg); color: var(--af-ink); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+canvas.af-view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.af-hide { display: none !important; }
+button { font: inherit; }
+
+/* ── Portada y menús ── */
+#afm { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#afm > * { pointer-events: auto; }
+#afm .vig { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, rgba(0,0,0,0) 1px 3px),
+              radial-gradient(ellipse 85% 75% at 62% 45%, rgba(0,0,0,0) 55%, rgba(4,3,10,.55) 100%); }
+#afm .side { position: absolute; left: 0; top: 0; bottom: 0; width: min(440px, 100vw); padding: 34px 32px; box-sizing: border-box; overflow-y: auto;
+  background: linear-gradient(90deg, rgba(9,8,16,.93) 0%, rgba(9,8,16,.82) 72%, rgba(9,8,16,0) 100%); animation: afIn .45s ease-out both; scrollbar-width: thin; }
+[dir=rtl] #afm .side { left: auto; right: 0; background: linear-gradient(270deg, rgba(9,8,16,.93) 0%, rgba(9,8,16,.82) 72%, rgba(9,8,16,0) 100%); }
+@keyframes afIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+#afm .ver { position: absolute; right: 16px; bottom: 12px; color: var(--af-dim); font-size: .75rem; pointer-events: none; }
+[dir=rtl] #afm .ver { right: auto; left: 16px; }
+
+/* Rótulo: «ARCADE FLOW» cromado y el nombre del juego en neón entre dos franjas */
+.af-word { display: block; margin: 2px 0 0; text-transform: uppercase; direction: ltr; }
+.af-word .w-main { display: block; font: 900 italic 3.45rem/.86 "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif;
+  letter-spacing: -.035em; transform: skewX(-7deg); transform-origin: left bottom; padding: 0 .1em 0 .02em;
+  background: linear-gradient(180deg, #f2fbff 0%, #bfe6ff 22%, #ffffff 40%, #6aa8ff 49%, #1a2160 50.5%, #3b2f8f 54%, #ffd77a 60%, #ff9c3d 76%, #ff4f8b 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.4px rgba(255,255,255,.55);
+  filter: drop-shadow(2px 2px 0 #5a1d7e) drop-shadow(2px 2px 0 #2a0d45) drop-shadow(0 0 18px color-mix(in srgb, var(--af-neon) 40%, transparent)); }
+.af-word .w-main + .w-main { margin-top: -.02em; }
+.af-word .w-sub { display: flex; align-items: center; gap: 10px; margin: 12px 0 0 4px; font: 800 italic 1.12rem/1 system-ui, "Segoe UI", sans-serif;
+  letter-spacing: .3em; color: color-mix(in srgb, var(--af-neon) 25%, #fff);
+  text-shadow: 0 0 4px var(--af-neon), 0 0 12px var(--af-neon), 0 0 26px color-mix(in srgb, var(--af-neon) 55%, transparent); white-space: nowrap; }
+.af-word .w-sub::before, .af-word .w-sub::after { content: ""; flex: 1 1 auto; min-width: 18px; height: 7px;
+  background: repeating-linear-gradient(180deg, var(--af-neon) 0 1.5px, transparent 1.5px 3.5px); opacity: .85; }
+.af-word .w-sub::before { max-width: 26px; }
+.af-brand { display: flex; align-items: flex-end; gap: 12px; }
+.af-brand svg { flex: none; margin-bottom: 30px; }
+.af-tag { font-size: .8rem; font-weight: 600; color: #8f99a5; letter-spacing: .18em; text-transform: uppercase; margin-top: 8px; }
+
+#afm h2 { margin: 0 0 14px; font-size: 1.35rem; }
+#afm h3, #afo h3 { margin: 18px 0 8px; font-size: .78rem; color: #8f99a5; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+#afm .back { background: none; border: 0; color: var(--af-sub); cursor: pointer; padding: 0; margin-bottom: 14px; }
+#afm .back:hover { color: var(--af-ink); }
+.af-pilot { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; padding: 12px 14px; background: rgba(34,35,39,.7); border: 1px solid var(--af-line); border-radius: 12px; }
+.af-badge { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: #222327; border: 1px solid #3a3d44; flex: none; }
+.af-pilot b { display: block; } .af-pilot span { color: var(--af-sub); font-size: .85rem; }
+.af-bar { height: 4px; background: rgba(255,255,255,.1); border-radius: 2px; margin-top: 5px; } .af-bar i { display: block; height: 100%; background: #c9ced6; border-radius: 2px; }
+.af-nav button, .af-btn { display: block; width: 100%; text-align: start; color: var(--af-ink); background: var(--af-btn); border: 1px solid var(--af-line);
+  border-radius: 10px; padding: 11px 16px; margin: 0 0 8px; cursor: pointer; font-size: 1.02rem; }
+.af-nav button:hover, .af-btn:hover, .af-seg button:hover, .af-card:hover { border-color: #6b7280; }
+.af-nav button.main { font-weight: 700; font-size: 1.12rem; padding: 14px 16px; }
+.af-nav button small, .af-btn small { display: block; margin-top: 3px; font-size: .78rem; font-weight: 500; color: var(--af-sub); }
+.af-go { width: 100%; font-weight: 700; font-size: 1.1rem; color: var(--af-ink); background: var(--af-btn-on); border: 1px solid var(--af-line-on); border-radius: 10px; padding: 13px; margin-top: 18px; cursor: pointer; }
+.af-go:disabled { opacity: .4; cursor: default; }
+.af-seg { display: flex; gap: 6px; }
+.af-seg button { flex: 1; min-width: 0; color: var(--af-ink); background: var(--af-btn); border: 1px solid var(--af-line); border-radius: 9px; padding: 8px 6px; cursor: pointer;
+  white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
+.af-seg button.on, .af-card.on { background: var(--af-btn-on); border-color: var(--af-line-on); }
+.af-card { background: var(--af-btn); border: 1px solid var(--af-line); border-radius: 12px; padding: 10px 12px; cursor: pointer; margin-bottom: 8px; color: var(--af-ink); text-align: start; display: block; width: 100%; }
+.af-card b { display: block; margin-bottom: 2px; } .af-card small { color: var(--af-sub); }
+.af-card.locked { opacity: .45; cursor: default; }
+.af-muted { color: #8f99a5; font-size: .85rem; }
+.af-warn { color: #e0a85a; margin-top: 10px; font-size: .9rem; }
+#afm select, #afo select { width: 100%; color: var(--af-ink); background: var(--af-btn); border: 1px solid var(--af-line); border-radius: 9px; padding: 8px 10px; }
+input[type=range] { width: 100%; accent-color: #c9ced6; }
+.af-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.af-table td, .af-table th { padding: 5px 4px; text-align: start; } .af-table th { color: #8f99a5; font-weight: 600; font-size: .78rem; }
+.af-table tr.me td { color: #fff; font-weight: 600; } .af-table td.num { text-align: end; font-variant-numeric: tabular-nums; }
+.af-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
+.af-ach { display: grid; gap: 6px; }
+.af-ach div { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: var(--af-btn); border: 1px solid var(--af-line); border-radius: 10px; }
+.af-ach div.off { opacity: .45; } .af-ach i { font-style: normal; font-size: 1.3rem; width: 28px; text-align: center; } .af-ach small { display: block; color: var(--af-sub); }
+kbd, .af-kbd { background: #222327; border: 1px solid #3a3d44; border-radius: 5px; padding: 0 6px; font: 600 .82rem system-ui; color: var(--af-ink); }
+.af-keys td { padding: 4px 4px; } .af-keys td:first-child { color: #cfd3d8; white-space: nowrap; padding-inline-end: 12px; }
+.af-stars { color: var(--af-gold); letter-spacing: .08em; } .af-stars .off { color: #3a3d44; }
+
+/* ── Ventanas encima (pausa, resultados, ajustes) ── */
+#afo { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(6,9,13,.72); }
+#afo .box { background: var(--af-panel); border: 1px solid var(--af-line); border-radius: 16px; padding: 24px 28px; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; box-sizing: border-box; animation: afPop .22s ease-out both; }
+@keyframes afPop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+#afo h2 { margin: 0; font-size: 1.6rem; } #afo .sub { color: var(--af-sub); margin: 2px 0 14px; }
+#afo .big { font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#afo .rec { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; border-radius: 20px; border: 1px solid var(--af-gold); color: var(--af-gold); font-size: .85rem; font-weight: 700; vertical-align: middle; }
+#afo table { width: 100%; border-collapse: collapse; margin: 10px 0; } #afo td { padding: 3px 0; vertical-align: top; }
+#afo td:first-child { white-space: nowrap; padding-inline-end: 16px; color: #cfd3d8; } #afo td:last-child { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+#afo .news div { padding: 6px 10px; background: var(--af-btn); border: 1px solid var(--af-line); border-radius: 9px; margin-bottom: 6px; }
+#afo .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+#afo .row button { flex: 1; color: var(--af-ink); background: #222327; border: 1px solid var(--af-line); border-radius: 9px; padding: 10px; cursor: pointer; }
+#afo .row button:hover { border-color: #6b7280; } #afo .row button.pri { background: var(--af-btn-on); border-color: var(--af-line-on); font-weight: 700; }
+#afo .scroll { max-height: calc(100vh - 230px); overflow-y: auto; padding-inline-end: 4px; }
+
+/* ── Aviso corto (toast) y texto grande arcade en pleno juego ── */
+#af-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 70; display: grid; gap: 6px; justify-items: center; pointer-events: none; }
+#af-toast div { background: rgba(23,24,26,.94); border: 1px solid var(--af-line); border-radius: 10px; padding: 8px 14px; animation: afPop .2s ease-out both; max-width: 80vw; }
+.af-shout { position: fixed; left: 50%; top: 26%; transform: translate(-50%, -50%); z-index: 40; pointer-events: none; text-align: center; white-space: nowrap;
+  font: 900 italic 2.3rem/1 "Arial Black", "Segoe UI Black", Impact, system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 0 6px var(--af-neon), 0 0 18px var(--af-neon), 0 0 34px color-mix(in srgb, var(--af-neon) 60%, transparent); animation: afShout 1.6s ease-out both; }
+.af-shout small { display: block; margin-top: 8px; font: 700 1rem/1.2 system-ui, sans-serif; letter-spacing: .2em; color: color-mix(in srgb, var(--af-neon2) 35%, #fff); text-shadow: 0 0 10px var(--af-neon2); }
+@keyframes afShout { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -62%) scale(.98); } }
+
+/* ── Carga ── */
+#af-load { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--af-bg); transition: opacity .4s; }
+#af-load.out { opacity: 0; pointer-events: none; }
+#af-load .in { width: min(420px, 80vw); text-align: center; }
+#af-load .af-bar { height: 3px; margin: 18px 0 10px; } #af-load .af-bar i { background: var(--af-neon); transition: width .2s; }
+#af-load p { color: var(--af-sub); font-size: .88rem; min-height: 2.6em; margin: 0; }
+
+/* ── Contador de fps (ajustes o ?perf) ── */
+#af-fps { position: fixed; right: 8px; top: 8px; z-index: 90; font: 600 11px/1.3 ui-monospace, Consolas, monospace; color: #9fe; background: rgba(0,0,0,.55); padding: 3px 6px; border-radius: 5px; pointer-events: none; white-space: pre; }
+
+@media (max-width: 640px) {
+  #afm .side { width: 100vw; padding: 22px 16px; }
+  .af-word .w-main { font-size: 2.6rem; }
+}

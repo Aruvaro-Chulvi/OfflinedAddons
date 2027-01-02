@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17121f">
+<title>Arcade Flow Sky Defender</title>
+<link rel="stylesheet" href="/s/phone.css">
+</head>
+<body>
+  <canvas id="bg" class="land" hidden></canvas>
+  <!-- Entrar -->
+  <section id="scJoin" class="sc" hidden>
+    <div class="box">
+      <h1><small>Arcade Flow</small>Sky <b>Defender</b></h1>
+      <label id="lbCode" for="inCode"></label>
+      <input id="inCode" class="code" maxlength="4" autocomplete="off" autocapitalize="characters">
+      <div id="profiles"></div>
+      <label id="lbName" for="inName"></label>
+      <input id="inName" maxlength="20" autocomplete="off">
+      <p id="joinErr" class="err" hidden></p>
+      <button id="btJoin" class="btn main"></button>
+    </div>
+  </section>
+
+  <!-- Esperando -->
+  <section id="scWait" class="sc land" hidden>
+    <div class="box">
+      <h2 id="meName"></h2>
+      <p id="waitTx"></p>
+      <ul id="how"></ul>
+      <label class="opt"><input type="checkbox" id="opInv"> <span id="lbInv"></span></label>
+    </div>
+  </section>
+
+  <!-- El mando: siempre apaisado (html.rot lo gira si el móvil está en vertical) -->
+  <section id="scFly" class="sc land fly" hidden>
+    <div id="stick"><div id="ring"><div id="knob"></div></div></div>
+    <div class="top">
+      <span class="bars"><i id="gS"></i><i id="gH"></i></span><b id="dKills"></b><span id="dPerks"></span>
+      <span class="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M9 7h6l-1 4h-4ZM10 11 7 22M14 11l3 11M8.500 17h7"/></svg><i id="gT"></i><b id="dTime"></b></span>
+      <button data-b="64" id="bCam" aria-label="🎥"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3ZM14 11l7-4v10l-7-4"/></svg></button>
+    </div>
+    <div class="mid"><button id="bPerk" hidden></button><span id="dMsg"></span></div>
+    <div class="pads">
+      <button data-b="4" id="bBoost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><span></span><em></em></button>
+      <button data-b="8" id="bBrake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 7 7 7-7M5 12l7 7 7-7"/></svg><span></span><em></em></button>
+      <button data-b="32" id="bLock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><span></span><em></em></button>
+      <button data-b="16" id="bFlare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.2 3.2M15.2 15.2l3.2 3.2M18.4 5.6l-3.2 3.2M8.8 15.2l-3.2 3.2"/></svg><span></span><em></em></button>
+      <button data-b="2" id="bSec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2.6 4 5.6 4 9v5H8v-5c0-3.400 1-6.400 4-9ZM8 12l-3 4v3l3-3M16 12l3 4v3l-3-3M12 19v3"/></svg><span></span><em></em></button>
+      <button data-b="1" id="bGun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V9c0-3 .8-5 2-7 1.200 2 2 4 2 7v12ZM13 21V9c0-3 .8-5 2-7 1.200 2 2 4 2 7v12ZM7 17h4M13 17h4"/></svg><span></span><em></em></button>
+    </div>
+    <div id="perks" hidden></div>
+  </section>
+
+  <!-- Resultado / cerrado -->
+  <section id="scEnd" class="sc land" hidden>
+    <div class="box">
+      <div id="endBig"></div>
+      <p id="endRec" hidden></p>
+      <p id="endTx"></p>
+      <p id="endAw"></p>
+      <button id="btAgain" class="btn main" hidden></button>
+    </div>
+  </section>
+  <script src="/s/phone.js"></script>
+</body>
+</html>
